@@ -1,0 +1,16 @@
+# Cria Chat Studio V12.3 — Windows: comece aqui
+
+1. Extraia o ZIP completo (não execute de dentro do visualizador ZIP). Dê dois cliques em **INICIAR.exe** no Windows 10/11 x64. Se o Windows for ARM64, use **INICIAR-ARM64.exe** (Windows 11, com emulação x64 para o Python). `INICIAR.bat` é somente um redirecionador de compatibilidade; não abre servidor em prompt.
+2. Leia as condições, marque **Li e aceito as condições de instalação** e clique em **Instalar**. O executável contém o código do programa e baixa os ambientes privados e bibliotecas automaticamente. É necessária internet e espaço em disco na primeira instalação. Não é instalador offline. Os downloads Python, Node e Electron são verificados contra SHA-256 publicados. A instalação de bibliotecas Python usa PyPI por HTTPS e versões principais fixadas; dependências transitivas são resolvidas pelo pip.
+3. O instalador apresenta uma barra de progresso global ponderada por etapa, porcentagem do arquivo e MB recebidos quando o servidor informa o tamanho. Nas etapas de extração, pip e teste, o avanço ocorre por conclusão real de etapa, não por cronômetro fictício. O instalador apresenta etapas e executa um teste HTTP do motor, Node, criptografia e tutorial antes de marcar a instalação concluída. Ao concluir, abre a janela Electron do Studio, sem precisar abrir o index ou digitar o endereço do servidor.
+4. A instalação é por usuário em `%LOCALAPPDATA%\Programs\CriaChatStudio`. O executável instalado é `Cria Chat Studio.exe`. Os atalhos da área de trabalho e do Menu Iniciar usam o ícone original. Nas próximas execuções, basta clicar no atalho, sem baixar novamente os ambientes.
+5. Dados pessoais e logs ficam em `%LOCALAPPDATA%\CriaChatStudio` (separados da instalação). Se você já usou a V12 fonte, faça backup de `PROGRAMA_V1\dados_studio`; antes de migrar, feche o Studio e revise o conteúdo. A instalação não copia automaticamente dados antigos, nem os apaga.
+6. Se a instalação falhar, a mensagem mostra o caminho do log `%LOCALAPPDATA%\CriaChatStudio\logs\install.log`. Execute novamente para reaproveitar downloads íntegros. Para reparar uma instalação marcada como concluída, feche a janela e execute `INICIAR.bat --repair` pelo terminal. O log de abertura fica em `launcher.log` e `studio.log` na mesma pasta.
+7. O executável é compilado para Windows, mas ainda não foi testado em uma máquina Windows nesta entrega e não tem certificado de assinatura. O Windows ou antivírus pode bloqueá-lo. Não desative proteções para executá-lo; confira a procedência e o SHA-256. A homologação de instalação limpa permanece obrigatória.
+
+## GitHub Pages
+O `index.html` é a página de apresentação, não o programa local. No GitHub, os links para INICIAR.exe e INICIAR-ARM64.exe funcionam independentemente de uma release existente, pois os arquivos estão no repositório e na publicação Pages. Caso haja uma release v0.12.3 com instalador completo para a plataforma, ela tem preferência. Mac e Linux continuam dependentes de builds publicados.
+
+
+## V12.3
+Consulte [LEIA_V12_3.md](LEIA_V12_3.md) para mineração, OCR, diagrama, simulação em vídeo, ensino e provas. O instalador recompilado incorpora o código desta versão. OCR nativo Windows requer recurso de idioma instalado; instalação nativa não homologada.

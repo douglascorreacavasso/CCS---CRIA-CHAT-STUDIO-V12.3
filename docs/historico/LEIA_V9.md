@@ -1,0 +1,2 @@
+# Utilização V9
+Descompacte, faça backup dos dados anteriores e execute INICIAR_V9.bat (Python e Node.js necessários no modo fonte). Para PDF instale `python -m pip install pypdf==5.9.0`. Acesse http://127.0.0.1:8765, abra um cliente e selecione Especializações V9. Escolha o segmento, preencha a entrevista, examine a proposta e salve. Importe documentos locais e confira o texto; adicione somente FAQs verificadas com origem. Use Conferir dados para aplicar produtos e preços revisados. O fluxo sugerido não é executável. Consulte o relatório de limitações.
