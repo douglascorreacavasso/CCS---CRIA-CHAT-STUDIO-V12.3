@@ -1,0 +1,8 @@
+# V12.6 · Cadastro e fluxo reorganizados
+
+1. Cliente: informe ID e tipo, cole texto ou importe documentos. O botão principal Analisar todos os dados importa também os arquivos selecionados e abre Conferir dados. Não salva o cadastro.
+2. Conferir: cartões com totais, listas roláveis e janelas de detalhes. + abre formulário; Atualizar com dados faltantes combina novas fontes e mostra incrementos. Conflitos permanecem nas pendências; não sobrescreve valores confirmados automaticamente. Confirmar e salvar grava dados e fontes numa só revisão.
+3. Fluxo: lista textual e miniatura lado a lado. Expanda qualquer painel; no visual adicione bloco, arraste o corpo para mover e o conector para ligar. Edite o texto e os rótulos no inspetor. O painel textual também oferece JSON avançado. Salvar fluxo valida e grava estrutura e posições juntas. Rascunhos ficam em memória durante a navegação na sessão, não são salvos automaticamente no disco. Play inicia o motor real informativo, Pause suspende processamento, mensagens podem ser enfileiradas; Reiniciar limpa o ensaio. Falas comerciais nativas ficam recolhidas e continuam separadas.
+4. O grafo permanece invisível e sem Nerael. A página index é para GitHub. Feche o Studio e execute INICIAR.exe (x64) ou INICIAR-ARM64.exe. O instalador detecta versão e reaproveita runtime compatível; preserve os dados e faça backup.
+
+Limites: mineração por regras, reconhecimento de pessoas/cargos apenas quando explicitamente identificados; tabelas complexas/ambíguas exigem revisão. Fluxo visual informativo não representa todas as ações comerciais nativas. Windows real ainda não homologado neste ambiente.

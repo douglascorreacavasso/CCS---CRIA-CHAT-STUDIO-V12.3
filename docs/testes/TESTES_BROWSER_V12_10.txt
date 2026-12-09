@@ -1,0 +1,21 @@
+127.0.0.1 - - [09/Dec/2026 03:03:21] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 03:03:21] "GET /style.css HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 03:03:21] "GET /motor.js HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 03:03:21] "GET /v4.js HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 03:03:21] "GET /tutorial.js HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 03:03:21] "GET /evolution.js HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 03:03:21] "GET /growth.js HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 03:03:21] "GET /specialization.js HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 03:03:21] "GET /construction.js HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 03:03:21] "GET /operations.js HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 03:03:21] "GET /final.js HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 03:03:21] "GET /feedback.js HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 03:03:21] "GET /contract.js HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 03:03:21] "GET /app.js HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 03:03:21] "POST /api/meta HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 03:03:22] "POST /api/v13_analyze HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 03:03:22] "POST /api/v17_identity HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 03:03:22] "POST /api/v16_commit HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 03:03:22] "POST /api/meta HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 03:03:30] "POST /api/v16_flow HTTP/1.1" 200 -
+V12.10 Chromium: seleção numérica, texto e celular sincronizados, clique no celular, MP4 real, pausa e retomada, salvar — OK

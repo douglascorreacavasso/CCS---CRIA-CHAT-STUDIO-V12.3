@@ -25,7 +25,7 @@ jobs:
           cp -r assets public/
           test -s public/INICIAR.exe && test -s public/INICIAR-ARM64.exe
           cp -r docs public/
-          cp LEIA_V12.md RELATORIO_V12.md TESTES_V12.txt RELATORIO_V12_1.md TESTES_V12_1.txt SECURITY.md DESENHO.md BANCADA_V12_FINAL.json RELATORIO_V12_2.md TESTES_V12_2.txt TERMOS_INSTALACAO.txt public/
+          cp LEIA_V12_5.md RELATORIO_V12_5.md LEIA_V12_4.md RELATORIO_V12_4.md LEIA_V12.md RELATORIO_V12.md TESTES_V12.txt RELATORIO_V12_1.md TESTES_V12_1.txt SECURITY.md DESENHO.md BANCADA_V12_FINAL.json RELATORIO_V12_2.md TESTES_V12_2.txt TERMOS_INSTALACAO.txt public/
           cp PROGRAMA_V1/studio/style.css PROGRAMA_V1/studio/tutorial.js public/PROGRAMA_V1/studio/
           cp TELAS_V2/png/*.png public/TELAS_V2/png/
       - uses: actions/upload-pages-artifact@v3

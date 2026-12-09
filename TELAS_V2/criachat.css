@@ -1,0 +1,71 @@
+/* Cria Chatbot — visual próprio por cima da moldura comum do Windows. Claude 16/11/2026.
+   Ideia: estúdio verde-escuro, vidro fosco, bolhas de conversa como motivo; o cliente ativo fica sempre visível. */
+:root{--a:#16a34a;--a2:#a3e635;--fundo1:#03110a;--fundo2:#0a2619;--ok:#4ade80;--av:#fbbf24;--er:#f87171;--info:#38bdf8;--txt:#ecfdf3;--sub:#a3c2b0}
+body{background:radial-gradient(1100px 650px at 12% 8%,rgba(22,163,74,.42),transparent 60%),radial-gradient(800px 560px at 92% 92%,rgba(163,230,53,.20),transparent 60%),radial-gradient(600px 400px at 70% 20%,rgba(20,184,166,.14),transparent 60%),linear-gradient(140deg,var(--fundo1),var(--fundo2))}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.07;background-image:radial-gradient(circle at 10px 10px,#fff 1.2px,transparent 1.6px);background-size:26px 26px}
+a{color:inherit;text-decoration:none}
+.titulo .app{background:linear-gradient(135deg,#16a34a,#65a30d)}
+.titulo .cli{margin-left:18px;display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:99px;background:rgba(22,163,74,.22);border:1px solid rgba(74,222,128,.45);color:#d9fbe6;font-size:11.5px;font-weight:600}
+.titulo .cli::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 8px var(--ok)}
+.fita a.b{cursor:default}.fita .b{white-space:nowrap}
+.fita .b.on{box-shadow:inset 0 -2px 0 var(--a2)}
+.ferr{cursor:default}.ferr .k{font-size:8.5px;opacity:.6}
+.ferr.on{background:rgba(22,163,74,.28);color:#fff}
+.painel{overflow:hidden}
+.painel h3{color:#b9e8c9}
+.h1{font-size:22px;font-weight:700;letter-spacing:-.2px}.h2{font-size:15px;font-weight:650}.sub{color:var(--sub);font-size:12.5px}
+.lin{display:flex;align-items:center;gap:10px}.lin.e{justify-content:space-between}.col{display:flex;flex-direction:column;gap:8px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.card{background:rgba(255,255,255,.055);border:1px solid var(--borda);border-radius:12px;padding:10px 12px}
+.card.verde{background:linear-gradient(135deg,rgba(22,163,74,.22),rgba(163,230,53,.06));border-color:rgba(74,222,128,.35)}
+.card.alerta{background:rgba(251,191,36,.10);border-color:rgba(251,191,36,.45)}
+.card.erro{background:rgba(248,113,113,.10);border-color:rgba(248,113,113,.45)}
+.kpi b{display:block;font-size:24px;font-weight:700;color:#fff}.kpi span{font-size:11.5px;color:var(--sub)}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:600;border:1px solid var(--borda);background:rgba(255,255,255,.07);white-space:nowrap}
+.chip.ok{color:#bbf7d0;border-color:rgba(74,222,128,.5);background:rgba(74,222,128,.12)}
+.chip.av{color:#fde68a;border-color:rgba(251,191,36,.5);background:rgba(251,191,36,.12)}
+.chip.er{color:#fecaca;border-color:rgba(248,113,113,.5);background:rgba(248,113,113,.12)}
+.chip.info{color:#bae6fd;border-color:rgba(56,189,248,.5);background:rgba(56,189,248,.12)}
+.btn{background:linear-gradient(135deg,#16a34a,#4d9a12)}.btn.off{opacity:.45;filter:grayscale(.6)}
+.btn.p{padding:6px 10px;font-size:12px}
+.campo{display:flex;flex-direction:column;gap:4px;font-size:11.5px;color:var(--sub)}
+.inp{background:rgba(0,0,0,.25);border:1px solid var(--borda);border-radius:8px;padding:7px 9px;font-size:12.5px;color:var(--txt);min-height:31px}
+.inp.ex{color:#8fb39c;font-style:italic}.inp.falta{border-color:var(--er);background:rgba(248,113,113,.08)}.inp.ok{border-color:rgba(74,222,128,.5)}
+.obr{color:var(--er);font-weight:700}
+.barra{height:7px;border-radius:9px;background:rgba(255,255,255,.1);overflow:hidden}.barra i{display:block;height:100%;background:linear-gradient(90deg,#16a34a,#a3e635)}
+.mono{font-family:'Cascadia Code',Consolas,monospace;font-size:11.5px}
+.mini{font-size:11px;color:var(--sub)}
+table.t td,table.t th{padding:6px 7px;font-size:12px}
+tr.sel td{background:rgba(22,163,74,.14)}
+.passos{display:flex;gap:6px}.passos span{flex:1;padding:6px 8px;border-radius:9px;font-size:11.5px;background:rgba(255,255,255,.05);border:1px solid var(--borda);color:var(--sub)}
+.passos span.ok{border-color:rgba(74,222,128,.45);color:#bbf7d0}.passos span.on{background:rgba(22,163,74,.3);color:#fff;border-color:var(--ok)}.passos span.av{border-color:rgba(251,191,36,.5);color:#fde68a}
+/* celular de simulação */
+.cel{width:330px;border-radius:38px;padding:12px;background:#0b0f0d;border:2px solid #2c3a33;box-shadow:0 18px 50px rgba(0,0,0,.55),inset 0 0 0 1px #000}
+.cel .tela{border-radius:28px;overflow:hidden;background:#0d1612;display:flex;flex-direction:column}
+.cel .topo{background:#1f2c25;padding:9px 12px;display:flex;align-items:center;gap:8px;font-size:12.5px}
+.cel .topo .av{width:30px;height:30px;border-radius:50%;background:#c2410c;display:grid;place-items:center;font-weight:700;font-size:12px}
+.cel .msgs{padding:10px 9px;display:flex;flex-direction:column;gap:6px;background-image:radial-gradient(circle at 8px 8px,rgba(255,255,255,.04) 1px,transparent 1.5px);background-size:16px 16px}
+.bol{max-width:84%;padding:6px 9px 4px;border-radius:10px;font-size:12.5px;line-height:1.35}
+.bol small{display:block;text-align:right;font-size:9.5px;opacity:.6}
+.bol.cli{align-self:flex-end;background:#105c38;border-top-right-radius:2px}
+.bol.bot{align-self:flex-start;background:#1f2c25;border-top-left-radius:2px}
+.bol .opc{display:block;margin-top:5px;padding:6px;border-top:1px solid rgba(255,255,255,.12);text-align:center;color:#6ee7b7;font-size:12px}
+/* editor de fluxo */
+.lona{position:relative;height:100%;border-radius:12px;background:rgba(0,0,0,.18);background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);background-size:24px 24px;overflow:hidden}
+.no{position:absolute;width:190px;padding:8px 10px;border-radius:11px;background:rgba(17,40,29,.92);border:1px solid rgba(74,222,128,.35);font-size:11.5px;box-shadow:0 6px 16px rgba(0,0,0,.35)}
+.no b{display:block;font-size:12px;margin-bottom:3px;color:#fff}.no .tp{font-size:9.5px;letter-spacing:.6px;text-transform:uppercase;color:#86efac}
+.no.mao{border-color:#c084fc}.no.mao .tp{color:#d8b4fe}
+.no.av{border-color:var(--av);box-shadow:0 0 0 3px rgba(251,191,36,.18)}
+.no.er{border-color:var(--er);border-style:dashed;opacity:.85}
+.no.hum{border-color:var(--info)}.no.hum .tp{color:#7dd3fc}
+.no .bt{display:inline-block;margin:3px 3px 0 0;padding:2px 6px;border-radius:6px;background:rgba(255,255,255,.08);font-size:10.5px}
+.ajuda{z-index:20}
+.num{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--a);color:#fff;font-size:11px;font-weight:700;flex:none}
+.assina{font-family:'Segoe Script','Brush Script MT',cursive;font-size:20px;color:#d9fbe6}
+.folha{background:#f7faf8;color:#1d2a22;border-radius:6px;padding:18px 20px;box-shadow:0 10px 30px rgba(0,0,0,.45);font-size:11.5px;line-height:1.45}
+.folha h4{font-size:15px;color:#0f5132;margin-bottom:6px}.folha .cinza{color:#5b6b61}
+.cx{width:14px;height:14px;border-radius:4px;border:1.5px solid var(--sub);display:inline-grid;place-items:center;flex:none;font-size:10px}
+.cx.on{background:var(--a);border-color:var(--a);color:#fff}
+.sw{width:30px;height:17px;border-radius:99px;background:rgba(255,255,255,.18);position:relative;flex:none}.sw::after{content:'';position:absolute;left:2px;top:2px;width:13px;height:13px;border-radius:50%;background:#fff}
+.sw.on{background:var(--a)}.sw.on::after{left:15px}
+.selo{z-index:30}

@@ -1,0 +1,19 @@
+test_catalog (__main__.T.test_catalog) ... ok
+test_catalog_recognition_and_handoff (__main__.T.test_catalog_recognition_and_handoff) ... ok
+test_failed_source (__main__.T.test_failed_source) ... ok
+test_flow_auto_start (__main__.T.test_flow_auto_start) ... ok
+test_image_ocr (__main__.T.test_image_ocr) ... ok
+test_large_text (__main__.T.test_large_text) ... ok
+test_learning_general_rule (__main__.T.test_learning_general_rule) ... ok
+test_pptx (__main__.T.test_pptx) ... ok
+test_scanned_pdf (__main__.T.test_scanned_pdf) ... ok
+test_sources (__main__.T.test_sources) ... ok
+test_stale_fix (__main__.T.test_stale_fix) ... ok
+test_stress (__main__.T.test_stress) ... ok
+test_text_and_csv (__main__.T.test_text_and_csv) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 2.069s
+
+OK
+OCR imagem: 'Nome: Loja Aurora\n\nTelefone: 41999999999\n'

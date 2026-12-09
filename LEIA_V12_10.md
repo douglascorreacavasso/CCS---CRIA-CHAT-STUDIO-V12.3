@@ -1,0 +1,5 @@
+# Cria Chat Studio V12.10 — simulação sincronizada
+Feche a versão antiga e execute INICIAR.exe (Intel/AMD) ou INICIAR-ARM64.exe. A instalação inicial é online; os dados existentes são preservados.
+Abra um cliente, entre em Fluxo e clique em Play. Digite 1, 2 etc. ou clique em uma opção. Também aceita perguntas livres. Os painéis de texto e de celular compartilham uma sessão. No celular, listas maiores são abertas em Ver opções. Pause e retome a execução.
+Clique em Gravar MP4, faça a demonstração e clique em Parar e exportar. Captura vertical da conversa, sem áudio nem área de trabalho; limite de 10 minutos. Sair, reiniciar ou regenerar encerra a gravação. Use dados fictícios ou autorizados. Se o codec MP4 não estiver disponível, o programa informa o erro, sem renomear WebM.
+A numeração corresponde à página e ao último menu disponível. Números inválidos repetem as opções. Não há substituição automática dos fluxos salvos. A prévia é aproximada, não envia mensagens reais. Canais externos experimentais.

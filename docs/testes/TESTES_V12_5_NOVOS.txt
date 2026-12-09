@@ -1,0 +1,39 @@
+test_handoff (__main__.T.test_handoff) ... (node:3101) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:3108) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+{
+  "alterados": 1,
+  "scope": "fila local; envie respostas humanas pelo canal oficial"
+}
+(node:3115) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+{
+  "alterados": 1,
+  "scope": "fila local; envie respostas humanas pelo canal oficial"
+}
+(node:3122) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:3129) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ok
+test_handoff_erase (__main__.T.test_handoff_erase) ... (node:3143) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ok
+test_invalid_price (__main__.T.test_invalid_price) ... ok
+test_log_erase (__main__.T.test_log_erase) ... (node:3157) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ok
+test_retention (__main__.T.test_retention) ... (node:3171) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ok
+test_stale_proofs (__main__.T.test_stale_proofs) ... ok
+test_tampered_zip (__main__.T.test_tampered_zip) ... ok
+test_trace_server (__main__.T.test_trace_server) ... ok
+test_trace_site (__main__.T.test_trace_site) ... ok
+test_version (__main__.T.test_version) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 2.297s
+
+OK

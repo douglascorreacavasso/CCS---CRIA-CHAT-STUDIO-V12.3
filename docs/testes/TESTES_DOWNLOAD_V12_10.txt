@@ -1,0 +1,1 @@
+14 verificações: seleção, fallback sem release, arquivo local, falha de API e prioridade da release — OK
