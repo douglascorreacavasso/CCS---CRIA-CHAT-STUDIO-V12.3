@@ -18,3 +18,5 @@ function tests(M,X){
  ok(!prepare({first:()=>({json:{body:{id:"../"}}})})[0].json.valid,"invalid generated");return n
 }
 console.log(tests(M,X)+' verificações de APIs aprovadas');
+
+for(const x of [1,'',false,[]]){const d=M.sample();d.security=[x];if(!M.inventory(d)[0].reasons.length)throw Error('Segurança malformada aceita');}console.log('4 verificações adicionais de segurança aprovadas');

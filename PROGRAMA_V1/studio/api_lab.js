@@ -18,6 +18,17 @@ function renderApi26(parent=panel){
  function configured(){const p=M.validate(X.parse(plan.value));const c=M.validate({...p,success:success.value,failure:failure.value,expected:X.parse(condition.value)});if(X.audit(c).length)throw Error('Remova possíveis segredos.');return c}
  const params=field('Parâmetros de teste JSON','{"id":"A1","loja":"São Paulo"}','textarea',root);
  const response=field('Resposta HTTP fictícia JSON','{"statusCode":200,"body":{"status":"em estoque"}}','textarea',root);
+
+ const form=el('article',undefined,root);el('h3','Parâmetros de teste — formulário',form);
+ const formBody=el('div',undefined,form);let inputs=[],formStamp=null;
+ btn('Carregar parâmetros do plano',()=>{const c=configured();formBody.replaceChildren();inputs=[];formStamp=plan.value;
+ for(const p of c.params){const area=el('fieldset',undefined,formBody);el('legend',p.name+' · '+p.where+(p.required?' · obrigatório':' · opcional'),area);
+ const include=el('input',undefined,area);include.type='checkbox';include.checked=p.required;include.disabled=p.required;const label=el('label','Incluir parâmetro',area);include.id='api-param-'+(++fieldSerial17);label.htmlFor=include.id;
+ let v=p.type==='boolean'?select('Valor',[['true','Verdadeiro'],['false','Falso']],area):field('Valor','','input',area);if(p.type==='integer'||p.type==='number'){v.type='number';v.step=p.type==='integer'?'1':'any'}
+ inputs.push({p,include,v})}},form);
+ btn('Preencher entrada de teste',()=>{if(formStamp!==plan.value)throw Error('Recarregue o formulário após editar o plano.');const c=configured(),values=Object.create(null);for(const {p,include,v} of inputs){if(!include.checked)continue;if(p.type==='string')values[p.name]=v.value;else if(p.type==='boolean')values[p.name]=v.value==='true';else{if(!v.value.trim())throw Error('Preencha '+p.name);values[p.name]=Number(v.value)}}M.request(c,values);params.value=JSON.stringify(values,null,2)},form);
+ btn('Carregar mensagens e condição do plano',()=>{const p=M.validate(X.parse(plan.value));success.value=p.success;failure.value=p.failure;condition.value=JSON.stringify(p.expected);},root);
+
  const preview=el('pre','Nenhuma chamada externa será feita.',root);
  btn('Simular consulta e resposta',()=>{const c=configured(),req=M.request(c,X.parse(params.value)),res=M.result(c,X.parse(response.value));preview.textContent=JSON.stringify({request:req,response:res},null,2)},root);
  function download(name,data){const a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}
