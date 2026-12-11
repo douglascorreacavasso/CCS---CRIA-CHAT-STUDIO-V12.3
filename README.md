@@ -98,3 +98,6 @@ Editor por cartões e laboratório de mensagens Discord, Slack, LINE, Matrix. [E
 
 ## V12.15 — candidato de código-fonte (11/12/2026)
 Importadores avançados Activepieces, Dify, Flowise e Langflow, relatório de compatibilidade e edição limitada no formato de origem. [Escopo e provas](docs/IMPORTADORES_V12_15.md). Sem conversão universal, homologação externa ou novos binários.
+
+## V12.16 — candidato de código-fonte (11/12/2026)
+Editor de APIs e webhooks, inventário OpenAPI JSON, planos GET, simulação e workflow n8n candidato. [Escopo e provas](docs/API_V12_16.md). Sem homologação externa ou novos binários.
