@@ -22,6 +22,7 @@ import studio_contract as contract
 import studio_release as release
 import studio_workspace as workspace
 import studio_automation as automation
+import studio_imports
 BASE=Path(getattr(sys,"_MEIPASS",Path(__file__).resolve().parent))
 ROOT=Path(os.environ.get('CRIA_CHAT_DATA',BASE/'dados_studio')).resolve()
 TOKEN=secrets.token_urlsafe(24); LOCK=threading.RLock()
@@ -67,6 +68,7 @@ def run_node(payload):
  if r.returncode: raise ValueError('Motor de provas falhou: '+r.stderr[:400])
  return json.loads(r.stdout)
 def dispatch(a,b):
+ if a=='v25_parse_dify':return studio_imports.parse_dify(b.get('source'))
  if a.startswith('v21_'):return automation.handle(a,b)
  if a=="v17_identity":return workspace.prepare_identity(sys.modules[__name__],b)
  if a=="v16_merge":return workspace.merge(b["atual"],b["novo"])
@@ -175,7 +177,7 @@ class Handler(BaseHTTPRequestHandler):
  def do_GET(self):
   if self.headers.get('Host') not in (f'127.0.0.1:{self.server.server_port}',f'localhost:{self.server.server_port}'): return self.reply({'erro':'Host inválido'},403)
   p=urlparse(self.path).path
-  files={'/channel_core.js':('studio/channel_core.js','text/javascript'),'/channel_lab.js':('studio/channel_lab.js','text/javascript'),'/dialogue_core.js':('studio/dialogue_core.js','text/javascript'),'/dialogue.js':('studio/dialogue.js','text/javascript'),'/interchange_core.js':('studio/interchange_core.js','text/javascript'),'/interchange.js':('studio/interchange.js','text/javascript'),'/automation_core.js':('studio/automation_core.js','text/javascript'),'/automation.js':('studio/automation.js','text/javascript'),'/contract.js':('studio/contract.js','text/javascript'),'/feedback.js':('studio/feedback.js','text/javascript'),'/final.js':('studio/final.js','text/javascript'),'/':('studio/index.html','text/html; charset=utf-8'),'/operations.js':('studio/operations.js','text/javascript'),'/construction.js':('studio/construction.js','text/javascript'),'/app.js':('studio/app.js','text/javascript'),'/evolution.js':('studio/evolution.js','text/javascript'),'/specialization.js':('studio/specialization.js','text/javascript'),'/growth.js':('studio/growth.js','text/javascript'),'/v4.js':('studio/v4.js','text/javascript'),'/motor.js':('web/motor.js','text/javascript'),'/style.css':('studio/style.css','text/css'),'/tutorial.js':('studio/tutorial.js','text/javascript'),'/logo.png':('studio/logo.png','image/png')}
+  files={'/imports_core.js':('studio/imports_core.js','text/javascript'),'/imports_lab.js':('studio/imports_lab.js','text/javascript'),'/channel_core.js':('studio/channel_core.js','text/javascript'),'/channel_lab.js':('studio/channel_lab.js','text/javascript'),'/dialogue_core.js':('studio/dialogue_core.js','text/javascript'),'/dialogue.js':('studio/dialogue.js','text/javascript'),'/interchange_core.js':('studio/interchange_core.js','text/javascript'),'/interchange.js':('studio/interchange.js','text/javascript'),'/automation_core.js':('studio/automation_core.js','text/javascript'),'/automation.js':('studio/automation.js','text/javascript'),'/contract.js':('studio/contract.js','text/javascript'),'/feedback.js':('studio/feedback.js','text/javascript'),'/final.js':('studio/final.js','text/javascript'),'/':('studio/index.html','text/html; charset=utf-8'),'/operations.js':('studio/operations.js','text/javascript'),'/construction.js':('studio/construction.js','text/javascript'),'/app.js':('studio/app.js','text/javascript'),'/evolution.js':('studio/evolution.js','text/javascript'),'/specialization.js':('studio/specialization.js','text/javascript'),'/growth.js':('studio/growth.js','text/javascript'),'/v4.js':('studio/v4.js','text/javascript'),'/motor.js':('web/motor.js','text/javascript'),'/style.css':('studio/style.css','text/css'),'/tutorial.js':('studio/tutorial.js','text/javascript'),'/logo.png':('studio/logo.png','image/png')}
   if p not in files: return self.reply({'erro':'Não encontrado'},404)
   f,t=files[p];data=(BASE/f).read_bytes();self.reply(data.replace(b'__TOKEN__',TOKEN.encode()) if p=='/' else data,typ=t)
  def do_POST(self):

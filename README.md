@@ -95,3 +95,6 @@ Laboratório de fluxos portáteis com menus, simulação, comparação e exporta
 
 ## V12.14 — candidato de código-fonte (11/12/2026)
 Editor por cartões e laboratório de mensagens Discord, Slack, LINE, Matrix. [Escopo e testes](docs/CANAIS_V12_14.md). Sem conexão real ou novos executáveis homologados.
+
+## V12.15 — candidato de código-fonte (11/12/2026)
+Importadores avançados Activepieces, Dify, Flowise e Langflow, relatório de compatibilidade e edição limitada no formato de origem. [Escopo e provas](docs/IMPORTADORES_V12_15.md). Sem conversão universal, homologação externa ou novos binários.
