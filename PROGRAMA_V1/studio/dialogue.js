@@ -6,6 +6,7 @@ function renderDialogo23(parent=panel){
  const out=el('pre','Valide o projeto antes de simular.',root);let current=null,approved=null,session=null;
  function reset(){current=null;approved=null;session=null;out.textContent='Valide a configuração atual.'}
  source.oninput=reset;
+ renderVisual24(root,source,reset);
  const upload=field('Importar projeto CCS Dialogue v1','','input',root);upload.type='file';upload.accept='.json,application/json';upload.onchange=async()=>{try{const f=upload.files[0];if(!f)return;if(f.size>2000000)throw Error('Arquivo acima de 2 MB.');source.value=await f.text();reset()}catch(e){status(e.message,true)}finally{upload.value=''}};
  function ready(){if(!current||approved!==source.value)throw Error('Valide o projeto atual.');return current}
  function download(name,data){const a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}

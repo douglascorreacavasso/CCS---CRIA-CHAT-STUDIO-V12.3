@@ -92,3 +92,6 @@ Intercâmbio n8n, Node-RED e Make (análise/reexportação no formato de origem)
 
 ## V12.13 — candidato inicial de código-fonte (11/12/2026)
 Laboratório de fluxos portáteis com menus, simulação, comparação e exportação n8n/Node-RED candidata. [Escopo e testes](docs/DIALOGUE_V12_13.md). Instaladores anteriores preservados; sem homologação externa nesta rodada.
+
+## V12.14 — candidato de código-fonte (11/12/2026)
+Editor por cartões e laboratório de mensagens Discord, Slack, LINE, Matrix. [Escopo e testes](docs/CANAIS_V12_14.md). Sem conexão real ou novos executáveis homologados.
