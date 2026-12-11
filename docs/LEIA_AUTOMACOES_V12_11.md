@@ -28,7 +28,7 @@ Configure Telegram API em Trigger e Send, OpenWeather com HTTP Query Auth (Name=
 
 ## Testes
 
-Executar: node PROGRAMA_V1/testes/automacoes_v1211.js e python PROGRAMA_V1/testes/test_automacoes_v1211.py. Foram executadas 595 verificações de lógica/estrutura e 18 verificações de código gerado em ambiente JavaScript, incluindo 500 variações e simulação de três cidades. Os testes Node/Python adicionais e a importação real devem ser executados em ambiente com os runtimes. Sem homologação externa, Windows, Docker, Node-RED ou n8n comprovada nesta rodada. Sem recompilação de instaladores.
+Executar: node PROGRAMA_V1/testes/automacoes_v1211.js e python PROGRAMA_V1/testes/test_automacoes_v1211.py. Foram executadas 595 verificações de lógica/estrutura e 18 verificações de código gerado em ambiente JavaScript, incluindo 500 variações e simulação de três cidades. Os nove testes Python do gerenciador foram executados com mocks e o hash do módulo foi conferido com o GitHub. A suíte de regressão geral e a prova de interface da Academia foram adaptadas para a nova versão, mas não foram executadas integralmente. A importação real precisa de n8n operacional. Sem homologação externa, Windows, Docker, Node-RED ou n8n comprovada nesta rodada. Sem recompilação de instaladores.
 
 ## Rollback
 
