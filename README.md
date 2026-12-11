@@ -89,3 +89,6 @@ Central Automações: modelos n8n, FAQ Node-RED, guias para outros destinos, ins
 
 ## V12.12 — candidato de código-fonte (11/12/2026)
 Intercâmbio n8n, Node-RED e Make (análise/reexportação no formato de origem), FAQ portátil para n8n/Node-RED/Web Component, catálogo internacional, licenças e Academia. [Escopo, fontes e roadmap](docs/INTERCAMBIO_V12_12.md). Sem redistribuição externa ou novos executáveis homologados.
+
+## V12.13 — candidato inicial de código-fonte (11/12/2026)
+Laboratório de fluxos portáteis com menus, simulação, comparação e exportação n8n/Node-RED candidata. [Escopo e testes](docs/DIALOGUE_V12_13.md). Instaladores anteriores preservados; sem homologação externa nesta rodada.
