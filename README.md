@@ -83,3 +83,6 @@ Versão atual: 0.12.10. Consulte [LEIA_V12_9.md](LEIA_V12_9.md). A página públ
 
 ## V12.10 — seleção numérica e simulação sincronizada
 Consulte `LEIA_V12_10.md`. Versão Windows 0.12.10; os EXE estão na raiz e o index disponibiliza downloads diretos.
+
+## V12.11 — candidato de código-fonte (11/12/2026)
+Central Automações: modelos n8n, FAQ Node-RED, guias para outros destinos, instalação Docker isolada e importação local de rascunho, três lições adicionais. Consulte [escopo e testes](docs/LEIA_AUTOMACOES_V12_11.md). **EXE/ZIP permanecem V12.10**; sem homologação real das plataformas ou Windows nesta rodada.
