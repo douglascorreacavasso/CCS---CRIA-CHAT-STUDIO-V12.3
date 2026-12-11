@@ -1,6 +1,7 @@
 'use strict';
 function renderAutomation21(){
  const A=window.CCSAutomacao;
+ const nav=el('div');nav.className='row';const body=el('div');btn('Criar automações',()=>show(21),nav);btn('Intercâmbio, canais e licenças',()=>{while(panel.lastChild!==nav)panel.lastChild.remove();renderInterchange22(panel)},nav);
  el('p','Crie automações externas por modelo. O motor conversacional CCS permanece independente. Exportações candidatas exigem homologação.');
  const model=select('Modelo',[['weather','Telegram · clima (OpenWeather)'],['faq-webhook','FAQ confirmada · webhook'],['faq-telegram','FAQ confirmada · Telegram'],['https','Consulta GET HTTPS · pedido/estoque/agenda']]);
  const conf=el('article');el('h2','Configuração',conf);const url=field('URL HTTPS autorizada','','input',conf),param=field('Nome do parâmetro','id','input',conf),path=field('Campo JSON permitido','status','input',conf);

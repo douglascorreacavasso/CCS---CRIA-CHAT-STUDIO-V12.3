@@ -81,7 +81,7 @@ def dispatch(a,b):
   f=ROOT/'aula/progresso.json'
   if a=='aula_ler': return json.loads(f.read_text(encoding='utf-8')) if f.exists() else {}
   ids=b.get('completed',[]); index=b.get('index',0)
-  if not isinstance(ids,list) or any(type(i) is not int or not 0<=i<27 for i in ids) or type(index) is not int or not 0<=index<27: raise ValueError('Progresso inválido')
+  if not isinstance(ids,list) or any(type(i) is not int or not 0<=i<30 for i in ids) or type(index) is not int or not 0<=index<30: raise ValueError('Progresso inválido')
   guide=b.get('guide')
   if guide is None and f.exists(): guide=json.loads(f.read_text(encoding='utf-8')).get('guide')
   if guide is not None:
@@ -94,7 +94,7 @@ def dispatch(a,b):
   if course is not None:
    if not isinstance(course,dict):raise ValueError('Formação inválida')
    ci=course.get('index',0);cc=course.get('completed',[])
-   if type(ci) is not int or not 0<=ci<19 or not isinstance(cc,list) or any(type(i) is not int or not 0<=i<19 for i in cc):raise ValueError('Progresso da formação inválido')
+   if type(ci) is not int or not 0<=ci<22 or not isinstance(cc,list) or any(type(i) is not int or not 0<=i<22 for i in cc):raise ValueError('Progresso da formação inválido')
    course={'index':ci,'completed':sorted(set(cc))}
   data={'completed':sorted(set(ids)),'index':index}
   if course is not None:data['course']=course
@@ -175,7 +175,7 @@ class Handler(BaseHTTPRequestHandler):
  def do_GET(self):
   if self.headers.get('Host') not in (f'127.0.0.1:{self.server.server_port}',f'localhost:{self.server.server_port}'): return self.reply({'erro':'Host inválido'},403)
   p=urlparse(self.path).path
-  files={'/automation_core.js':('studio/automation_core.js','text/javascript'),'/automation.js':('studio/automation.js','text/javascript'),'/contract.js':('studio/contract.js','text/javascript'),'/feedback.js':('studio/feedback.js','text/javascript'),'/final.js':('studio/final.js','text/javascript'),'/':('studio/index.html','text/html; charset=utf-8'),'/operations.js':('studio/operations.js','text/javascript'),'/construction.js':('studio/construction.js','text/javascript'),'/app.js':('studio/app.js','text/javascript'),'/evolution.js':('studio/evolution.js','text/javascript'),'/specialization.js':('studio/specialization.js','text/javascript'),'/growth.js':('studio/growth.js','text/javascript'),'/v4.js':('studio/v4.js','text/javascript'),'/motor.js':('web/motor.js','text/javascript'),'/style.css':('studio/style.css','text/css'),'/tutorial.js':('studio/tutorial.js','text/javascript'),'/logo.png':('studio/logo.png','image/png')}
+  files={'/interchange_core.js':('studio/interchange_core.js','text/javascript'),'/interchange.js':('studio/interchange.js','text/javascript'),'/automation_core.js':('studio/automation_core.js','text/javascript'),'/automation.js':('studio/automation.js','text/javascript'),'/contract.js':('studio/contract.js','text/javascript'),'/feedback.js':('studio/feedback.js','text/javascript'),'/final.js':('studio/final.js','text/javascript'),'/':('studio/index.html','text/html; charset=utf-8'),'/operations.js':('studio/operations.js','text/javascript'),'/construction.js':('studio/construction.js','text/javascript'),'/app.js':('studio/app.js','text/javascript'),'/evolution.js':('studio/evolution.js','text/javascript'),'/specialization.js':('studio/specialization.js','text/javascript'),'/growth.js':('studio/growth.js','text/javascript'),'/v4.js':('studio/v4.js','text/javascript'),'/motor.js':('web/motor.js','text/javascript'),'/style.css':('studio/style.css','text/css'),'/tutorial.js':('studio/tutorial.js','text/javascript'),'/logo.png':('studio/logo.png','image/png')}
   if p not in files: return self.reply({'erro':'Não encontrado'},404)
   f,t=files[p];data=(BASE/f).read_bytes();self.reply(data.replace(b'__TOKEN__',TOKEN.encode()) if p=='/' else data,typ=t)
  def do_POST(self):

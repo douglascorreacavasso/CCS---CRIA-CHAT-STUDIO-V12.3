@@ -86,3 +86,6 @@ Consulte `LEIA_V12_10.md`. Versão Windows 0.12.10; os EXE estão na raiz e o in
 
 ## V12.11 — candidato de código-fonte (11/12/2026)
 Central Automações: modelos n8n, FAQ Node-RED, guias para outros destinos, instalação Docker isolada e importação local de rascunho, três lições adicionais. Consulte [escopo e testes](docs/LEIA_AUTOMACOES_V12_11.md). **EXE/ZIP permanecem V12.10**; sem homologação real das plataformas ou Windows nesta rodada.
+
+## V12.12 — candidato de código-fonte (11/12/2026)
+Intercâmbio n8n, Node-RED e Make (análise/reexportação no formato de origem), FAQ portátil para n8n/Node-RED/Web Component, catálogo internacional, licenças e Academia. [Escopo, fontes e roadmap](docs/INTERCAMBIO_V12_12.md). Sem redistribuição externa ou novos executáveis homologados.
