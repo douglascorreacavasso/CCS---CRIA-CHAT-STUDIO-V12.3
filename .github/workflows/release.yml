@@ -66,7 +66,7 @@ jobs:
             dist/CriaChat-*.deb
           if-no-files-found: error
   publish:
-    if: always() && needs.bootstrap.result == 'success' && startsWith(github.ref, 'refs/tags/v')
+    if: needs.bootstrap.result == 'success' && needs.build.result == 'success' && startsWith(github.ref, 'refs/tags/v')
     needs: [bootstrap, build]
     runs-on: ubuntu-latest
     permissions:
@@ -80,9 +80,10 @@ jobs:
           cd release
           sha256sum CriaChat-* > SHA256SUMS.txt
           if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            gh release upload "$GITHUB_REF_NAME" CriaChat-* SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --clobber
+            echo 'A release já existe; não sobrescrever artefatos publicados automaticamente.'
+            exit 1
           else
-            gh release create "$GITHUB_REF_NAME" CriaChat-* SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --generate-notes
+            gh release create "$GITHUB_REF_NAME" CriaChat-* SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --generate-notes --draft
           fi
         env:
           GH_TOKEN: ${{ github.token }}
