@@ -81,7 +81,7 @@ def dispatch(a,b):
   f=ROOT/'aula/progresso.json'
   if a=='aula_ler': return json.loads(f.read_text(encoding='utf-8')) if f.exists() else {}
   ids=b.get('completed',[]); index=b.get('index',0)
-  if not isinstance(ids,list) or any(type(i) is not int or not 0<=i<30 for i in ids) or type(index) is not int or not 0<=index<30: raise ValueError('Progresso inválido')
+  if not isinstance(ids,list) or any(type(i) is not int or not 0<=i<32 for i in ids) or type(index) is not int or not 0<=index<32: raise ValueError('Progresso inválido')
   guide=b.get('guide')
   if guide is None and f.exists(): guide=json.loads(f.read_text(encoding='utf-8')).get('guide')
   if guide is not None:
@@ -94,7 +94,7 @@ def dispatch(a,b):
   if course is not None:
    if not isinstance(course,dict):raise ValueError('Formação inválida')
    ci=course.get('index',0);cc=course.get('completed',[])
-   if type(ci) is not int or not 0<=ci<22 or not isinstance(cc,list) or any(type(i) is not int or not 0<=i<22 for i in cc):raise ValueError('Progresso da formação inválido')
+   if type(ci) is not int or not 0<=ci<24 or not isinstance(cc,list) or any(type(i) is not int or not 0<=i<24 for i in cc):raise ValueError('Progresso da formação inválido')
    course={'index':ci,'completed':sorted(set(cc))}
   data={'completed':sorted(set(ids)),'index':index}
   if course is not None:data['course']=course

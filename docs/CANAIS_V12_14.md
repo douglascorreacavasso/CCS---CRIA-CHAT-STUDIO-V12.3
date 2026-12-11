@@ -15,3 +15,6 @@ Automações → Laboratório multicanal. Escolha Discord, Slack, LINE ou Matrix
 
 ## Provas
 2060 verificações executadas em JavaScript: operações e invariantes do editor, 400 sequências de cinco mensagens (2.000 comparações com motor), isolamento, deduplicação, limites e filtros. Arquivo reproduzível: node PROGRAMA_V1/testes/channels_v1214.js. Não são chamadas reais. Regressão geral adaptada, não integralmente executada. Interface não homologada em navegador nesta rodada. Sem novos binários. Próxima etapa: autenticação, adaptadores de transporte, persistência, testes de integração e empacotamento autorizado. Rollback por revert do commit, preservando dados.
+
+## Academia e regressão
+Duas aulas adicionais: edição por cartões e simulação multicanal. Total de 24 aulas, 32 questões e 21 etapas guiadas originais. Limites do servidor e testes visuais atualizados; o teste visual não foi executado. Suítes JS de intercâmbio, diálogo e canais repetidas diretamente sobre o código publicado: 342 verificações de intercâmbio aprovadas; 116 verificações de recuperação inversa aprovadas; 1220 verificações de diálogo aprovadas; 2060 verificações de edição e canais aprovadas.
