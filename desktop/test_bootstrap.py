@@ -34,8 +34,9 @@ for name,machine in [('INICIAR.exe',0x8664),('INICIAR-ARM64.exe',0xaa64)]:
     payload=(root/'desktop/bootstrap/payload.zip').read_bytes();assert payload in raw
     with zipfile.ZipFile(io.BytesIO(payload)) as z:
         assert z.testzip() is None
-        for required in ['PROGRAMA_V1/studio/index.html','PROGRAMA_V1/web/motor.js','desktop/source_main.cjs','desktop/source_backend.py','desktop/source_smoke.py','desktop/package.json','requirements-runtime.txt','assets/icon.png']:
+        for required in ['PROGRAMA_V1/studio/index.html','PROGRAMA_V1/studio/i18n.js','PROGRAMA_V1/studio/quiz_en.js','PROGRAMA_V1/studio/course_en.js','PROGRAMA_V1/studio/guide_en.js','PROGRAMA_V1/web/motor.js','desktop/source_main.cjs','desktop/source_backend.py','desktop/source_smoke.py','desktop/package.json','requirements-runtime.txt','assets/icon.png']:
             assert required in z.namelist(),required
+            assert z.read(required)==(root/required).read_bytes(),required
     print(name,'PE GUI, arquitetura, seis imagens do ícone original e payload incorporado: OK')
 # Verify actual bytes from static web server, no release/API involved.
 server=ThreadingHTTPServer(('127.0.0.1',0),partial(SimpleHTTPRequestHandler,directory=str(root)));t=threading.Thread(target=server.serve_forever,daemon=True);t.start()
