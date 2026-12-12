@@ -282,13 +282,13 @@ func install(p *paths, self string, log io.Writer, status func(string, int)) err
 	track := func(name string, start, end int) {
 		downloadProgress = func(n, total int64) {
 			p := start
-			detail := fmt.Sprintf("%s — %.1f MB recebidos", name, float64(n)/1048576)
+			detail := fmt.Sprintf(setupText("%s — %.1f MB recebidos"), name, float64(n)/1048576)
 			if total > 0 {
 				p = start + int(n*int64(end-start)/total)
 				if p > end {
 					p = end
 				}
-				detail = fmt.Sprintf("%s — %.1f / %.1f MB (%d%% do arquivo)", name, float64(n)/1048576, float64(total)/1048576, n*100/total)
+				detail = fmt.Sprintf(setupText("%s — %.1f / %.1f MB (%d%% do arquivo)"), name, float64(n)/1048576, float64(total)/1048576, n*100/total)
 			}
 			status(detail, p)
 		}
@@ -300,7 +300,7 @@ func install(p *paths, self string, log io.Writer, status func(string, int)) err
 		}
 	}
 	os.Remove(p.marker)
-	step("1/7 — Copiando o programa...", 2)
+	step(setupText("1/7 — Copiando o programa..."), 2)
 	z, e := zip.NewReader(bytes.NewReader(payload), int64(len(payload)))
 	if e != nil {
 		return e
@@ -310,18 +310,18 @@ func install(p *paths, self string, log io.Writer, status func(string, int)) err
 	}
 	// Reuse an already installed compatible runtime without downloading again.
 	if e = run(log, filepath.Join(p.rt,"python","python.exe"), filepath.Join(p.app,"desktop","source_smoke.py"), p.app, filepath.Join(p.rt,"node.exe")); e == nil && exists(filepath.Join(p.rt,"electron","electron.exe")) {
-		step("Ambiente instalado validado; atualizando somente o programa...", 90)
+		step(setupText("Ambiente instalado validado; atualizando somente o programa..."), 90)
 		return finishInstall(*p,self,log,step)
 	}
 	p.rt=filepath.Join(p.base,"runtime-"+version+"-"+runtime.GOARCH); if e=os.MkdirAll(p.rt,0755);e!=nil{return e}
 	// x64 Python on Windows ARM64 deliberately uses Windows 11 x64 emulation for binary wheel compatibility.
-	step("2/7 — Baixando Python privado...", 8)
+	step(setupText("2/7 — Baixando Python privado..."), 8)
 	track("Python", 8, 17)
 	pyzip := filepath.Join(p.cache, "python-"+pyVersion+"-embed-amd64.zip")
 	if e = download("https://www.python.org/ftp/python/"+pyVersion+"/python-"+pyVersion+"-embed-amd64.zip", pyzip, "90b4e5b9898b72d744650524bff92377c367f44bd5fbd09e3148656c080ad907", 40<<20); e != nil {
 		return e
 	}
-	step("Extraindo Python...", 18)
+	step(setupText("Extraindo Python..."), 18)
 	pyDir := filepath.Join(p.rt, "python")
 	if e = extractFile(pyzip, pyDir); e != nil {
 		return e
@@ -333,8 +333,8 @@ func install(p *paths, self string, log io.Writer, status func(string, int)) err
 	if e = os.WriteFile(filepath.Join(pyDir, "python313._pth"), []byte("python313.zip\n.\nLib\\site-packages\nimport site\n"), 0644); e != nil {
 		return e
 	}
-	step("3/7 — Instalando as bibliotecas Python...", 20)
-	track("Gerenciador de bibliotecas", 20, 24)
+	step(setupText("3/7 — Instalando as bibliotecas Python..."), 20)
+	track(setupText("Gerenciador de bibliotecas"), 20, 24)
 	pip := filepath.Join(p.cache, "pip-25.3.whl")
 	if e = pipWheel(pip); e != nil {
 		return e
@@ -342,12 +342,12 @@ func install(p *paths, self string, log io.Writer, status func(string, int)) err
 	if e = extractFile(pip, site); e != nil {
 		return e
 	}
-	step("Instalando bibliotecas (o tempo varia com a conexão)...", 25)
+	step(setupText("Instalando bibliotecas (o tempo varia com a conexão)..."), 25)
 	python := filepath.Join(pyDir, "python.exe")
 	if e = run(log, python, "-m", "pip", "--isolated", "install", "--disable-pip-version-check", "--no-input", "--only-binary=:all:", "--index-url", "https://pypi.org/simple", "--target", site, "--upgrade", "-r", filepath.Join(p.app, "requirements-runtime.txt")); e != nil {
 		return e
 	}
-	step("4/7 — Baixando Node.js...", 38)
+	step(setupText("4/7 — Baixando Node.js..."), 38)
 	arch := "x64"
 	nh := "247e9693d316da9857e44990e5e11709f596f18112251b8026ec6eed80bdf38a"
 	eh := "e7677a96d51a3c6f4eb6b3d9fc68600f50720e31b9d9ce2f5afab1bbe091348d"
@@ -361,18 +361,18 @@ func install(p *paths, self string, log io.Writer, status func(string, int)) err
 	if e = download("https://nodejs.org/dist/v"+nodeVersion+"/win-"+arch+"/node.exe", node, nh, 150<<20); e != nil {
 		return e
 	}
-	step("5/7 — Baixando a janela desktop Electron...", 54)
+	step(setupText("5/7 — Baixando a janela desktop Electron..."), 54)
 	track("Electron", 54, 83)
 	ename := "electron-v" + electronVersion + "-win32-" + arch + ".zip"
 	ezip := filepath.Join(p.cache, ename)
 	if e = download("https://github.com/electron/electron/releases/download/v"+electronVersion+"/"+ename, ezip, eh, 350<<20); e != nil {
 		return e
 	}
-	step("Extraindo a janela desktop...", 84)
+	step(setupText("Extraindo a janela desktop..."), 84)
 	if e = extractFile(ezip, filepath.Join(p.rt, "electron")); e != nil {
 		return e
 	}
-	step("6/7 — Verificando as dependências e o motor...", 88)
+	step(setupText("6/7 — Verificando as dependências e o motor..."), 88)
 	if e = run(log, node, "--version"); e != nil {
 		return e
 	}
@@ -383,7 +383,7 @@ func install(p *paths, self string, log io.Writer, status func(string, int)) err
 }
 func finishInstall(p paths,self string,log io.Writer,step func(string,int)) error {
  var e error
-	step("7/7 — Criando o executável instalado e atalhos...", 96)
+	step(setupText("7/7 — Criando o executável instalado e atalhos..."), 96)
 	if e = copyFile(self, p.exe); e != nil {
 		return e
 	}
@@ -393,7 +393,7 @@ func finishInstall(p paths,self string,log io.Writer,step func(string,int)) erro
 	if e = os.WriteFile(p.marker, []byte(version+"\n"+filepath.Base(p.rt)+"\n"), 0644); e != nil {
 		return e
 	}
-	step("Instalação concluída. Abrindo o Studio...", 100)
+	step(setupText("Instalação concluída. Abrindo o Studio..."), 100)
 	return nil
 }
 func launch(p paths) error {
@@ -410,8 +410,11 @@ func launch(p paths) error {
 	return c.Run()
 }
 func main() {
+	ui, _, _ := kernel32.NewProc("GetUserDefaultUILanguage").Call()
+	setupEnglish, repair := setupOptions(uint16(ui), os.Args[1:])
+	setupUseEnglish = setupEnglish
 	if os.Getenv("LOCALAPPDATA") == "" {
-		box("Pasta de usuário do Windows não disponível.", 0x10)
+		box(setupText("Pasta de usuário do Windows não disponível."), 0x10)
 		return
 	}
 	p := makePaths()
@@ -436,21 +439,20 @@ func main() {
 	markers,_:=filepath.Glob(filepath.Join(p.base,"installed-*-"+runtime.GOARCH+".ok"))
 	for _,m:=range markers { var a,b,c int;fmt.Sscanf(filepath.Base(m),"installed-%d.%d.%d-",&a,&b,&c);if a*1000000+b*1000+c>cv1*1000000+cv2*1000+cv3 && exists(p.exe) && !same(self,p.exe) { if err:=exec.Command(p.exe).Start();err!=nil{box(err.Error(),0x10)};return } }
 
-	repair := len(os.Args) > 1 && os.Args[1] == "--repair"
 	if valid(p) && !repair {
 		if e = launch(p); e != nil {
-			box("Não foi possível abrir o Studio: "+e.Error()+"\nRegistro: "+filepath.Join(p.logs, "launcher.log")+"\nPara reparar, feche o Studio e execute o instalador com --repair.", 0x10)
+			box(setupText("Não foi possível abrir o Studio: ")+e.Error()+setupText("\nRegistro: ")+filepath.Join(p.logs, "launcher.log")+setupText("\nPara reparar, feche o Studio e execute o instalador com --repair."), 0x10)
 		}
 		return
 	}
 	mutex, _, er := kernel32.NewProc("CreateMutexW").Call(0, 1, ptr("Local\\CriaChatStudioSetup"))
 	if mutex == 0 {
-		box("Não foi possível iniciar a instalação.", 0x10)
+		box(setupText("Não foi possível iniciar a instalação."), 0x10)
 		return
 	}
 	defer kernel32.NewProc("CloseHandle").Call(mutex)
 	if er == syscall.Errno(183) {
-		box("Já existe uma instalação em andamento.", 0x40)
+		box(setupText("Já existe uma instalação em andamento."), 0x40)
 		return
 	}
 
@@ -465,10 +467,10 @@ func main() {
 		return
 	}
 	if e != nil {
-		box("Instalação interrompida: "+e.Error()+"\n\nRegistro: "+filepath.Join(p.logs, "install.log")+"\nExecute novamente para tentar outra vez.", 0x10)
+		box(setupText("Instalação interrompida: ")+e.Error()+setupText("\n\nRegistro: ")+filepath.Join(p.logs, "install.log")+setupText("\nExecute novamente para tentar outra vez."), 0x10)
 		return
 	}
 	if e = launch(p); e != nil {
-		box("Instalado, mas a janela não abriu: "+e.Error()+"\nRegistro: "+filepath.Join(p.logs, "launcher.log"), 0x10)
+		box(setupText("Instalado, mas a janela não abriu: ")+e.Error()+setupText("\nRegistro: ")+filepath.Join(p.logs, "launcher.log"), 0x10)
 	}
 }

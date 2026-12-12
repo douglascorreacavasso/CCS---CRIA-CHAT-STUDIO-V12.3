@@ -89,15 +89,15 @@ func progress(destination string, work func(func(string, int)) error) error {
 	wc := wndclass{WndProc: wndProc, Instance: inst, Cursor: cursor, Icon: icon, Background: 6, ClassName: class}
 	atom, _, _ := user32.NewProc("RegisterClassW").Call(uintptr(unsafe.Pointer(&wc)))
 	if atom == 0 {
-		return errors.New("Não foi possível criar a janela de instalação")
+		return errors.New(setupText("Não foi possível criar a janela de instalação"))
 	}
 	cc := syscall.NewLazyDLL("comctl32.dll")
 	ic := struct{ Size, Flags uint32 }{8, 0x20}
 	cc.NewProc("InitCommonControlsEx").Call(uintptr(unsafe.Pointer(&ic)))
 	create := user32.NewProc("CreateWindowExW")
-	hwnd, _, _ := create.Call(0, uintptr(unsafe.Pointer(class)), ptr("Cria Chat Studio • Assistente de instalação"), 0x00CA0000, 0x80000000, 0x80000000, 680, 510, 0, 0, inst, 0)
+	hwnd, _, _ := create.Call(0, uintptr(unsafe.Pointer(class)), ptr(setupText("Cria Chat Studio • Assistente de instalação")), 0x00CA0000, 0x80000000, 0x80000000, 680, 510, 0, 0, inst, 0)
 	if hwnd == 0 {
-		return errors.New("Falha ao abrir a janela de instalação")
+		return errors.New(setupText("Falha ao abrir a janela de instalação"))
 	}
 	font, _, _ := syscall.NewLazyDLL("gdi32.dll").NewProc("GetStockObject").Call(17)
 	child := func(cls, txt string, style, x, y, w, h, id uintptr) uintptr {
@@ -109,21 +109,21 @@ func progress(destination string, work func(func(string, int)) error) error {
 	}
 	headerIcon := child("STATIC", "", 0x50000003, 24, 18, 48, 48, 0)
 	sendMsg.Call(headerIcon, 0x0170, icon, 0)
-	child("STATIC", "Bem-vindo ao Cria Chat Studio", 0x50000000, 84, 16, 560, 24, 0)
-	child("STATIC", "Leia as condições. Instalação ou atualização no seu usuário.", 0x50000000, 84, 46, 560, 22, 0)
-	terms := "CONDIÇÕES DE INSTALAÇÃO\r\n\r\n• O aplicativo executa localmente. A primeira instalação usa internet para obter Python, Node.js, Electron e bibliotecas de seus fornecedores.\r\n• Os dados dos seus clientes permanecem no computador por padrão. Integrações externas são opcionais e exigem configuração própria.\r\n• Os pacotes exportados são experimentais; valide antes de usar comercialmente.\r\n• As dependências mantêm suas próprias licenças. Esta confirmação autoriza a instalação; não substitui uma licença de distribuição do projeto.\r\n\r\nDestino: " + destination
+	child("STATIC", setupText("Bem-vindo ao Cria Chat Studio"), 0x50000000, 84, 16, 560, 24, 0)
+	child("STATIC", setupText("Leia as condições. Instalação ou atualização no seu usuário."), 0x50000000, 84, 46, 560, 22, 0)
+	terms := setupText("CONDIÇÕES DE INSTALAÇÃO\r\n\r\n• O aplicativo executa localmente. A primeira instalação usa internet para obter Python, Node.js, Electron e bibliotecas de seus fornecedores.\r\n• Os dados dos seus clientes permanecem no computador por padrão. Integrações externas são opcionais e exigem configuração própria.\r\n• Os pacotes exportados são experimentais; valide antes de usar comercialmente.\r\n• As dependências mantêm suas próprias licenças. Esta confirmação autoriza a instalação; não substitui uma licença de distribuição do projeto.\r\n\r\nDestino: ") + destination
 	termsHandle = child("EDIT", terms, 0x50a00844, 24, 78, 620, 190, 0)
-	checkHandle = child("BUTTON", "Li e aceito as condições de instalação.", 0x50010003, 24, 279, 620, 27, 101)
-	statusHandle = child("STATIC", "Aguardando sua autorização.", 0x50000000, 24, 318, 620, 36, 0)
+	checkHandle = child("BUTTON", setupText("Li e aceito as condições de instalação."), 0x50010003, 24, 279, 620, 27, 101)
+	statusHandle = child("STATIC", setupText("Aguardando sua autorização."), 0x50000000, 24, 318, 620, 36, 0)
 	barHandle = child("msctls_progress32", "", 0x50000001, 24, 360, 550, 20, 0)
 	percentHandle = child("STATIC", "0%", 0x50000002, 580, 357, 64, 25, 0)
 	if barHandle == 0 {
 		user32.NewProc("DestroyWindow").Call(hwnd)
-		return errors.New("Não foi possível criar a barra de progresso")
+		return errors.New(setupText("Não foi possível criar a barra de progresso"))
 	}
 	sendMsg.Call(barHandle, 0x406, 0, 100)
-	startHandle = child("BUTTON", "Instalar / atualizar", 0x50010001, 408, 408, 130, 34, 102)
-	cancelHandle = child("BUTTON", "Cancelar", 0x50010000, 544, 408, 100, 34, 103)
+	startHandle = child("BUTTON", setupText("Instalar / atualizar"), 0x50010001, 408, 408, 130, 34, 102)
+	cancelHandle = child("BUTTON", setupText("Cancelar"), 0x50010000, 544, 408, 100, 34, 103)
 	user32.NewProc("EnableWindow").Call(startHandle, 0)
 	result := make(chan error, 1)
 	workStart = func() {
