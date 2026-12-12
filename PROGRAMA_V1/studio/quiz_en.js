@@ -1,0 +1,699 @@
+/* Explicit quiz translations. Original IDs and answer keys are retained; changed source falls back to Portuguese. */
+(()=>{'use strict';
+const rows=[
+  {
+    "id": 0,
+    "source": "6be7dcd9",
+    "text": [
+      "Getting started",
+      "Create or open a customer project before building a chatbot.",
+      "Where do you start a new project?",
+      [
+        "Home",
+        "Export",
+        "Estimate",
+        "Training"
+      ]
+    ]
+  },
+  {
+    "id": 1,
+    "source": "a788f7a5",
+    "text": [
+      "Registration",
+      "Use the customer's business information. Use sample data during lessons.",
+      "What content should be analyzed?",
+      [
+        "Personal password",
+        "Fictitious business data",
+        "System files",
+        "Payment key"
+      ]
+    ]
+  },
+  {
+    "id": 2,
+    "source": "34fb0ac4",
+    "text": [
+      "Review",
+      "Review extracted data before saving the company.",
+      "A product price is incorrect. What should you do?",
+      [
+        "Correct it before saving",
+        "Ignore it",
+        "Export",
+        "Delete the program"
+      ]
+    ]
+  },
+  {
+    "id": 3,
+    "source": "30232b98",
+    "text": [
+      "Flow",
+      "A recognized expression leads the engine to the corresponding response.",
+      "What activates an intent?",
+      [
+        "Button color",
+        "Trigger",
+        "Icon",
+        "Graphical position"
+      ]
+    ]
+  },
+  {
+    "id": 4,
+    "source": "6b3da851",
+    "text": [
+      "Simulation",
+      "Simulation uses the chatbot engine to check responses.",
+      "Which tool lets you talk to the test bot?",
+      [
+        "Simulate",
+        "Finance",
+        "Backup",
+        "Estimate"
+      ]
+    ]
+  },
+  {
+    "id": 5,
+    "source": "128aacb3",
+    "text": [
+      "Training",
+      "Customer-specific learning belongs to the current customer.",
+      "Where should a learned phrase initially be stored?",
+      [
+        "All customers",
+        "Current customer",
+        "Another customer",
+        "Public website"
+      ]
+    ]
+  },
+  {
+    "id": 6,
+    "source": "375b5d58",
+    "text": [
+      "Tests",
+      "Configuration changes can invalidate previous tests.",
+      "What should you do after changing the chatbot?",
+      [
+        "Run new tests",
+        "Ignore it",
+        "Delete all customers",
+        "Publish without testing"
+      ]
+    ]
+  },
+  {
+    "id": 7,
+    "source": "a442e844",
+    "text": [
+      "Export",
+      "Experimental packages require validation in the target environment.",
+      "Does generating a package mean it has been validated?",
+      [
+        "Yes",
+        "No",
+        "Only if it is large",
+        "Only if it has a logo"
+      ]
+    ]
+  },
+  {
+    "id": 8,
+    "source": "565e9233",
+    "text": [
+      "What is a chatbot?",
+      "A chatbot operates within reliable data and defined limits.",
+      "What is a specialized chatbot?",
+      [
+        "A robot that knows everything",
+        "A digital assistant limited to available knowledge and rules",
+        "A social network",
+        "A system that always replaces people"
+      ]
+    ]
+  },
+  {
+    "id": 9,
+    "source": "f45a0061",
+    "text": [
+      "Why does a business need digital customer service?",
+      "Measure indicators before and after; do not promise guaranteed results.",
+      "Which benefit can be measured?",
+      [
+        "Guaranteed doubling of sales",
+        "Elimination of all human work",
+        "Response time and number of questions resolved",
+        "Certain profit in any business"
+      ]
+    ]
+  },
+  {
+    "id": 10,
+    "source": "3fc2fd0b",
+    "text": [
+      "Rule-based chat, intelligence and human support",
+      "Never invent business facts.",
+      "What should you do when information is unconfirmed?",
+      [
+        "Invent an approximate value",
+        "Promise now and correct later",
+        "Copy another company's data",
+        "Explain the limitation and offer a safe next step"
+      ]
+    ]
+  },
+  {
+    "id": 11,
+    "source": "3b36ff96",
+    "text": [
+      "What is a conversation flow?",
+      "The next action must be clear.",
+      "After offering the catalog, the flow should…",
+      [
+        "Show real items and choices",
+        "Wait without offering anything",
+        "Repeat the greeting",
+        "End the conversation"
+      ]
+    ]
+  },
+  {
+    "id": 12,
+    "source": "7b7cff78",
+    "text": [
+      "Turn an abrupt reply into a conversation",
+      "Useful replies combine information with a next step.",
+      "Which reply helps when a user asks about products?",
+      [
+        "Wait",
+        "Browse registered products and choose one for details",
+        "I don't understand",
+        "Type correctly"
+      ]
+    ]
+  },
+  {
+    "id": 13,
+    "source": "be30781f",
+    "text": [
+      "Build a chatbot from company data",
+      "Review is the approval gate for registration.",
+      "On which screen do you confirm extracted data?",
+      [
+        "Estimate",
+        "Installations",
+        "Review data",
+        "Help"
+      ]
+    ]
+  },
+  {
+    "id": 14,
+    "source": "273dcad9",
+    "text": [
+      "Test, correct and publish responsibly",
+      "Changes can invalidate previous results.",
+      "After changing the flow, what is the next step?",
+      [
+        "Publish immediately",
+        "Delete the history",
+        "Ignore the tests",
+        "Rerun tests and verify the package"
+      ]
+    ]
+  },
+  {
+    "id": 15,
+    "source": "669a5386",
+    "text": [
+      "Discover the opportunity before selling",
+      "Diagnose first, propose later. Adapted SPIN technique.",
+      "What should the first approach be?",
+      [
+        "Investigate customer service and business needs",
+        "Send a contract without talking",
+        "Claim the competitor is better",
+        "Promise savings without measurement"
+      ]
+    ]
+  },
+  {
+    "id": 16,
+    "source": "8af31546",
+    "text": [
+      "Calculate potential return",
+      "Use stated estimates and confirm by measurement.",
+      "The return calculation should use…",
+      [
+        "Total revenue only",
+        "Actual data and costs or explicit assumptions",
+        "A guaranteed percentage",
+        "Another company's figures"
+      ]
+    ]
+  },
+  {
+    "id": 17,
+    "source": "b9bc0f3e",
+    "text": [
+      "Demonstrate before and after",
+      "Demonstrate value and limitations.",
+      "An effective demonstration should…",
+      [
+        "Hide the limitations",
+        "Show only the technical flowchart",
+        "Show a real task and what happens if the bot does not know",
+        "Use another customer's private data"
+      ]
+    ]
+  },
+  {
+    "id": 18,
+    "source": "61b3bd15",
+    "text": [
+      "Benefits by type of business",
+      "Adapt the scope to the risks and industry.",
+      "Which offering is more appropriate for a clinic?",
+      [
+        "Guaranteed automatic diagnosis",
+        "Promise appointments without a schedule",
+        "Replace the healthcare professional",
+        "Provide hours and document guidance and refer clinical cases"
+      ]
+    ]
+  },
+  {
+    "id": 19,
+    "source": "882245a0",
+    "text": [
+      "Answer objections without pressure",
+      "Clarify objections and respect the decision.",
+      "A customer says the bot is expensive. How should you respond?",
+      [
+        "Investigate the constraint and consider a suitable pilot",
+        "Invent a discount with a fake deadline",
+        "Insist until they accept",
+        "Guarantee profit"
+      ]
+    ]
+  },
+  {
+    "id": 20,
+    "source": "20c302d0",
+    "text": [
+      "Build a clear commercial proposal",
+      "Separate costs and describe dependencies.",
+      "What should be listed separately?",
+      [
+        "Only the final price",
+        "Development, maintenance and third-party costs",
+        "Only the monthly fee",
+        "Unauthorized discounts"
+      ]
+    ]
+  },
+  {
+    "id": 21,
+    "source": "ca415117",
+    "text": [
+      "Present, agree on the next step and follow up",
+      "Agree on a clear, voluntary commitment.",
+      "Which closing approach is most appropriate?",
+      [
+        "Create false urgency",
+        "Insist daily",
+        "Agree on a next step and respect the choice",
+        "Hide costs"
+      ]
+    ]
+  },
+  {
+    "id": 22,
+    "source": "4d18a8c1",
+    "text": [
+      "Privacy, transparency and trust",
+      "Never request secrets in an ordinary conversation.",
+      "Which data should never be requested to identify a customer?",
+      [
+        "Order number when needed",
+        "Name when needed",
+        "Authorized contact information",
+        "Personal password"
+      ]
+    ]
+  },
+  {
+    "id": 23,
+    "source": "99301fec",
+    "text": [
+      "Track results and improve with evidence",
+      "Evaluate actual impact, not just volume.",
+      "Which is a responsible evaluation?",
+      [
+        "Compare quality, cost and outcome indicators",
+        "Count only messages sent",
+        "Assume every request was resolved",
+        "Ignore complaints"
+      ]
+    ]
+  },
+  {
+    "id": 24,
+    "source": "1ec93ecf",
+    "text": [
+      "Choose an automation platform",
+      "Use the native format.",
+      "Which file can be imported into n8n?",
+      [
+        "Any Markdown guide",
+        "n8n workflow JSON",
+        "An MP4",
+        "A token"
+      ]
+    ]
+  },
+  {
+    "id": 25,
+    "source": "f15fa0fa",
+    "text": [
+      "Install and connect local n8n",
+      "Stopping does not remove the volume.",
+      "Which action preserves data?",
+      [
+        "Delete the volume",
+        "Stop only the CCS instance",
+        "Force an update",
+        "Publish without testing"
+      ]
+    ]
+  },
+  {
+    "id": 26,
+    "source": "0286713b",
+    "text": [
+      "Credentials, weather and validation",
+      "Secrets are not exported.",
+      "Where does the API key belong?",
+      [
+        "Public README",
+        "Customer message",
+        "Platform credentials",
+        "Chart"
+      ]
+    ]
+  },
+  {
+    "id": 27,
+    "source": "efe4957a",
+    "text": [
+      "Interchange without losing the project",
+      "Preserve the original and validate the result.",
+      "What preserves the original logic?",
+      [
+        "Execute unknown code",
+        "Re-export in the same format and test",
+        "Ignore warnings",
+        "Delete nodes"
+      ]
+    ]
+  },
+  {
+    "id": 28,
+    "source": "e0a266c1",
+    "text": [
+      "International channels and modern websites",
+      "Do not expose secrets in the frontend.",
+      "Where should credentials be stored?",
+      [
+        "Public HTML",
+        "CSS",
+        "Authorized server or vault",
+        "Message"
+      ]
+    ]
+  },
+  {
+    "id": 29,
+    "source": "8fcd4736",
+    "text": [
+      "Licenses, services and responsible revenue",
+      "Each component retains its own conditions.",
+      "What must be checked before redistribution?",
+      [
+        "Only the name",
+        "Only the extension",
+        "Licenses, notices, dependencies and rights",
+        "Nothing"
+      ]
+    ]
+  },
+  {
+    "id": 30,
+    "source": "f4fbe061",
+    "text": [
+      "Edit portable flows without code",
+      "Validate every change before exporting.",
+      "What should you do after editing an option?",
+      [
+        "Publish without testing",
+        "Validate the structure and simulate",
+        "Delete the customer",
+        "Paste a token into the flow"
+      ]
+    ]
+  },
+  {
+    "id": 31,
+    "source": "b42b2f69",
+    "text": [
+      "Simulate international channels safely",
+      "Isolation prevents one conversation from using another conversation's state.",
+      "Why separate user sessions?",
+      [
+        "Mix responses",
+        "Send tokens",
+        "Avoid mixing conversation states",
+        "Ignore consent"
+      ]
+    ]
+  },
+  {
+    "id": 32,
+    "source": "0cb0812e",
+    "text": [
+      "Import and review projects from other platforms",
+      "Do not invent equivalence between tools.",
+      "What does an unmapped node mean?",
+      [
+        "Already converted",
+        "Needs review and a specific adapter",
+        "Can always be deleted",
+        "Has a guaranteed commercial license"
+      ]
+    ]
+  },
+  {
+    "id": 33,
+    "source": "4ba5ae1f",
+    "text": [
+      "Diagnose dependencies and protect files",
+      "A valid format does not guarantee equivalent execution.",
+      "When is conversion considered validated?",
+      [
+        "When the JSON opens",
+        "When there are no warnings",
+        "After testing target behavior and validating losses",
+        "When the filename changes"
+      ]
+    ]
+  },
+  {
+    "id": 34,
+    "source": "df251b2f",
+    "text": [
+      "Interpret OpenAPI contracts and create queries",
+      "Write operations and complex authentication are outside the supported subset.",
+      "Which operation can be compiled in this version?",
+      [
+        "DELETE customers",
+        "POST payment",
+        "Compatible simple GET",
+        "Any OAuth"
+      ]
+    ]
+  },
+  {
+    "id": 35,
+    "source": "00a5360f",
+    "text": [
+      "Simulate responses and validate webhooks",
+      "Real testing and network controls are essential.",
+      "What is required before executing the workflow?",
+      [
+        "Publish any URL",
+        "Put a key in the JSON",
+        "Ignore DNS and permissions",
+        "Authorize the source, configure authentication and test"
+      ]
+    ]
+  },
+  {
+    "id": 36,
+    "source": "f94de6ac",
+    "text": [
+      "Publish chats on websites and PWAs",
+      "The widget must not contain credentials.",
+      "Where should private credentials be stored?",
+      [
+        "In public JavaScript",
+        "On the authorized server",
+        "In CSS",
+        "In HTML"
+      ]
+    ]
+  },
+  {
+    "id": 37,
+    "source": "baafaca9",
+    "text": [
+      "Deliver chat to CMS platforms and customers",
+      "Test and validate the target environment.",
+      "What should you do before delivering to a customer?",
+      [
+        "Ignore the theme",
+        "Publish without testing",
+        "Validate the environment and review public data",
+        "Send secrets"
+      ]
+    ]
+  },
+  {
+    "id": 38,
+    "source": "75cfc6be",
+    "text": [
+      "Deploy and diagnose local runtimes",
+      "Do not replace unrelated installations.",
+      "What should you do if a port is occupied?",
+      [
+        "Delete the service",
+        "Stop and investigate",
+        "Expose it on the internet",
+        "Ignore it"
+      ]
+    ]
+  },
+  {
+    "id": 39,
+    "source": "359e540f",
+    "text": [
+      "Prepare a licensed and traceable delivery",
+      "Keep independent evidence and confirm rights.",
+      "What does the CCS record prove?",
+      [
+        "Automatic license",
+        "Official certification",
+        "Only the review declared by the operator",
+        "Validation of any version"
+      ]
+    ]
+  },
+  {
+    "id": 40,
+    "source": "967c0632",
+    "text": [
+      "Build solutions for specific professions",
+      "Validate information, scope and target.",
+      "What should you do before delivering a template?",
+      [
+        "Publish examples as facts",
+        "Review data and test with the customer",
+        "Paste a password",
+        "Promise income"
+      ]
+    ]
+  },
+  {
+    "id": 41,
+    "source": "358d5c6d",
+    "text": [
+      "Estimate costs and prepare a commercial proposal",
+      "Consult accounting guidance and actual conditions.",
+      "What does the percentage reserve represent?",
+      [
+        "Tax calculated by law",
+        "Guaranteed profit",
+        "Estimate provided by the operator",
+        "Official platform fee"
+      ]
+    ]
+  },
+  {
+    "id": 42,
+    "source": "9766869c",
+    "text": [
+      "Practical missions: build and correct dialogues",
+      "Local assessment is formative.",
+      "What does completing a mission prove?",
+      [
+        "Commercial contract",
+        "Local criteria met",
+        "Validation in every channel",
+        "Professional certification"
+      ]
+    ]
+  },
+  {
+    "id": 43,
+    "source": "159582d6",
+    "text": [
+      "Practical missions: APIs and budgeting",
+      "The simulator makes no external calls.",
+      "How does the Academy simulate an API?",
+      [
+        "Using real credentials",
+        "Executing payments",
+        "With fictitious responses and no network calls",
+        "Publishing a webhook"
+      ]
+    ]
+  }
+];
+const ui=Object.freeze({
+  "ACADEMIA CRIA CHAT": "CRIA CHAT ACADEMY",
+  "Aprenda no seu ritmo": "Learn at your own pace",
+  "Fechar academia": "Close Academy",
+  "FORMAÇÃO · DO ZERO AO PRIMEIRO CLIENTE": "TRAINING · FROM ZERO TO YOUR FIRST CUSTOMER",
+  "Aprenda a criar, testar e vender chatbots.": "Learn to build, test and sell chatbots.",
+  "Não precisa saber programação. Comece pelo conceito, pratique com uma empresa fictícia e aprenda a apresentar uma solução com benefícios mensuráveis.": "No programming knowledge required. Start with the concept, practice with a fictitious company and learn to present a solution with measurable benefits.",
+  "Formação para iniciantes": "Beginner course (Portuguese)",
+  "Tutorial guiado": "Guided tutorial (Portuguese)",
+  "Quiz de conhecimentos": "Knowledge quiz",
+  "Apresentação para empresas": "Business presentation (Portuguese)",
+  "Começar formação": "Start course",
+  "Iniciar tutorial": "Start tutorial",
+  "Iniciar quiz": "Start quiz",
+  "Apresentar ao cliente": "Present to the customer",
+  "Pular e usar o programa": "Skip and use the program",
+  "← Escolher percurso": "← Choose a learning path",
+  "← Anterior": "← Previous",
+  "Pular etapa": "Skip step",
+  "Fechar": "Close",
+  "Escolha uma das quatro opções abaixo.": "Choose one of the four options below.",
+  "Responder": "Answer",
+  "Concluir quiz": "Finish quiz",
+  "Próxima pergunta →": "Next question →",
+  "Progresso do percurso": "Learning path progress",
+  "Não foi possível salvar: ": "Could not save: ",
+  "✓ Resposta correta! ": "✓ Correct answer! ",
+  "Ainda não. ": "Not yet. ",
+  " Escolha outra opção.": " Choose another option."
+});
+function signature(value){let h=2166136261;for(const c of JSON.stringify(value))h=Math.imul(h^c.charCodeAt(0),16777619);return(h>>>0).toString(16).padStart(8,'0')}
+function lesson(original){const row=rows[original[5]];return row&&row.id===original[5]&&row.source===signature(original)?[...row.text,original[4],original[5]]:original}
+const api=Object.freeze({lesson,translate:key=>Object.hasOwn(ui,key)?ui[key]:key,count:rows.length});
+if(typeof module!=='undefined')module.exports=api;else window.CCSQuizEnglish=api;
+})();
