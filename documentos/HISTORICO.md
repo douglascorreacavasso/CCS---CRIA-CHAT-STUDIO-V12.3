@@ -392,3 +392,5 @@ Manuais e relatórios anteriores completos no acervo histórico único.
 - Revisão 10 (V12.21): 456 entradas de interface, tradução de automações e diálogos, janela online Windows bilíngue com opção explícita de idioma, CI da revisão 9 confirmado. Homologação gráfica e licença autoral pendentes.
 
 - Revisão 11 (V12.21): catálogo central com 698 entradas, localização adicional de telas clássicas e correção da verificação de status da automação; testes de interface ampliados.
+
+- Revisão 12 (V12.21): CI da revisão 11 confirmado; catálogo central com 866 entradas; tradução ampliada de conferência detalhada, diagrama, simulação, gravação e treinamento; teste de preservação de cadastro fictício em inglês.

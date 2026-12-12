@@ -149,6 +149,29 @@ with tempfile.TemporaryDirectory() as tmp:
             assert page.locator('html').get_attribute('lang')=='pt-BR'
             assert not errors, errors
             assert studio.dispatch('meta',{})['clientes']==[]
+            # Isolated fictitious project: verify translated review and flow controls
+            # without applying any edit or translating the customer's actual data.
+            fixture=(ROOT/'PROGRAMA_V1/testes/bella_massa.txt').read_text(encoding='utf-8')
+            client=studio.dispatch('criar',{'id':'bella','tipo':'atendimento','dados':studio.dispatch('analisar',{'texto':fixture})})
+            studio.dispatch('ui_language_save',{'language':'en'})
+            page.reload()
+            page.get_by_role('button',name='Open',exact=True).click()
+            page.get_by_role('button',name='Review current registration',exact=True).click()
+            expect(page.get_by_role('heading',name='Review extracted data',exact=True)).to_be_visible()
+            expect(page.get_by_role('button',name='Add Products and services',exact=True)).to_be_visible()
+            page.get_by_role('button',name='Add Products and services',exact=True).click()
+            expect(page.get_by_role('dialog').get_by_label('Price (BRL)',exact=True)).to_be_visible()
+            page.get_by_role('dialog').get_by_role('button',name='Close',exact=True).click()
+            page.get_by_role('button',name='Flow',exact=True).click()
+            expect(page.get_by_role('heading',name='Visual diagram',exact=True)).to_be_visible()
+            expect(page.get_by_role('button',name='Save flow',exact=True)).to_be_visible()
+            page.get_by_role('button',name='Simulate',exact=True).click()
+            expect(page.get_by_role('heading',name='Record chat demonstration',exact=True)).to_be_visible()
+            page.get_by_role('button',name='Training',exact=True).click()
+            expect(page.get_by_role('heading',name='Batch training and business knowledge',exact=True)).to_be_visible()
+            assert studio.dispatch('abrir',{'id':'bella'})['chat']==client['chat']
+            assert not errors, errors
+            print('APROVADO: conferência detalhada, diagrama, simulação e treino EN; dados originais do cliente fictício preservados.')
             browser.close()
             print('APROVADO: idioma da interface, seleção, persistência após reload e retorno PT-BR.')
     finally:
