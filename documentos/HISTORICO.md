@@ -388,3 +388,5 @@ Reverta commit de código-fonte se necessário. Não apague dados de clientes ne
 Manuais e relatórios anteriores completos no acervo histórico único.
 
 - Revisão 9 (V12.21): CI da revisão 8 confirmado; candidatos Windows gerados; expansão do catálogo de interface para 374 entradas e testes adicionais de módulos especializados. Tradução geral permanece parcial.
+
+- Revisão 10 (V12.21): 456 entradas de interface, tradução de automações e diálogos, janela online Windows bilíngue com opção explícita de idioma, CI da revisão 9 confirmado. Homologação gráfica e licença autoral pendentes.

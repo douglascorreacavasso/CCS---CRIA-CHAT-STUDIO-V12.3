@@ -34,3 +34,7 @@ Para gerar os pacotes completos, após instalar as dependências de build e exec
 Os três módulos Importadores avançados, Entrega para sites e aplicativos e Implantação/licenças receberam tradução de controles, avisos e orientações. Os relatórios técnicos, arquivos exportados e outros módulos continuam parcialmente em português. Os instaladores online candidatos recompilados pelo CI ficam nos artefatos da execução desktop, com hashes e commit fonte; não confundir com o download público anterior. Para reinstalar a mesma versão com novo conteúdo, feche o Studio e execute o candidato com `--repair`, após conferir sua origem e hash.
 
 Na revisão 9, os controles dos laboratórios de APIs, canais, editor visual, intercâmbio, Ateliê comercial e Academia prática receberam traduções adicionais. O idioma muda rótulos e formatação, não o conteúdo dos projetos. Títulos e instruções de missões provenientes de catálogos, relatórios técnicos e mensagens de motores ainda podem aparecer em português.
+
+### Idioma do instalador online (revisão 10)
+
+O candidato atualizado seleciona inglês se a interface do Windows estiver em inglês; demais idiomas usam português. Para forçar inglês, execute `INICIAR.exe --lang=en`; para português, `INICIAR.exe --lang=pt-BR`. Use também `--repair` quando precisar reinstalar a mesma versão, depois de fechar o Studio. A opção não modifica a preferência de idioma do aplicativo nem os dados do cliente. Os instaladores da raiz anteriores ainda não contêm essa melhoria; consulte os candidatos e os resultados de homologação.
