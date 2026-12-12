@@ -396,3 +396,5 @@ Manuais e relatórios anteriores completos no acervo histórico único.
 - Revisão 12 (V12.21): CI da revisão 11 confirmado; catálogo central com 866 entradas; tradução ampliada de conferência detalhada, diagrama, simulação, gravação e treinamento; teste de preservação de cadastro fictício em inglês.
 
 - Revisão 13 (V12.21): homologação da revisão 12 confirmada; catálogo de 989 entradas, localização residual de módulos legados e missões; construção de candidatos completos e verificação dos avisos incorporados. Resultados novos a verificar.
+
+- Revisão 14 (V12.21): instalador completo Windows x64 gerado na revisão 13; ícone macOS corrigido, preparação de dependência ARM64 e teste do aplicativo efetivamente instalado. Linux aguarda AUTHOR_EMAIL.

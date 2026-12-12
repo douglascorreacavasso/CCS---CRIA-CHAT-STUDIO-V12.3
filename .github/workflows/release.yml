@@ -53,6 +53,16 @@ jobs:
         with:
           node-version: '22'
           architecture: ${{ matrix.arch }}
+      - name: OpenSSL para compilação nativa ARM64 Windows
+        if: matrix.runner == 'windows-11-arm'
+        shell: pwsh
+        run: |
+          $root = $env:VCPKG_INSTALLATION_ROOT
+          if (-not $root) { throw 'VCPKG_INSTALLATION_ROOT não disponível' }
+          & "$root/vcpkg.exe" install openssl:arm64-windows-static
+          if ($LASTEXITCODE -ne 0) { throw 'Falha ao preparar OpenSSL ARM64' }
+          "OPENSSL_DIR=$root/installed/arm64-windows-static" >> $env:GITHUB_ENV
+          "OPENSSL_STATIC=1" >> $env:GITHUB_ENV
       - run: python -m pip install -r requirements-build.txt
       - run: python desktop/prepare_release.py
         env:
@@ -64,6 +74,12 @@ jobs:
       - name: Preparar avisos de terceiros para o pacote
         run: python scripts/auditar_licencas.py --output build/licencas --runtime-notices
       - run: npm run dist -- --${{ matrix.target }} --${{ matrix.arch }}
+      - name: Testar instalação silenciosa e janela Windows x64
+        if: matrix.runner == 'windows-2022'
+        shell: pwsh
+        run: |
+          npm install --no-save --package-lock=false --ignore-scripts playwright@1.57.0
+          node desktop/test_installed_windows.cjs
       - name: Verificar avisos incorporados ao pacote
         run: python scripts/verificar_avisos.py --source build/licencas --dist dist
       - name: Registrar hashes dos candidatos
