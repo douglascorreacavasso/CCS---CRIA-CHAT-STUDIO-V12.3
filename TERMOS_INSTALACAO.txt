@@ -1,6 +1,0 @@
-CRIA CHAT STUDIO — CONDIÇÕES DE INSTALAÇÃO
-
-O aplicativo executa localmente. O instalador online usa internet na primeira execução para obter os ambientes e bibliotecas oficiais. A distribuição completa poderá incluir esses componentes.
-Os dados de clientes permanecem no computador por padrão. Integrações externas são opcionais e exigem configuração própria.
-Pacotes exportados são experimentais; valide antes de utilizá-los comercialmente.
-As dependências mantêm suas próprias licenças. A confirmação autoriza a instalação; não substitui a licença de distribuição do projeto, ainda a confirmar pelo autor.

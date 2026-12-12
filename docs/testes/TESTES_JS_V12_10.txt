@@ -1,9 +1,0 @@
-12 testes de regressão aprovados
-OK multi-intenção
-OK contexto de horário
-OK contexto isolado
-OK alteração de tamanho e preço
-OK não altera pedido ambíguo
-OK não confirma pedido por consulta
-OK opt-in preserva motor anterior
-7 testes V7 JS

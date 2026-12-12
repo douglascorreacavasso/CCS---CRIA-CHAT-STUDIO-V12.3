@@ -1,7 +1,0 @@
-127.0.0.1 - - [09/Dec/2026 02:19:01] "GET / HTTP/1.1" 200 -
-127.0.0.1 - - [09/Dec/2026 02:19:01] "GET /INICIAR.exe HTTP/1.1" 200 -
-127.0.0.1 - - [09/Dec/2026 02:19:01] "GET /INICIAR-ARM64.exe HTTP/1.1" 200 -
-INICIAR.exe PE GUI, arquitetura, seis imagens do ícone original e payload incorporado: OK
-INICIAR-ARM64.exe PE GUI, arquitetura, seis imagens do ícone original e payload incorporado: OK
-Página e dois downloads HTTP diretos: OK (sem GitHub API)
-Processo real do backend, porta dinâmica, caminho com espaços e recursos operacionais: OK

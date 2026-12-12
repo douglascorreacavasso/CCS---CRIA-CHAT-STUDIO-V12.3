@@ -1,5 +1,0 @@
-Python unittest discover: 46 execuções aprovadas (inclui casos V3 importados pela suíte V4, portanto não são 46 casos exclusivos).
-Tutorial: persistência, deduplicação, leitura e rejeição de índice inválido aprovados.
-Detecção SO: 5 casos aprovados (Windows x64, mac ARM, Linux x64, Mac arquitetura ambígua, celular).
-Sintaxe JavaScript e compilação Python verificadas.
-Instaladores nativos e navegador não testados.
