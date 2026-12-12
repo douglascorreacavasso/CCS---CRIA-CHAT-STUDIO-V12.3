@@ -1,0 +1,63 @@
+name: Homologação desktop
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  backend:
+    name: Motor nativo ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022, ubuntu-24.04, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          architecture: x64
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          architecture: x64
+      - name: Dependências de compilação
+        run: python -m pip install -r requirements-build.txt
+      - name: Regressão integral
+        run: python scripts/HOMOLOGAR.py --saida "${{ runner.temp }}/ccs-regressao.json"
+      - name: Compilar motor nativo
+        run: python desktop/build_backend.py
+      - name: Testar motor compilado e reinício
+        run: python desktop/smoke_backend.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: regressao-${{ matrix.os }}
+          path: ${{ runner.temp }}/ccs-regressao.json
+          if-no-files-found: warn
+  bootstrap:
+    name: Executáveis Windows — verificação estática
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.23.x'
+      - run: python -m pip install -r requirements-runtime.txt
+      - run: python desktop/build_bootstrap.py
+      - run: python desktop/test_bootstrap.py
