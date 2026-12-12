@@ -128,7 +128,10 @@ with tempfile.TemporaryDirectory() as tmp:
             page.get_by_role('button',name='Calculate estimated revenue and balance',exact=True).click()
             expect(page.locator('#panel pre').nth(1)).to_contain_text('Monthly balance:')
             page.get_by_role('button',name='Practical academy',exact=True).click()
+            expect(page.get_by_role('heading',name='Store: catalog and returns',exact=True)).to_be_visible()
+            expect(page.get_by_text('Use only the fictitious data below.',exact=True)).to_be_visible()
             page.get_by_role('button',name='Evaluate solution',exact=True).click()
+            expect(page.locator('#panel')).to_contain_text('Structure and absence of possible secrets')
             expect(page.get_by_text('Progress saved in this browser.',exact=True)).to_be_visible()
             expect(page.locator('#panel')).to_contain_text('criteria ·')
             page.get_by_role('button',name='Home',exact=True).click()
@@ -169,6 +172,10 @@ with tempfile.TemporaryDirectory() as tmp:
             expect(page.get_by_role('heading',name='Record chat demonstration',exact=True)).to_be_visible()
             page.get_by_role('button',name='Training',exact=True).click()
             expect(page.get_by_role('heading',name='Batch training and business knowledge',exact=True)).to_be_visible()
+            page.get_by_role('button',name='History',exact=True).click()
+            expect(page.locator('#panel')).to_contain_text('Up to 50 configuration revisions per customer.')
+            page.get_by_role('button',name='Production V8',exact=True).click()
+            expect(page.get_by_role('heading',name='V8 · Test suite and evolution',exact=True)).to_be_visible()
             assert studio.dispatch('abrir',{'id':'bella'})['chat']==client['chat']
             assert not errors, errors
             print('APROVADO: conferência detalhada, diagrama, simulação e treino EN; dados originais do cliente fictício preservados.')

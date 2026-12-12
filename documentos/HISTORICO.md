@@ -394,3 +394,5 @@ Manuais e relatórios anteriores completos no acervo histórico único.
 - Revisão 11 (V12.21): catálogo central com 698 entradas, localização adicional de telas clássicas e correção da verificação de status da automação; testes de interface ampliados.
 
 - Revisão 12 (V12.21): CI da revisão 11 confirmado; catálogo central com 866 entradas; tradução ampliada de conferência detalhada, diagrama, simulação, gravação e treinamento; teste de preservação de cadastro fictício em inglês.
+
+- Revisão 13 (V12.21): homologação da revisão 12 confirmada; catálogo de 989 entradas, localização residual de módulos legados e missões; construção de candidatos completos e verificação dos avisos incorporados. Resultados novos a verificar.
