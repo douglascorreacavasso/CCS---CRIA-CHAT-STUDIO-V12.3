@@ -4,7 +4,7 @@ import tempfile
 import threading
 from pathlib import Path
 from http.server import ThreadingHTTPServer
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, expect
 from academy_browser import launch_options
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -35,8 +35,9 @@ with tempfile.TemporaryDirectory() as tmp:
             page.get_by_role('button', name='Start quiz').click()
             for i in range(44):
                 expected = page.evaluate('(i)=>CCSQuizEnglish.lesson(CriaAula.lessons[i])', i)
-                assert page.locator('.academy-card h2').inner_text()==expected[2]
-                assert page.locator('.academy-option span:nth-child(2)').all_text_contents()==expected[3]
+                # Next question is rendered only after the asynchronous progress save.
+                expect(page.locator('.academy-card h2')).to_have_text(expected[2], timeout=15000)
+                expect(page.locator('.academy-option span:nth-child(2)')).to_have_text(expected[3], timeout=15000)
                 page.locator('.academy-option').nth(expected[4]).click()
                 page.get_by_role('button', name='Answer', exact=True).click()
                 page.get_by_text('✓ Correct answer!',exact=False).wait_for()
