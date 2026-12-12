@@ -23,6 +23,11 @@ jobs:
           node PROGRAMA_V1/testes/webdelivery_v1217.js
           node PROGRAMA_V1/testes/homologacao_v1221.js
           python desktop/test_academy_browser.py
+      - name: Regressão de idioma
+        run: |
+          python -m pip install -r requirements-build.txt
+          node PROGRAMA_V1/testes/language.js
+          python PROGRAMA_V1/testes/test_language.py
       - name: Preparar Chromium
         run: |
           python -m pip install playwright==1.57.0
@@ -32,6 +37,10 @@ jobs:
           set -o pipefail
           mkdir -p "$RUNNER_TEMP/ccs-evidencias"
           python desktop/test_web_pwa.py 2>&1 | tee "$RUNNER_TEMP/ccs-evidencias/pwa.log"
+      - name: Testar idioma na interface real
+        run: |
+          set -o pipefail
+          python desktop/test_language_ui.py 2>&1 | tee "$RUNNER_TEMP/ccs-evidencias/language.log"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

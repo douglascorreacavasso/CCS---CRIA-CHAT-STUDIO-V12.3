@@ -29,6 +29,13 @@ jobs:
           architecture: x64
       - name: Dependências de compilação
         run: python -m pip install -r requirements-build.txt
+      - name: Inventário de licenças Python
+        run: python scripts/auditar_licencas.py --output "${{ runner.temp }}/ccs-licencas"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: licencas-python-${{ matrix.os }}
+          path: ${{ runner.temp }}/ccs-licencas/
+          if-no-files-found: error
       - name: Regressão integral
         run: python scripts/HOMOLOGAR.py --saida "${{ runner.temp }}/ccs-regressao.json"
       - name: Compilar motor nativo
