@@ -31,6 +31,19 @@ with tempfile.TemporaryDirectory() as tmp:
             page.reload()
             page.get_by_role('button', name='Settings', exact=True).click()
             assert page.get_by_label('Interface language').input_value()=='en'
+            page.get_by_role('button', name='Academy', exact=True).click()
+            page.get_by_role('button', name='Start quiz').click()
+            for i in range(44):
+                expected = page.evaluate('(i)=>CCSQuizEnglish.lesson(CriaAula.lessons[i])', i)
+                assert page.locator('.academy-card h2').inner_text()==expected[2]
+                assert page.locator('.academy-option span:nth-child(2)').all_text_contents()==expected[3]
+                page.locator('.academy-option').nth(expected[4]).click()
+                page.get_by_role('button', name='Answer', exact=True).click()
+                page.get_by_text('✓ Correct answer!',exact=False).wait_for()
+                page.get_by_role('button', name='Finish quiz' if i==43 else 'Next question →',exact=True).click()
+            assert len(studio.dispatch('aula_ler',{})['completed'])==44
+            page.get_by_role('button', name='Close Academy').click()
+            print('APROVADO: 44 perguntas EN, alternativas, feedback, pontuação e progresso persistido.')
             page.get_by_label('Interface language').select_option('pt-BR')
             page.get_by_role('button', name='Save language').click()
             page.get_by_role('heading', name='Configurações', exact=True).wait_for()

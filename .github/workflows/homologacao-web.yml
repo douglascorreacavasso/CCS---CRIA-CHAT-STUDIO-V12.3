@@ -27,6 +27,7 @@ jobs:
         run: |
           python -m pip install -r requirements-build.txt
           node PROGRAMA_V1/testes/language.js
+          node PROGRAMA_V1/testes/quiz_en.js
           python PROGRAMA_V1/testes/test_language.py
       - name: Preparar Chromium
         run: |
