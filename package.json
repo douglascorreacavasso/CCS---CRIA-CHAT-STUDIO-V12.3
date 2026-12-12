@@ -1,0 +1,86 @@
+{
+  "name": "cria-chat-studio",
+  "version": "0.12.21",
+  "description": "Criação local de chatbots especializados",
+  "author": "Douglas Corrêa Cavasso",
+  "main": "desktop/main.cjs",
+  "private": true,
+  "scripts": {
+    "dist": "electron-builder --publish never",
+    "test": "python scripts/testar.py"
+  },
+  "devDependencies": {
+    "electron": "45.6.1",
+    "electron-builder": "26.0.12"
+  },
+  "build": {
+    "appId": "br.com.criachat.studio",
+    "productName": "Cria Chat Studio",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "desktop/main.cjs",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "build/backend",
+        "to": "backend"
+      },
+      {
+        "from": "build/runtime",
+        "to": "runtime"
+      },
+      {
+        "from": "assets/icon.png",
+        "to": "icon.png"
+      }
+    ],
+    "artifactName": "CriaChat-${os}-${arch}.${ext}",
+    "win": {
+      "icon": "assets/icon.ico",
+      "target": "nsis",
+      "artifactName": "CriaChat-win-${arch}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "license": "documentos/TERMOS_INSTALACAO.txt"
+    },
+    "mac": {
+      "icon": "assets/icon.png",
+      "target": "dmg",
+      "category": "public.app-category.developer-tools",
+      "identity": null,
+      "artifactName": "CriaChat-mac-${arch}.${ext}"
+    },
+    "linux": {
+      "icon": "assets/icon.png",
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "category": "Development",
+      "executableName": "cria-chat-studio",
+      "artifactName": "CriaChat-linux-${arch}.${ext}",
+      "maintainer": "Douglas Corrêa Cavasso"
+    },
+    "deb": {
+      "depends": [
+        "libgtk-3-0",
+        "libnotify4",
+        "libnss3",
+        "libxss1",
+        "libxtst6",
+        "xdg-utils",
+        "libatspi2.0-0",
+        "libuuid1",
+        "libsecret-1-0"
+      ]
+    }
+  }
+}

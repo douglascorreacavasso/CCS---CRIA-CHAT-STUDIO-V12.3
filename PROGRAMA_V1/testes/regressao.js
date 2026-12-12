@@ -1,0 +1,15 @@
+const assert=require('node:assert/strict');const M=require('../web/motor.js');
+const d=require(require('node:path').resolve(process.argv[2]));let count=0;function check(f){f();count++}const m=M.criar(d);let e=m.inicio().estado;const say=t=>m.responder(e,t);const id=d.dados.produtos[0].id;
+check(()=>assert.equal(say('#acao:finalizar_pedido').respostas[0].resultado,undefined));
+check(()=>{say('#add:'+id);assert.equal(e.pedido.length,1)});
+check(()=>{say('#acao:confirmar_pedido');assert.equal(e.etapa,'confirmar')});
+check(()=>{say('novidade');assert.equal(e.etapa,'confirmar');assert.equal(e.pedido.length,1)});
+check(()=>{say('sim mas quero mudar');assert.equal(e.etapa,'confirmar')});
+check(()=>{say('sim');assert.equal(e.etapa,'endereco')});
+check(()=>{say('Rua Exemplo 10 Centro');assert.equal(e.etapa,'pagamento')});
+check(()=>{say('Pix');assert.equal(e.finalizado,true)});
+check(()=>{say('#add:'+id);assert.equal(e.pedido.length,1);assert.equal(e.finalizado,false);assert.equal(e.numero,null)});
+check(()=>{say('#acao:confirmar_pedido');say('nao');assert.equal(e.pedido.length,0)});
+check(()=>assert.ok(say('#add:inexistente').respostas.length));
+check(()=>assert.ok(say('#acao:__proto__').respostas.length));
+console.log(`${count} testes de regressão aprovados`);

@@ -1,0 +1,14 @@
+{
+  "source_files_identical": 115,
+  "archive_items": 177,
+  "root_before": 58,
+  "root_after": 16,
+  "root_update_folders": 0,
+  "links_local_checked": 41,
+  "python_unit_tests_main_completed": 197,
+  "python_unit_tests_complementary": 23,
+  "full_regression_status": "interrompida por limite de execução; complementos Python executados separadamente; nova regressão JavaScript integral não executada nesta reorganização",
+  "windows_executables_static_checks": "passed",
+  "native_installation": "not tested",
+  "git_push": "blocked: DNS github.com"
+}

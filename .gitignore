@@ -1,0 +1,15 @@
+node_modules/
+build/
+dist/
+__pycache__/
+*.pyc
+**/dados_studio/
+.env
+*.log
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+*.pem
+*.key
+public/
+desktop/bootstrap/payload.zip

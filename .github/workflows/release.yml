@@ -1,0 +1,89 @@
+name: Instaladores multiplataforma
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+env:
+  PYTHONUTF8: "1"
+permissions:
+  contents: read
+jobs:
+  bootstrap:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.23.x"
+      - run: python3 desktop/build_bootstrap.py
+      - run: node desktop/test_download.cjs
+      - run: |
+          mkdir online-setup
+          cp INICIAR.exe online-setup/CriaChat-SetupOnline-win-x64.exe
+          cp INICIAR-ARM64.exe online-setup/CriaChat-SetupOnline-win-arm64.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: online-setup
+          path: online-setup/*.exe
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {runner: windows-2022, arch: x64, target: win}
+          - {runner: windows-11-arm, arch: arm64, target: win}
+          - {runner: ubuntu-24.04, arch: x64, target: linux}
+          - {runner: ubuntu-24.04-arm, arch: arm64, target: linux}
+          - {runner: macos-15-intel, arch: x64, target: mac}
+          - {runner: macos-15, arch: arm64, target: mac}
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          architecture: ${{ matrix.arch }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          architecture: ${{ matrix.arch }}
+      - run: python -m pip install -r requirements-build.txt
+      - run: python desktop/prepare_release.py
+        env:
+          AUTHOR_EMAIL: ${{ vars.AUTHOR_EMAIL }}
+      - run: npm install --no-audit --no-fund
+      - run: python scripts/testar.py
+      - run: python desktop/build_backend.py
+      - run: python desktop/smoke_backend.py
+      - run: npm run dist -- --${{ matrix.target }} --${{ matrix.arch }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CriaChat-${{ matrix.target }}-${{ matrix.arch }}
+          path: |
+            dist/CriaChat-*.exe
+            dist/CriaChat-*.dmg
+            dist/CriaChat-*.AppImage
+            dist/CriaChat-*.deb
+          if-no-files-found: error
+  publish:
+    if: needs.bootstrap.result == 'success' && needs.build.result == 'success' && startsWith(github.ref, 'refs/tags/v')
+    needs: [bootstrap, build]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
+          path: release
+      - run: |
+          cd release
+          sha256sum CriaChat-* > SHA256SUMS.txt
+          if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release existente; não sobrescrever automaticamente."
+            exit 1
+          else
+            gh release create "$GITHUB_REF_NAME" CriaChat-* SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --generate-notes --draft
+          fi
+        env:
+          GH_TOKEN: ${{ github.token }}

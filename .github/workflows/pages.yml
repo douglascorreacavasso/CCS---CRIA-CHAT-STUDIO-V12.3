@@ -1,0 +1,34 @@
+name: Página pública
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - run: |
+          mkdir -p public/PROGRAMA_V1/studio public/documentos/capturas
+          cp index.html index.en.html README.md INICIAR.exe INICIAR-ARM64.exe .nojekyll public/
+          cp -r assets public/
+          cp documentos/*.md documentos/TERMOS_INSTALACAO.txt public/documentos/
+          cp documentos/capturas/ACADEMIA_V12_21.png documentos/capturas/ACADEMIA_MOBILE_V12_21.png public/documentos/capturas/
+          cp PROGRAMA_V1/studio/style.css PROGRAMA_V1/studio/tutorial.js public/PROGRAMA_V1/studio/
+          test -s public/INICIAR.exe && test -s public/INICIAR-ARM64.exe
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+      - uses: actions/deploy-pages@v4
+        id: deploy

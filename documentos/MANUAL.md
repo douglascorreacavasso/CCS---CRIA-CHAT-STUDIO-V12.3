@@ -1,0 +1,22 @@
+# Cria Chat Studio — manual único V12.21
+
+**Idealização e desenvolvimento: Douglas Corrêa Cavasso.** Candidato integrado, não versão final homologada. A pasta inteira é o programa; não é necessário aplicar V12.17–V12.21 separadamente.
+
+## Começar
+1. Extraia o ZIP completo em pasta nova. Preserve a pasta anterior e faça backup dos projetos. Feche o Studio existente.
+2. Windows Intel/AMD: clique duas vezes em **INICIAR.exe**. Windows ARM64: **INICIAR-ARM64.exe**. Instaladores gráficos online compilados; a primeira execução precisa de internet para obter runtime e bibliotecas. Não instale Python ou Node manualmente para esse caminho.
+3. Leia as condições. Instalação por usuário em `%LOCALAPPDATA%/Programs/CriaChatStudio`; dados e logs em `%LOCALAPPDATA%/CriaChatStudio`, separados da instalação. O instalador ainda exige prova nativa de atualização, reparo e desinstalação. Faça backup antes de usar.
+4. Abra o atalho instalado. O `index.html` é apresentação e Academia, não o programa desktop. `iniciar.sh` é modo fonte para desenvolvimento, requer Python/Node e dependências; não é instalador Linux/macOS.
+5. Se houver falha, preserve os dados e consulte `logs/install.log`, `launcher.log`, `studio.log` na pasta do usuário. Não desative antivírus; binários não assinados podem gerar avisos.
+
+## Operação e aprendizagem
+Cadastre um cliente fictício, confira dados, personalize falas, simule e ensine respostas; execute provas e revise resultados antes de exportar. Inclui catálogo de especializações, documentos, grafo, fluxos, treinamento, orçamento, histórico, backups e conectores. A Academia reúne 36 aulas, 44 perguntas, 21 exercícios guiados originais e 11 slides comerciais, além de missões práticas. Use exercícios fictícios para aprender sem interferir nos clientes reais.
+
+### Automações e integrações
+Em Automações: modelos n8n/Node-RED, intercâmbio, laboratório de diálogo, cartões, canais e contratos OpenAPI JSON. Exportações candidatas: não há conversão universal ou homologação de todos os serviços. APIs: subconjunto GET HTTPS fixo e parâmetros simples; credenciais ficam no destino. Web/PWA e plugin WordPress exportam fluxos públicos sem segredos. `exemplos/` contém demonstrações históricas da V12.17, não instaladores. Para implantação, valide versão, licença, Docker local, portas, isolamento e autorização. Não publique bots com dados reais ou tokens. O Ateliê Comercial auxilia orçamento e propostas; valores são estimativas.
+
+## Estrutura
+`PROGRAMA_V1/`: fonte operacional Python e web, modelos e testes do motor. Nome mantido para preservar caminhos do runtime. `desktop/`: Electron, bootstrap Windows, build e testes desktop. `assets/`: identidade e página. `scripts/`: ferramentas de desenvolvimento e homologação. `documentos/`: manual, histórico, evidências, capturas, protocolo e termos. `exemplos/`: demonstrações. Manifestos técnicos `package.json`, `requirements-*.txt` e `.github/` são necessários ao build.
+
+## Desenvolvimento
+`python scripts/testar.py`; `python scripts/HOMOLOGAR.py --visual` com dependências e Chromium; `node desktop/test_download.cjs`; `python desktop/test_bootstrap.py`. Recompile Windows com `python desktop/build_bootstrap.py`. Instruções para manutenção, não para usuário final. Os documentos originais e protótipos estão em `ACERVO_HISTORICO.zip`, apenas para consulta. Não execute inicializadores históricos. Os arquivos de atualização foram incorporados à fonte, não são necessários no pacote. Não publique arquivos privados nem chaves. Licença e e-mail público aguardam decisão do autor. Veja [histórico](HISTORICO.md), [homologação](HOMOLOGACAO.md), [termos](TERMOS_INSTALACAO.txt) e [English overview](README.en.md).

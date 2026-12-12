@@ -1,0 +1,7 @@
+pyinstaller==6.14.2
+reportlab==4.4.2
+pypdf==5.9.0
+cryptography==46.0.4
+pypdfium2==5.8.0
+Pillow==12.3.0
+PyYAML==6.0.3
