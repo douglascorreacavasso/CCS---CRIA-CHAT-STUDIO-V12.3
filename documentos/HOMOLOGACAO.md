@@ -12,3 +12,10 @@ Resultado provisório: **NÃO HOMOLOGADO PARA DISTRIBUIÇÃO FINAL**. Base integ
 - APROVADO: 197 testes unitários Python da rodada principal concluídos antes do limite de execução e 23 complementares executados separadamente; 14 verificações do seletor de download; bootstrap refeito, PE, arquitetura, ícones, payload e downloads HTTP locais aprovados.
 - NÃO TESTADO integralmente nesta rodada: regressão JavaScript completa após reorganização; a execução geral foi interrompida por limite do ambiente. Código operacional foi comparado byte a byte.
 - NÃO PUBLICADO: pacote reorganizado integral; o ambiente de arquivos não resolve github.com para enviar a árvore completa. As correções pontuais da fase anterior foram publicadas separadamente.
+
+## Revisão 2 — sincronização com o repositório reorganizado
+
+- O envio do autor (commit `18d8a07a82b923719313b83fe3d336af636be555`) contém a V12.21 integrada, antes das correções de download da revisão 2. A execução Pages 48912577786 registrou sucesso.
+- APROVADO localmente no pacote revisão 2: 26 verificações do seletor, 521 verificações web com o motor real, 10 verificações adicionais e 6 testes de seleção do navegador. O seletor e seus testes foram sincronizados byte a byte com essa revisão.
+- NÃO TESTADO no navegador deste ambiente: a navegação HTTP em loopback foi bloqueada com ERR_BLOCKED_BY_ADMINISTRATOR. Foi criada a workflow Homologação web para testar o ZIP exportado em Chromium, entradas, reinício e acesso offline nas duas URLs. A aprovação depende do resultado real do job; não presumir êxito.
+- O pacote ZIP histórico inclui logs e payload gerado que não foram enviados no commit do autor (ignorados pelo Git). O manifesto SHA256 anterior corresponde ao pacote local, não ao checkout remoto; não use esse manifesto histórico para validar a árvore atual. A release gera seu próprio manifesto de binários. Nenhuma licença, instalação nativa ou integração externa real foi aprovada nesta rodada.

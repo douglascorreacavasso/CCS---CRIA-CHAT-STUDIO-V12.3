@@ -1,0 +1,40 @@
+name: Homologação web
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  web:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Regressão do seletor e exportadores
+        run: |
+          node desktop/test_download.cjs
+          node PROGRAMA_V1/testes/webdelivery_v1217.js
+          node PROGRAMA_V1/testes/homologacao_v1221.js
+          python desktop/test_academy_browser.py
+      - name: Preparar Chromium
+        run: |
+          python -m pip install playwright==1.57.0
+          python -m playwright install --with-deps chromium
+      - name: Testar exportação PWA em navegador real
+        run: |
+          set -o pipefail
+          mkdir -p "$RUNNER_TEMP/ccs-evidencias"
+          python desktop/test_web_pwa.py 2>&1 | tee "$RUNNER_TEMP/ccs-evidencias/pwa.log"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: homologacao-web
+          path: ${{ runner.temp }}/ccs-evidencias/
+          if-no-files-found: warn
