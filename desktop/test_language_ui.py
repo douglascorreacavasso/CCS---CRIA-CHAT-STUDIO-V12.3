@@ -86,7 +86,8 @@ with tempfile.TemporaryDirectory() as tmp:
             page.get_by_role('button',name='Automations',exact=True).click()
             page.get_by_role('button',name='Generate and validate destinations',exact=True).click()
             expect(page.get_by_role('button',name='Download workflow-ccs-weather.json',exact=True)).to_be_visible()
-            expect(page.locator('#panel')).to_contain_text('No platform activated.')
+            expect(page.locator('#status')).to_contain_text('No platform activated.')
+            assert page.locator('#panel pre').first.evaluate('(e)=>JSON.parse(e.textContent).active') is False
             page.get_by_role('button',name='Portable flow lab',exact=True).click()
             page.get_by_role('button',name='Validate structure',exact=True).click()
             expect(page.locator('#panel pre').last).to_contain_text('valid nodes:')
