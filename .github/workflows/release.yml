@@ -55,6 +55,8 @@ jobs:
       - run: python scripts/testar.py
       - run: python desktop/build_backend.py
       - run: python desktop/smoke_backend.py
+      - name: Preparar avisos de terceiros para o pacote
+        run: python scripts/auditar_licencas.py --output build/licencas --runtime-notices
       - run: npm run dist -- --${{ matrix.target }} --${{ matrix.arch }}
       - uses: actions/upload-artifact@v4
         with:

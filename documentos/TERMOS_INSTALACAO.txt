@@ -4,3 +4,10 @@ O aplicativo executa localmente. O instalador online usa internet na primeira ex
 Os dados de clientes permanecem no computador por padrão. Integrações externas são opcionais e exigem configuração própria.
 Pacotes exportados são experimentais; valide antes de utilizá-los comercialmente.
 As dependências mantêm suas próprias licenças. A confirmação autoriza a instalação; não substitui a licença de distribuição do projeto, ainda a confirmar pelo autor.
+
+CRIA CHAT STUDIO — INSTALLATION TERMS
+
+The application runs locally. The online installer uses the Internet on first run to obtain official runtimes and libraries. The full distribution may include these components.
+Customer data stays on the computer by default. External integrations are optional and require separate configuration.
+Exported packages are experimental; validate them before commercial use.
+Third-party dependencies retain their own licenses. Acceptance authorizes installation; it does not replace the project's distribution license, which is still subject to the author's decision.

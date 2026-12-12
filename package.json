@@ -35,6 +35,10 @@
       {
         "from": "assets/icon.png",
         "to": "icon.png"
+      },
+      {
+        "from": "build/licencas",
+        "to": "licencas"
       }
     ],
     "artifactName": "CriaChat-${os}-${arch}.${ext}",
