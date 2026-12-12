@@ -23,7 +23,7 @@ def qualify(s,p,b):
   source=(s.BASE/'web/motor.js').read_bytes();cfg=None
   if d in ('site','wordpress'):
    data=z.read(prefix+'criachat-'+p['chat']['id']+'.js').decode();marker='\nwindow.__CRIACHAT_DADOS = ';start=data.index(marker);motor=data[data.index(' */\n')+4:start];
-   if motor!=source.decode():raise ValueError('Motor incorporado diverge do motor atual')
+   if motor!=source.decode('utf-8').replace('\r\n','\n').replace('\r','\n'):raise ValueError('Motor incorporado diverge do motor atual')
    cfg,end=json.JSONDecoder().raw_decode(data[start+len(marker):]);
   elif 'motor.js' in manifest and 'dados_chat.json' in manifest:
    if z.read(prefix+'motor.js')!=source:raise ValueError('Motor exportado diverge do motor atual')

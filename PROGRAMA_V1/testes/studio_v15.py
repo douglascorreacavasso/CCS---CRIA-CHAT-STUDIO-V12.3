@@ -24,6 +24,16 @@ class T(unittest.TestCase):
   rows=[{'nome':str(i),'turnos':['horario '+str(i)],'esperado':'horario'} for i in range(50)];return self.call('v14_formal',cases=rows,independentes=True,nome_confirmado=self.p['chat']['nome'],revisou_diferencas=True,revisou_caminhos=True)
  def test_trace_site(self):
   self.formal();self.export('site');r=self.call('v15_qualify',destino='site');self.assertEqual(r['traces']['equivalentes'],50);self.assertFalse(r['production_ready'])
+ def test_trace_site_crlf(self):
+  # The site emitter reads UTF-8 text with universal newlines, unlike binary exports.
+  from unittest.mock import patch
+  original=Path.read_bytes
+  def crlf(path):
+   data=original(path)
+   return data.replace(b'\r\n',b'\n').replace(b'\n',b'\r\n') if path==s.BASE/'web/motor.js' else data
+  self.formal();self.export('site')
+  with patch.object(Path,'read_bytes',crlf):
+   r=self.call('v15_qualify',destino='site');self.assertEqual(r['traces']['equivalentes'],50)
  def test_trace_server(self):
   self.formal();self.export();self.assertEqual(self.call('v15_qualify',destino='whatsapp')['traces']['equivalentes'],50)
  def test_tampered_zip(self):

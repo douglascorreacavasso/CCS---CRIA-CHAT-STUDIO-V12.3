@@ -1,0 +1,11 @@
+# Stable text files across platforms; preserve binary bytes.
+*.js text eol=lf
+*.cjs text eol=lf
+*.py text eol=lf
+*.html text eol=lf
+*.css text eol=lf
+*.exe -text
+*.png -text
+*.zip -text
+*.ico -text
+*.syso -text
