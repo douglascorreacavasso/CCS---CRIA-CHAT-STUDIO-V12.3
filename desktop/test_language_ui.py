@@ -43,8 +43,46 @@ with tempfile.TemporaryDirectory() as tmp:
                 page.get_by_text('✓ Correct answer!',exact=False).wait_for()
                 page.get_by_role('button', name='Finish quiz' if i==43 else 'Next question →',exact=True).click()
             assert len(studio.dispatch('aula_ler',{})['completed'])==44
-            page.get_by_role('button', name='Close Academy').click()
             print('APROVADO: 44 perguntas EN, alternativas, feedback, pontuação e progresso persistido.')
+            page.get_by_role('button', name='Start course', exact=True).click()
+            for i in range(36):
+                expected = page.evaluate('(i)=>CCSCourseEnglish.lesson(CriaAula.course[i],i,CCSQuizEnglish.lesson(CriaAula.lessons[i+8]))', i)
+                expect(page.locator('.academy-course-hero h2')).to_have_text(expected['title'])
+                expect(page.locator('.academy-course-hero p')).to_have_text(expected['intro'])
+                expect(page.locator('.academy-course-step p')).to_have_text(expected['steps'])
+                if i==8:
+                    expect(page.locator('.academy-metrics')).to_contain_text('40 h')
+                    page.locator('.academy-roi-inputs input').nth(4).fill('1500')
+                    expect(page.locator('.academy-metrics')).to_contain_text('No positive return')
+                    page.locator('.academy-roi-inputs input').nth(4).fill('450')
+                if i==9:
+                    page.get_by_role('button', name='Before',exact=True).click()
+                    expect(page.locator('.academy-lab')).to_contain_text('Wait for information.')
+                    page.get_by_role('button', name='After',exact=True).click()
+                    expect(page.locator('.academy-lab')).to_contain_text('24-month warranty')
+                if i==13:
+                    assert page.get_by_label('Editable script').input_value().startswith('Hello!')
+                page.get_by_role('button',name='Complete lesson · +50 XP',exact=True).click()
+                expect(page.get_by_role('button',name='✓ Lesson completed',exact=True)).to_be_disabled()
+                page.get_by_role('button',name='Finish learning path' if i==35 else 'Next →',exact=True).click()
+            assert len(studio.dispatch('aula_ler',{})['course']['completed'])==36
+            page.get_by_role('button',name='Present to the customer',exact=True).click()
+            for i in range(11):
+                title=page.evaluate('(i)=>{const n=CriaAula.deck[i];return CCSCourseEnglish.lesson(CriaAula.course[n],n,CCSQuizEnglish.lesson(CriaAula.lessons[n+8])).title}',i)
+                expect(page.locator('.academy-course-hero h2')).to_have_text(title)
+                page.get_by_role('button',name='Finish learning path' if i==10 else 'Next →',exact=True).click()
+            page.get_by_role('button',name='Start tutorial',exact=True).click()
+            for i in range(21):
+                expected=page.evaluate('(i)=>CCSGuideEnglish.step(CriaAula.guide[i],i)',i)
+                expect(page.locator('.academy-card h2')).to_have_text(expected[1])
+                expect(page.locator('.academy-instruction')).to_have_text('Your task: '+expected[3])
+                page.locator('.academy-demo button').click()
+                expect(page.locator('.academy-feedback.correct')).to_be_visible()
+                page.get_by_role('button',name='Finish tutorial' if i==20 else 'Next tool →',exact=True).click()
+            assert len(studio.dispatch('aula_ler',{})['guide']['completed'])==21
+            assert len(studio.dispatch('aula_ler',{})['completed'])==44
+            page.get_by_role('button',name='Close Academy').click()
+            print('APROVADO: 36 aulas EN, 11 slides, 21 exercícios guiados, calculadora, demonstração e roteiro; progresso preservado.')
             page.get_by_label('Interface language').select_option('pt-BR')
             page.get_by_role('button', name='Save language').click()
             page.get_by_role('heading', name='Configurações', exact=True).wait_for()

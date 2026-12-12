@@ -4,7 +4,7 @@ Ordem decrescente. A organização atual integra os incrementos, elimina cinco p
 
 | Versão | Alteração |
 |---|---|
-| V12.21 | Homologação integrada, revisão visual, PWA offline aprovado em Chromium CI; novos testes nativos do motor e persistência; tradução da navegação e 44 perguntas do quiz, avisos de terceiros nos pacotes e correção CRLF no Windows, sujeitos aos resultados da matriz |
+| V12.21 | Homologação integrada, revisão visual, PWA offline aprovado em Chromium CI; novos testes nativos do motor e persistência; tradução da navegação, 44 perguntas, 36 aulas, 21 tutoriais e 11 slides, avisos de terceiros nos pacotes e correções de compilação Windows, sujeitos aos resultados da matriz |
 | V12.20 | Academia profissional e missões |
 | V12.19 | Ateliê comercial e cálculos |
 | V12.18 | Implantação, diagnóstico e licenças |

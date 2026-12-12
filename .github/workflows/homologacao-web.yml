@@ -28,6 +28,8 @@ jobs:
           python -m pip install -r requirements-build.txt
           node PROGRAMA_V1/testes/language.js
           node PROGRAMA_V1/testes/quiz_en.js
+          node PROGRAMA_V1/testes/course_en.js
+          node PROGRAMA_V1/testes/guide_en.js
           python PROGRAMA_V1/testes/test_language.py
       - name: Preparar Chromium
         run: |
@@ -42,6 +44,7 @@ jobs:
         run: |
           set -o pipefail
           python desktop/test_language_ui.py 2>&1 | tee "$RUNNER_TEMP/ccs-evidencias/language.log"
+          python desktop/test_academy129.py 2>&1 | tee "$RUNNER_TEMP/ccs-evidencias/academy-pt.log"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
