@@ -1,11 +1,13 @@
 """Run before declaring the Windows online setup successful."""
 import sys, tempfile, os, subprocess, json, re, urllib.request
 from pathlib import Path
-import reportlab, pypdf, cryptography, pypdfium2, PIL
+import reportlab, pypdf, cryptography, pypdfium2, PIL, yaml
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 root=Path(sys.argv[1]);node=sys.argv[2]
 sys.path.insert(0,str(root/'PROGRAMA_V1'))
 import studio_server
+from studio_imports import parse_dify
+assert json.loads(parse_dify("kind: app\napp:\n  name: Teste\n")["json"])["app"]["name"]=="Teste"
 from http.server import ThreadingHTTPServer
 import threading
 with tempfile.TemporaryDirectory() as d:

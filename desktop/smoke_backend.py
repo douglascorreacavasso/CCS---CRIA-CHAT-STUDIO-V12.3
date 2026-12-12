@@ -9,5 +9,6 @@ with tempfile.TemporaryDirectory() as d:
   def call(a,b):return json.load(urllib.request.urlopen(urllib.request.Request(url+'/api/'+a,data=json.dumps(b).encode(),headers={'Content-Type':'application/json','X-Studio-Token':token}),timeout=10))
   assert 'clientes' in call('meta',{});assert call('v12_exercise',{'lesson':3,'answer':'horario'})['ok'];assert call('v12_full_backup',{})['arquivos']>0;assert call('aula_salvar',{'index':1,'completed':[0,0]})['completed']==[0];assert call('aula_ler',{})['index']==1
   assert subprocess.run([str(node),'--version'],capture_output=True).returncode==0
+  assert json.loads(call('v25_parse_dify',{'source':'kind: app\napp:\n  name: Teste\n'})['json'])['app']['name']=='Teste'
   print('Smoke backend, Node e tutorial OK')
  finally:p.terminate();p.wait(timeout=10)
