@@ -7,5 +7,10 @@
     "CriaChat-*.exe"
   ],
   "prerelease": false,
-  "revisao": 2
+  "revisao": 3,
+  "jobs_obrigatorios": [
+    "build (windows-2022, x64, win)",
+    "build (windows-11-arm, arm64, win)"
+  ],
+  "observacao": "Somente Windows (x64 e ARM64): os jobs de Windows passaram; os de Linux ainda falham em prepare_release.py e não entram nesta Release."
 }

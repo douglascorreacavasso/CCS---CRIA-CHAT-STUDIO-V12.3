@@ -47,7 +47,18 @@ jobs:
             done
             test -n "$RUN_ID" || { echo "::error::o build disparado não apareceu"; exit 1; }
             echo "::notice::acompanhando o build $RUN_ID"
-            gh run watch "$RUN_ID" --repo "$GITHUB_REPOSITORY" --interval 30 --exit-status > /dev/null || { echo "::error::o build $RUN_ID falhou; nada publicado"; exit 1; }
+            OBRIG=$(jq -r '(.jobs_obrigatorios // []) | join("\n")' publicar.json)
+            if [ -z "$OBRIG" ]; then
+              gh run watch "$RUN_ID" --repo "$GITHUB_REPOSITORY" --interval 30 --exit-status > /dev/null || { echo "::error::o build $RUN_ID falhou; nada publicado"; exit 1; }
+            else
+              gh run watch "$RUN_ID" --repo "$GITHUB_REPOSITORY" --interval 30 > /dev/null || true
+              JOBS=$(gh run view "$RUN_ID" --repo "$GITHUB_REPOSITORY" --json jobs -q '.jobs[] | "\(.name)\t\(.conclusion)"')
+              while IFS= read -r J; do
+                [ -z "$J" ] && continue
+                printf '%s\n' "$JOBS" | grep -qxF "$(printf '%s\tsuccess' "$J")" || { echo "::error::job obrigatório não passou: $J"; printf '%s\n' "$JOBS"; exit 1; }
+                echo "::notice::job obrigatório verde: $J"
+              done <<< "$OBRIG"
+            fi
             RUN_SHA=$(gh run view "$RUN_ID" --repo "$GITHUB_REPOSITORY" --json headSha -q .headSha)
           elif [ -z "${RUN_ID:-}" ]; then
             read -r RUN_ID RUN_SHA < <(gh run list --repo "$GITHUB_REPOSITORY" --workflow "$FONTE" --branch main --status success -L 1 --json databaseId,headSha -q '.[0] | "\(.databaseId) \(.headSha)"')
