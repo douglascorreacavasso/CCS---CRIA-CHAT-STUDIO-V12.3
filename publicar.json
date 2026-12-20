@@ -6,5 +6,6 @@
   "arquivos": [
     "CriaChat-*.exe"
   ],
-  "prerelease": false
+  "prerelease": false,
+  "revisao": 2
 }
