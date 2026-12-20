@@ -1,0 +1,10 @@
+{
+  "nome": "CCS Cria Chat Studio",
+  "versao": "0.1.0",
+  "fonte": "release.yml",
+  "artefato": "CriaChat-win-*",
+  "arquivos": [
+    "CriaChat-*.exe"
+  ],
+  "prerelease": false
+}
