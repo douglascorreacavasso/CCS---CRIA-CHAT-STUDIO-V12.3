@@ -1,0 +1,44 @@
+{
+  "treino_conversas": 9,
+  "holdout_conversas": 6,
+  "baseline_fuzzy": 5,
+  "candidato": 6,
+  "linhas": [
+    {
+      "esperado": "horario",
+      "baseline": false,
+      "candidato": true
+    },
+    {
+      "esperado": "horario",
+      "baseline": true,
+      "candidato": true
+    },
+    {
+      "esperado": "manual",
+      "baseline": true,
+      "candidato": true
+    },
+    {
+      "esperado": "manual",
+      "baseline": true,
+      "candidato": true
+    },
+    {
+      "esperado": "suporte",
+      "baseline": true,
+      "candidato": true
+    },
+    {
+      "esperado": "suporte",
+      "baseline": true,
+      "candidato": true
+    }
+  ],
+  "abstencao": true,
+  "isolamento": true,
+  "sem_envio": true,
+  "http_autenticado": true,
+  "arquivos_inalterados": true,
+  "dados": "conversas sintéticas rotuladas"
+}

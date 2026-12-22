@@ -69,6 +69,11 @@ def run_node(payload):
  if r.returncode: raise ValueError('Motor de provas falhou: '+r.stderr[:400])
  return json.loads(r.stdout)
 def dispatch(a,b):
+ if a=='intencao_lab':
+  from studio_intencao_lab import rota
+  chat=ident(b.get('chat'))
+  if not path(chat).is_file():raise ValueError('Espaço do chat inexistente')
+  return rota(chat,b)
  if a in ('ui_language_get','ui_language_save'):
   f=ROOT/'interface'/'language.json'
   if a=='ui_language_get':
