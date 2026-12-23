@@ -18,3 +18,7 @@ Em pasta nova de teste, copie o diretório PROGRAMA_V1 do checkout CCS pinado pa
 4. `proof/workflow-ccs-weather.json` e relatórios, screenshots reais extraídos ficam na pasta proof. Importar manualmente ou com o CCS, mediante chave oficial e confirmação explícita; configure credenciais Telegram e OpenWeather somente pela instância autorizada. Não execute fluxo externo sem aprovação e teste próprio.
 
 A prova desta etapa não demonstra execução real com Telegram/OpenWeather nem homologação de instalador.
+
+## Importação Docker n8n real (prova separada)
+A instância existente local Docker n8n 2.27.5 recebeu por CLI oficial o JSON gerado pelo CCS, com ID separado **ccsWeather202623**, nome **CCS demo — weather**, inativo. O processo foi realizado uma única vez após a prova gerador/UI/API. O workflow original permaneceu preservado. A leitura de volta via exportação oficial Base64 confirmou 16 nós, 19 conexões, zero credenciais; same_nodes=true e same_connections=true. SHA256 do **grafo canônico** (somente nós + conexões) 0cfe2482410b9c8eacc885c8f8cabea76295175e7cf6d459243862be043a0167 antes/depois. Este hash difere do hash do workflow completo devido ao escopo distinto. Não houve publicação/ativação nem execução Telegram/OpenWeather. O transporte REST nativo CCS foi testado em fixture separada, não utilizado para esta importação real. Não duplicar a importação.
+Acesso local da instância: http://localhost:5679/workflow/ccsWeather202623 (sujeito à autenticação do operador; não público).
