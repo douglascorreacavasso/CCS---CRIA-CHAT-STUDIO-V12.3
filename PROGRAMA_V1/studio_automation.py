@@ -144,6 +144,8 @@ def import_local(port, key, workflow):
         if res.status not in (200, 201) or len(payload) > 1_000_000:
             raise ValueError("Importação recusada pelo n8n (HTTP " + str(res.status) + "). Revise chave, versão e permissões.")
         d = json.loads(payload)
+        if not isinstance(d, dict) or d.get("active") is not False or not d.get("id"):
+            raise ValueError("Resposta sem confirmação de rascunho inativo. Confira o editor antes de repetir.")
         return {"created": True, "id": d.get("id"), "name": d.get("name"), "active": d.get("active"), "message": "Confira o rascunho no editor. Não publica nem configura credenciais."}
     except (OSError, http.client.HTTPException, json.JSONDecodeError):
         raise ValueError("Não foi possível confirmar a importação. Confira o editor antes de repetir.")

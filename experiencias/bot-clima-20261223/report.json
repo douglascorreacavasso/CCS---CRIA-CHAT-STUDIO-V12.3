@@ -1,0 +1,23 @@
+{
+  "checks": [
+    "API unauthenticated rejected",
+    "real API fixed operation",
+    "real OpenAPI",
+    "invalid model rejected",
+    "queued via New API",
+    "New API job complete",
+    "CCS native tests",
+    "inactive without credentials",
+    "real CCS UI download equals API output",
+    "CCS UI synthetic result",
+    "CCS UI native checks visible",
+    "browser no JS exception"
+  ],
+  "passed": 12,
+  "native_checks": 595,
+  "transport_fixture_assertions": 10,
+  "workflow_sha256": "4a2fdb098258e25b4cde5759182c47544fd9cf6083401bce8cbe76e3868bb908",
+  "nodes": 16,
+  "edges": 19,
+  "scope": "actual CCS and New API job, no n8n import executed in this proof"
+}
