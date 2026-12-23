@@ -1,0 +1,612 @@
+{
+  "name": "TESTE LOCAL INERTE · Bot do Clima BR (sem rede)",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "b47639d3-d09f-4968-b581-5c79c267285f",
+      "name": "Iniciar teste manual",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a9ce2225-5da2-4e70-acc9-bc22ec016f20",
+              "name": "queue",
+              "value": "={{ typeof $json.message?.text === 'string' ? $json.message.text : '' }}",
+              "type": "string"
+            },
+            {
+              "id": "f252c56d-8ca4-4bf1-a335-dc09224cfbfe",
+              "name": "chat_id",
+              "value": "={{ String($json.message?.chat?.id ?? '') }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "4d0b19f3-beaa-4237-bfbb-a1d2f140a35f",
+      "name": "Capturar queue",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const STATES = {\"AC\":[\"Acre\"],\"AL\":[\"Alagoas\"],\"AP\":[\"Amapá\"],\"AM\":[\"Amazonas\"],\"BA\":[\"Bahia\"],\"CE\":[\"Ceará\"],\"DF\":[\"Distrito Federal\",\"Federal District\"],\"ES\":[\"Espírito Santo\"],\"GO\":[\"Goiás\"],\"MA\":[\"Maranhão\"],\"MT\":[\"Mato Grosso\"],\"MS\":[\"Mato Grosso do Sul\"],\"MG\":[\"Minas Gerais\"],\"PA\":[\"Pará\"],\"PB\":[\"Paraíba\"],\"PR\":[\"Paraná\"],\"PE\":[\"Pernambuco\"],\"PI\":[\"Piauí\"],\"RJ\":[\"Rio de Janeiro\"],\"RN\":[\"Rio Grande do Norte\"],\"RS\":[\"Rio Grande do Sul\"],\"RO\":[\"Rondônia\"],\"RR\":[\"Roraima\"],\"SC\":[\"Santa Catarina\"],\"SP\":[\"São Paulo\"],\"SE\":[\"Sergipe\"],\"TO\":[\"Tocantins\"]};\nconst NOT_FOUND = \"❌ Cidade não encontrada. Use o formato Cidade,UF,BR (ex.: São Paulo,SP,BR).\";\nconst AMBIGUOUS = \"❌ Localização ambígua. Confira o município e use o formato Cidade,UF,BR (ex.: São Paulo,SP,BR).\";\nfunction fold(v){return typeof v===\"string\"?v.normalize(\"NFD\").replace(/[\\u0300-\\u036f]/g,\"\").trim().replace(/\\s+/g,\" \").toLowerCase():\"\";}\nfunction stateCode(v){const key=fold(v).replace(/^br-/,\"\").toUpperCase();if(Object.hasOwn(STATES,key))return key;for(const [uf,names] of Object.entries(STATES))if(names.some(n=>fold(n)===fold(v)))return uf;return null;}\nfunction normalizeInput(input){\n const raw=typeof input?.queue===\"string\"?input.queue.trim():\"\";\n const chat_id=String(input?.chat_id??\"\");\n const chat_ok=/^-?[1-9]\\d{0,15}$/.test(chat_id);\n const parts=raw.split(\",\").map(v=>v.trim().replace(/\\s+/g,\" \"));\n const city=parts[0]||\"\",uf=stateCode(parts[1]),country=parts.length===2?\"BR\":String(parts[2]||\"\").toUpperCase();\n const cityValid=city.length>=2&&city.length<=100&&/^[\\p{L}\\p{N}][\\p{L}\\p{N} .'-]*$/u.test(city);\n const input_ok=chat_ok&&raw.length<=180&&(parts.length===2||parts.length===3)&&cityValid&&!!uf&&country===\"BR\";\n if(!input_ok)return {chat_id,chat_ok,input_ok:false,queue:\"\",message:NOT_FOUND};\n return {chat_id,chat_ok,input_ok:true,queue:fold(city)+\",BR\",queueCompleta:fold(city)+\",\"+uf+\",BR\",city,uf,country};\n}\nreturn [{json:normalizeInput($input.first().json)}];"
+      },
+      "id": "6a86f507-49e4-4417-b46a-d4608bb85ffa",
+      "name": "Normalizar e validar",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "0fdfa0d5-f680-410a-a3ae-f25bf8f258e0",
+              "leftValue": "={{ $json.chat_ok }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "6bbd2223-63cf-461e-9f54-662406fe538c",
+      "name": "Chat válido?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        660,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "33ae2759-217c-41c0-8fb0-d61fb77bc9ba",
+              "leftValue": "={{ $json.input_ok }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "11a55adf-f77b-4ccd-b500-9a1a7f991cfe",
+      "name": "Entrada válida?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        880,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const fixture=$('Escolher fixture').first().json.fixture; if(!fixture.geo)throw Error('Ramo HTTP inesperado na fixture'); return [{json:fixture.geo}];"
+      },
+      "id": "ddfb8443-452d-48c4-8342-35cd436886e6",
+      "name": "HTTP - Geocodificar",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const STATES = {\"AC\":[\"Acre\"],\"AL\":[\"Alagoas\"],\"AP\":[\"Amapá\"],\"AM\":[\"Amazonas\"],\"BA\":[\"Bahia\"],\"CE\":[\"Ceará\"],\"DF\":[\"Distrito Federal\",\"Federal District\"],\"ES\":[\"Espírito Santo\"],\"GO\":[\"Goiás\"],\"MA\":[\"Maranhão\"],\"MT\":[\"Mato Grosso\"],\"MS\":[\"Mato Grosso do Sul\"],\"MG\":[\"Minas Gerais\"],\"PA\":[\"Pará\"],\"PB\":[\"Paraíba\"],\"PR\":[\"Paraná\"],\"PE\":[\"Pernambuco\"],\"PI\":[\"Piauí\"],\"RJ\":[\"Rio de Janeiro\"],\"RN\":[\"Rio Grande do Norte\"],\"RS\":[\"Rio Grande do Sul\"],\"RO\":[\"Rondônia\"],\"RR\":[\"Roraima\"],\"SC\":[\"Santa Catarina\"],\"SP\":[\"São Paulo\"],\"SE\":[\"Sergipe\"],\"TO\":[\"Tocantins\"]};\nconst NOT_FOUND = \"❌ Cidade não encontrada. Use o formato Cidade,UF,BR (ex.: São Paulo,SP,BR).\";\nconst AMBIGUOUS = \"❌ Localização ambígua. Confira o município e use o formato Cidade,UF,BR (ex.: São Paulo,SP,BR).\";\nfunction fold(v){return typeof v===\"string\"?v.normalize(\"NFD\").replace(/[\\u0300-\\u036f]/g,\"\").trim().replace(/\\s+/g,\" \").toLowerCase():\"\";}\nfunction stateCode(v){const key=fold(v).replace(/^br-/,\"\").toUpperCase();if(Object.hasOwn(STATES,key))return key;for(const [uf,names] of Object.entries(STATES))if(names.some(n=>fold(n)===fold(v)))return uf;return null;}\nfunction httpStatus(response){const n=Number(response?.statusCode??response?.status??0);return Number.isInteger(n)?n:0;}\nfunction serviceMessage(status){\n if(status===401||status===403)return \"❌ Serviço de clima indisponível por configuração. Tente novamente mais tarde.\";\n if(status===429)return \"⏳ Limite de consultas do clima atingido. Tente novamente daqui a alguns minutos.\";\n if(status===404)return NOT_FOUND;\n return \"❌ Não consegui consultar o clima agora. Tente novamente em instantes.\";\n}\nfunction distanceKm(a,b){\n const r=Math.PI/180,lat1=a.lat*r,lat2=b.lat*r,dLat=(b.lat-a.lat)*r,dLon=(b.lon-a.lon)*r;\n const h=Math.sin(dLat/2)**2+Math.cos(lat1)*Math.cos(lat2)*Math.sin(dLon/2)**2;\n return 6371*2*Math.asin(Math.sqrt(Math.min(1,h)));\n}\nfunction selectGeo(response,input){\n const failure=(message)=>({chat_id:input.chat_id,geo_ok:false,message});\n const status=httpStatus(response);if(status!==200)return failure(serviceMessage(status));\n const data=response.body;if(!Array.isArray(data))return failure(serviceMessage(0));\n const exact=data.filter(r=>r&&r.country===\"BR\"&&[r.name,r.local_names?.pt,r.local_names?.pt_br,r.local_names?.ascii].some(n=>fold(n)===fold(input.city)));\n const hits=exact.filter(r=>stateCode(r.state)===input.uf&&typeof r.lat===\"number\"&&typeof r.lon===\"number\"&&Number.isFinite(r.lat)&&Number.isFinite(r.lon)&&r.lat>=-34&&r.lat<=6&&r.lon>=-74&&r.lon<=-28);\n if(!hits.length)return failure(NOT_FOUND);\n const first=hits[0];if(hits.some(h=>distanceKm(first,h)>2))return failure(AMBIGUOUS);\n const cityName=[first.local_names?.pt,first.local_names?.pt_br,first.name,input.city].find(n=>fold(n)===fold(input.city)&&typeof n===\"string\"&&n.length<=100&&/^[\\p{L}\\p{N}][\\p{L}\\p{N} .'-]*$/u.test(n))||input.city;\n // A q-based current-weather lookup is permitted only for unambiguous name candidates;\n // its coordinates are verified again and location mismatch falls back to lat/lon.\n const use_q=exact.length===1&&data.length<5;\n return {chat_id:input.chat_id,geo_ok:true,queue:input.queue,queueCompleta:input.queueCompleta,city:cityName,uf:input.uf,lat:first.lat,lon:first.lon,use_q};\n}\nreturn [{json:selectGeo($input.first().json,$('Normalizar e validar').first().json)}];"
+      },
+      "id": "54640464-971b-4a3c-9623-03208755493f",
+      "name": "Confirmar cidade e UF",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1320,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "3ab0ae86-3a57-4533-a4c0-87626a039e11",
+              "leftValue": "={{ $json.geo_ok }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "f2328da7-ffee-4f9c-ac90-ce488a24fda4",
+      "name": "Localização confirmada?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1540,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "eb1be822-b82b-437b-9774-46061ac32eb3",
+              "leftValue": "={{ $json.use_q }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "7c604714-25c3-41f6-a26a-3d355444b99f",
+      "name": "Nome único?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1760,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const fixture=$('Escolher fixture').first().json.fixture; if(!fixture.q)throw Error('Ramo HTTP inesperado na fixture'); return [{json:fixture.q}];"
+      },
+      "id": "f26979f6-0f19-4337-97aa-a5a7e6492529",
+      "name": "HTTP - Clima por queue (compatível)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1980,
+        -180
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const STATES = {\"AC\":[\"Acre\"],\"AL\":[\"Alagoas\"],\"AP\":[\"Amapá\"],\"AM\":[\"Amazonas\"],\"BA\":[\"Bahia\"],\"CE\":[\"Ceará\"],\"DF\":[\"Distrito Federal\",\"Federal District\"],\"ES\":[\"Espírito Santo\"],\"GO\":[\"Goiás\"],\"MA\":[\"Maranhão\"],\"MT\":[\"Mato Grosso\"],\"MS\":[\"Mato Grosso do Sul\"],\"MG\":[\"Minas Gerais\"],\"PA\":[\"Pará\"],\"PB\":[\"Paraíba\"],\"PR\":[\"Paraná\"],\"PE\":[\"Pernambuco\"],\"PI\":[\"Piauí\"],\"RJ\":[\"Rio de Janeiro\"],\"RN\":[\"Rio Grande do Norte\"],\"RS\":[\"Rio Grande do Sul\"],\"RO\":[\"Rondônia\"],\"RR\":[\"Roraima\"],\"SC\":[\"Santa Catarina\"],\"SP\":[\"São Paulo\"],\"SE\":[\"Sergipe\"],\"TO\":[\"Tocantins\"]};\nconst NOT_FOUND = \"❌ Cidade não encontrada. Use o formato Cidade,UF,BR (ex.: São Paulo,SP,BR).\";\nconst AMBIGUOUS = \"❌ Localização ambígua. Confira o município e use o formato Cidade,UF,BR (ex.: São Paulo,SP,BR).\";\nfunction httpStatus(response){const n=Number(response?.statusCode??response?.status??0);return Number.isInteger(n)?n:0;}\nfunction serviceMessage(status){\n if(status===401||status===403)return \"❌ Serviço de clima indisponível por configuração. Tente novamente mais tarde.\";\n if(status===429)return \"⏳ Limite de consultas do clima atingido. Tente novamente daqui a alguns minutos.\";\n if(status===404)return NOT_FOUND;\n return \"❌ Não consegui consultar o clima agora. Tente novamente em instantes.\";\n}\nfunction distanceKm(a,b){\n const r=Math.PI/180,lat1=a.lat*r,lat2=b.lat*r,dLat=(b.lat-a.lat)*r,dLon=(b.lon-a.lon)*r;\n const h=Math.sin(dLat/2)**2+Math.cos(lat1)*Math.cos(lat2)*Math.sin(dLon/2)**2;\n return 6371*2*Math.asin(Math.sqrt(Math.min(1,h)));\n}\nfunction weatherResult(response,geo,mode){\n const status=httpStatus(response),body=response?.body;\n const failure=(message,needs_coords=false)=>({chat_id:geo.chat_id,ok:false,needs_coords,message});\n if(status!==200){\n  if(mode===\"q\"&&status===404)return failure(NOT_FOUND,true);\n  return failure(serviceMessage(status));\n }\n const cod=Number(body?.cod);\n const temp=body?.main?.temp;\n const coord=body?.coord;\n const valid=cod===200&&typeof temp===\"number\"&&Number.isFinite(temp)&&temp>=-100&&temp<=100&&body?.sys?.country===\"BR\"&&typeof coord?.lat===\"number\"&&typeof coord?.lon===\"number\"&&Number.isFinite(coord.lat)&&Number.isFinite(coord.lon)&&distanceKm(coord,geo)<=5;\n if(!valid)return failure(serviceMessage(0),mode===\"q\");\n let rounded=Math.round(temp);if(Object.is(rounded,-0))rounded=0;\n return {chat_id:geo.chat_id,ok:true,needs_coords:false,message:\"🌤️ A temperatura em \"+geo.city+\" (\"+geo.uf+\") é de \"+rounded+\"°C.\"};\n}\nreturn [{json:weatherResult($input.first().json,$('Confirmar cidade e UF').first().json,'q')}];"
+      },
+      "id": "9eb6f838-e1e2-4b26-97d1-f6c45d3765b5",
+      "name": "Validar clima por nome",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2200,
+        -180
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "39240f53-d38d-4d1e-bd28-526b0167ede7",
+              "leftValue": "={{ $json.needs_coords }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "2e93b3ec-f85f-4170-bc5d-e70ec22c14bf",
+      "name": "Precisa coordenadas?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2420,
+        -180
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const fixture=$('Escolher fixture').first().json.fixture; if(!fixture.coords)throw Error('Ramo HTTP inesperado na fixture'); return [{json:fixture.coords}];"
+      },
+      "id": "aaf9dccd-e2b6-435b-8835-7553551887c5",
+      "name": "HTTP - Clima por coordenadas",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2640,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const STATES = {\"AC\":[\"Acre\"],\"AL\":[\"Alagoas\"],\"AP\":[\"Amapá\"],\"AM\":[\"Amazonas\"],\"BA\":[\"Bahia\"],\"CE\":[\"Ceará\"],\"DF\":[\"Distrito Federal\",\"Federal District\"],\"ES\":[\"Espírito Santo\"],\"GO\":[\"Goiás\"],\"MA\":[\"Maranhão\"],\"MT\":[\"Mato Grosso\"],\"MS\":[\"Mato Grosso do Sul\"],\"MG\":[\"Minas Gerais\"],\"PA\":[\"Pará\"],\"PB\":[\"Paraíba\"],\"PR\":[\"Paraná\"],\"PE\":[\"Pernambuco\"],\"PI\":[\"Piauí\"],\"RJ\":[\"Rio de Janeiro\"],\"RN\":[\"Rio Grande do Norte\"],\"RS\":[\"Rio Grande do Sul\"],\"RO\":[\"Rondônia\"],\"RR\":[\"Roraima\"],\"SC\":[\"Santa Catarina\"],\"SP\":[\"São Paulo\"],\"SE\":[\"Sergipe\"],\"TO\":[\"Tocantins\"]};\nconst NOT_FOUND = \"❌ Cidade não encontrada. Use o formato Cidade,UF,BR (ex.: São Paulo,SP,BR).\";\nconst AMBIGUOUS = \"❌ Localização ambígua. Confira o município e use o formato Cidade,UF,BR (ex.: São Paulo,SP,BR).\";\nfunction httpStatus(response){const n=Number(response?.statusCode??response?.status??0);return Number.isInteger(n)?n:0;}\nfunction serviceMessage(status){\n if(status===401||status===403)return \"❌ Serviço de clima indisponível por configuração. Tente novamente mais tarde.\";\n if(status===429)return \"⏳ Limite de consultas do clima atingido. Tente novamente daqui a alguns minutos.\";\n if(status===404)return NOT_FOUND;\n return \"❌ Não consegui consultar o clima agora. Tente novamente em instantes.\";\n}\nfunction distanceKm(a,b){\n const r=Math.PI/180,lat1=a.lat*r,lat2=b.lat*r,dLat=(b.lat-a.lat)*r,dLon=(b.lon-a.lon)*r;\n const h=Math.sin(dLat/2)**2+Math.cos(lat1)*Math.cos(lat2)*Math.sin(dLon/2)**2;\n return 6371*2*Math.asin(Math.sqrt(Math.min(1,h)));\n}\nfunction weatherResult(response,geo,mode){\n const status=httpStatus(response),body=response?.body;\n const failure=(message,needs_coords=false)=>({chat_id:geo.chat_id,ok:false,needs_coords,message});\n if(status!==200){\n  if(mode===\"q\"&&status===404)return failure(NOT_FOUND,true);\n  return failure(serviceMessage(status));\n }\n const cod=Number(body?.cod);\n const temp=body?.main?.temp;\n const coord=body?.coord;\n const valid=cod===200&&typeof temp===\"number\"&&Number.isFinite(temp)&&temp>=-100&&temp<=100&&body?.sys?.country===\"BR\"&&typeof coord?.lat===\"number\"&&typeof coord?.lon===\"number\"&&Number.isFinite(coord.lat)&&Number.isFinite(coord.lon)&&distanceKm(coord,geo)<=5;\n if(!valid)return failure(serviceMessage(0),mode===\"q\");\n let rounded=Math.round(temp);if(Object.is(rounded,-0))rounded=0;\n return {chat_id:geo.chat_id,ok:true,needs_coords:false,message:\"🌤️ A temperatura em \"+geo.city+\" (\"+geo.uf+\") é de \"+rounded+\"°C.\"};\n}\nreturn [{json:weatherResult($input.first().json,$('Confirmar cidade e UF').first().json,'coords')}];"
+      },
+      "id": "af13ed87-8d04-4b41-a5ba-86275d341abb",
+      "name": "Extrair temperatura e validar HTTP",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2860,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "a101536e-e9e5-4c70-a523-af955f1a4b45",
+              "leftValue": "={{ $json.ok }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "a3ed0ffe-2086-4b9f-bb6a-31da3ce7161b",
+      "name": "Resposta válida?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3080,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const fixture=$('Escolher fixture').first().json.fixture; const got=$input.first().json;const expected=fixture.want==='NOT_FOUND'?\"❌ Cidade não encontrada. Use o formato Cidade,UF,BR (ex.: São Paulo,SP,BR).\":fixture.want==='AMBIGUOUS'?\"❌ Localização ambígua. Confira o município e use o formato Cidade,UF,BR (ex.: São Paulo,SP,BR).\":fixture.want; if(got.message!==expected||got.chat_id!=='123456')throw Error('Resultado divergente'); return [{json:{pass:true,fixture:fixture.name,message:got.message,synthetic:true,networkCalls:0}}];"
+      },
+      "id": "41c026ed-dcf0-4dca-94c6-d177f24922ca",
+      "name": "Telegram - Temperatura",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3300,
+        -40
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const fixture=$('Escolher fixture').first().json.fixture; const got=$input.first().json;const expected=fixture.want==='NOT_FOUND'?\"❌ Cidade não encontrada. Use o formato Cidade,UF,BR (ex.: São Paulo,SP,BR).\":fixture.want==='AMBIGUOUS'?\"❌ Localização ambígua. Confira o município e use o formato Cidade,UF,BR (ex.: São Paulo,SP,BR).\":fixture.want; if(got.message!==expected||got.chat_id!=='123456')throw Error('Resultado divergente'); return [{json:{pass:true,fixture:fixture.name,message:got.message,synthetic:true,networkCalls:0}}];"
+      },
+      "id": "b51e9d1a-ebe9-431f-80aa-75c5bbd99102",
+      "name": "Telegram - Mensagem de erro",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3300,
+        380
+      ]
+    },
+    {
+      "id": "e3a567d2-2994-4d92-9fdc-4f16c3797448",
+      "name": "Escolher fixture",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        100,
+        300
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const cases = [{\"name\":\"BH + espaços/minúsculas\",\"text\":\"  BELO  horizonte , mg , br \",\"geo\":{\"statusCode\":200,\"body\":[{\"name\":\"Belo Horizonte\",\"state\":\"Minas Gerais\",\"lat\":-19.9167,\"lon\":-43.9345,\"country\":\"BR\"}]},\"q\":{\"statusCode\":200,\"body\":{\"cod\":200,\"coord\":{\"lat\":-19.9167,\"lon\":-43.9345},\"main\":{\"temp\":24.6},\"sys\":{\"country\":\"BR\"}}},\"want\":\"🌤️ A temperatura em Belo Horizonte (MG) é de 25°C.\",\"route\":\"q\"},{\"name\":\"São Paulo + acentos\",\"text\":\"São Paulo,SP,BR\",\"geo\":{\"statusCode\":200,\"body\":[{\"name\":\"São Paulo\",\"state\":\"São Paulo\",\"lat\":-23.5505,\"lon\":-46.6333,\"country\":\"BR\"}]},\"q\":{\"statusCode\":200,\"body\":{\"cod\":200,\"coord\":{\"lat\":-23.5505,\"lon\":-46.6333},\"main\":{\"temp\":30.48},\"sys\":{\"country\":\"BR\"}}},\"want\":\"🌤️ A temperatura em São Paulo (SP) é de 30°C.\",\"route\":\"q\"},{\"name\":\"Curitiba + UF por extenso\",\"text\":\"Curitiba, Paraná, BR\",\"geo\":{\"statusCode\":200,\"body\":[{\"name\":\"Curitiba\",\"state\":\"Paraná\",\"lat\":-25.4284,\"lon\":-49.2733,\"country\":\"BR\"}]},\"q\":{\"statusCode\":200,\"body\":{\"cod\":200,\"coord\":{\"lat\":-25.4284,\"lon\":-49.2733},\"main\":{\"temp\":15.51},\"sys\":{\"country\":\"BR\"}}},\"want\":\"🌤️ A temperatura em Curitiba (PR) é de 16°C.\",\"route\":\"q\"},{\"name\":\"homônimo UF distinto (não chama q weather)\",\"text\":\"Santa Helena,MA,BR\",\"geo\":{\"statusCode\":200,\"body\":[{\"name\":\"Santa Helena\",\"state\":\"Paraná\",\"lat\":-24.86,\"lon\":-54.3,\"country\":\"BR\"},{\"name\":\"Santa Helena\",\"state\":\"Maranhão\",\"lat\":-2.24,\"lon\":-45.3,\"country\":\"BR\"}]},\"coords\":{\"statusCode\":200,\"body\":{\"cod\":200,\"coord\":{\"lat\":-2.24,\"lon\":-45.3},\"main\":{\"temp\":29},\"sys\":{\"country\":\"BR\"}}},\"want\":\"🌤️ A temperatura em Santa Helena (MA) é de 29°C.\",\"route\":\"coords\"},{\"name\":\"q retorna local incorreto, fallback seguro\",\"text\":\"Curitiba,PR,BR\",\"geo\":{\"statusCode\":200,\"body\":[{\"name\":\"Curitiba\",\"state\":\"Paraná\",\"lat\":-25.4284,\"lon\":-49.2733,\"country\":\"BR\"}]},\"q\":{\"statusCode\":200,\"body\":{\"cod\":200,\"coord\":{\"lat\":-23.5505,\"lon\":-46.6333},\"main\":{\"temp\":30},\"sys\":{\"country\":\"BR\"}}},\"coords\":{\"statusCode\":200,\"body\":{\"cod\":200,\"coord\":{\"lat\":-25.4284,\"lon\":-49.2733},\"main\":{\"temp\":16},\"sys\":{\"country\":\"BR\"}}},\"want\":\"🌤️ A temperatura em Curitiba (PR) é de 16°C.\",\"route\":\"q,coords\"},{\"name\":\"q 404, fallback coordenadas\",\"text\":\"Curitiba,PR,BR\",\"geo\":{\"statusCode\":200,\"body\":[{\"name\":\"Curitiba\",\"state\":\"Paraná\",\"lat\":-25.4284,\"lon\":-49.2733,\"country\":\"BR\"}]},\"q\":{\"statusCode\":404,\"body\":{\"cod\":404}},\"coords\":{\"statusCode\":200,\"body\":{\"cod\":200,\"coord\":{\"lat\":-25.4284,\"lon\":-49.2733},\"main\":{\"temp\":16},\"sys\":{\"country\":\"BR\"}}},\"want\":\"🌤️ A temperatura em Curitiba (PR) é de 16°C.\",\"route\":\"q,coords\"},{\"name\":\"cidade inexistente\",\"text\":\"Cidade Imaginária,SP,BR\",\"geo\":{\"statusCode\":200,\"body\":[]},\"want\":\"NOT_FOUND\",\"route\":\"none\"},{\"name\":\"UF de outro município\",\"text\":\"Curitiba,SP,BR\",\"geo\":{\"statusCode\":200,\"body\":[{\"name\":\"Curitiba\",\"state\":\"Paraná\",\"lat\":-25.4284,\"lon\":-49.2733,\"country\":\"BR\"}]},\"want\":\"NOT_FOUND\",\"route\":\"none\"},{\"name\":\"duas localizações no mesmo estado\",\"text\":\"Santa Helena,PR,BR\",\"geo\":{\"statusCode\":200,\"body\":[{\"name\":\"Santa Helena\",\"state\":\"Paraná\",\"lat\":-24.86,\"lon\":-54.3,\"country\":\"BR\"},{\"name\":\"Santa Helena\",\"state\":\"PR\",\"lat\":-22,\"lon\":-52,\"country\":\"BR\"}]},\"want\":\"AMBIGUOUS\",\"route\":\"none\"},{\"name\":\"formato inválido\",\"text\":\"Curitiba\",\"want\":\"NOT_FOUND\",\"route\":\"none\"},{\"name\":\"país inválido\",\"text\":\"Curitiba,PR,US\",\"want\":\"NOT_FOUND\",\"route\":\"none\"},{\"name\":\"mensagem não textual\",\"text\":null,\"want\":\"NOT_FOUND\",\"route\":\"none\"},{\"name\":\"entrada com URL ou query injetada\",\"text\":\"Curitiba&appid=123,PR,BR\",\"want\":\"NOT_FOUND\",\"route\":\"none\"},{\"name\":\"geocode 401\",\"text\":\"Curitiba,PR,BR\",\"geo\":{\"statusCode\":401,\"body\":{\"message\":\"informação interna não deve aparecer\"}},\"want\":\"❌ Serviço de clima indisponível por configuração. Tente novamente mais tarde.\",\"route\":\"none\"},{\"name\":\"weather 429\",\"text\":\"Curitiba,PR,BR\",\"geo\":{\"statusCode\":200,\"body\":[{\"name\":\"Curitiba\",\"state\":\"Paraná\",\"lat\":-25.4284,\"lon\":-49.2733,\"country\":\"BR\"}]},\"q\":{\"statusCode\":429,\"body\":{\"message\":\"detalhes internos\"}},\"want\":\"⏳ Limite de consultas do clima atingido. Tente novamente daqui a alguns minutos.\",\"route\":\"q\"},{\"name\":\"weather timeout\",\"text\":\"Curitiba,PR,BR\",\"geo\":{\"statusCode\":200,\"body\":[{\"name\":\"Curitiba\",\"state\":\"Paraná\",\"lat\":-25.4284,\"lon\":-49.2733,\"country\":\"BR\"}]},\"q\":{\"error\":\"fixture timeout URL may be sensitive\"},\"want\":\"❌ Não consegui consultar o clima agora. Tente novamente em instantes.\",\"route\":\"q\"},{\"name\":\"weather JSON inválido e fallback inválido\",\"text\":\"Curitiba,PR,BR\",\"geo\":{\"statusCode\":200,\"body\":[{\"name\":\"Curitiba\",\"state\":\"Paraná\",\"lat\":-25.4284,\"lon\":-49.2733,\"country\":\"BR\"}]},\"q\":{\"statusCode\":200,\"body\":{\"cod\":200}},\"coords\":{\"statusCode\":200,\"body\":{\"cod\":200}},\"want\":\"❌ Não consegui consultar o clima agora. Tente novamente em instantes.\",\"route\":\"q,coords\"},{\"name\":\"geocode HTTP 200 corpo inválido\",\"text\":\"Curitiba,PR,BR\",\"geo\":{\"statusCode\":200,\"body\":{\"unexpected\":true}},\"want\":\"❌ Não consegui consultar o clima agora. Tente novamente em instantes.\",\"route\":\"none\"},{\"name\":\"geocode sem estado não adivinha\",\"text\":\"Curitiba,PR,BR\",\"geo\":{\"statusCode\":200,\"body\":[{\"name\":\"Curitiba\",\"lat\":-25.4284,\"lon\":-49.2733,\"country\":\"BR\"}]},\"want\":\"NOT_FOUND\",\"route\":\"none\"},{\"name\":\"temperatura zero válido\",\"text\":\"Curitiba,PR,BR\",\"geo\":{\"statusCode\":200,\"body\":[{\"name\":\"Curitiba\",\"state\":\"Paraná\",\"lat\":-25.4284,\"lon\":-49.2733,\"country\":\"BR\"}]},\"q\":{\"statusCode\":200,\"body\":{\"cod\":200,\"coord\":{\"lat\":-25.4284,\"lon\":-49.2733},\"main\":{\"temp\":0},\"sys\":{\"country\":\"BR\"}}},\"want\":\"🌤️ A temperatura em Curitiba (PR) é de 0°C.\",\"route\":\"q\"},{\"name\":\"temperatura negativa\",\"text\":\"Curitiba,PR,BR\",\"geo\":{\"statusCode\":200,\"body\":[{\"name\":\"Curitiba\",\"state\":\"Paraná\",\"lat\":-25.4284,\"lon\":-49.2733,\"country\":\"BR\"}]},\"q\":{\"statusCode\":200,\"body\":{\"cod\":200,\"coord\":{\"lat\":-25.4284,\"lon\":-49.2733},\"main\":{\"temp\":-3.6},\"sys\":{\"country\":\"BR\"}}},\"want\":\"🌤️ A temperatura em Curitiba (PR) é de -4°C.\",\"route\":\"q\"}];\nconst caseIndex = 0; // selecione 0..20 para repetir; nenhuma rede\nconst fixture = cases[caseIndex]; if(!fixture)throw Error('Fixture inexistente'); return [{json:{message:{text:fixture.text,chat:{id:123456}},fixture}}];"
+      }
+    }
+  ],
+  "connections": {
+    "Capturar queue": {
+      "main": [
+        [
+          {
+            "node": "Normalizar e validar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalizar e validar": {
+      "main": [
+        [
+          {
+            "node": "Chat válido?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chat válido?": {
+      "main": [
+        [
+          {
+            "node": "Entrada válida?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Entrada válida?": {
+      "main": [
+        [
+          {
+            "node": "HTTP - Geocodificar",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Telegram - Mensagem de erro",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP - Geocodificar": {
+      "main": [
+        [
+          {
+            "node": "Confirmar cidade e UF",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Confirmar cidade e UF": {
+      "main": [
+        [
+          {
+            "node": "Localização confirmada?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Localização confirmada?": {
+      "main": [
+        [
+          {
+            "node": "Nome único?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Telegram - Mensagem de erro",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Nome único?": {
+      "main": [
+        [
+          {
+            "node": "HTTP - Clima por queue (compatível)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "HTTP - Clima por coordenadas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP - Clima por queue (compatível)": {
+      "main": [
+        [
+          {
+            "node": "Validar clima por nome",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validar clima por nome": {
+      "main": [
+        [
+          {
+            "node": "Precisa coordenadas?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Precisa coordenadas?": {
+      "main": [
+        [
+          {
+            "node": "HTTP - Clima por coordenadas",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Resposta válida?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP - Clima por coordenadas": {
+      "main": [
+        [
+          {
+            "node": "Extrair temperatura e validar HTTP",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extrair temperatura e validar HTTP": {
+      "main": [
+        [
+          {
+            "node": "Resposta válida?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resposta válida?": {
+      "main": [
+        [
+          {
+            "node": "Telegram - Temperatura",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Telegram - Mensagem de erro",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Iniciar teste manual": {
+      "main": [
+        [
+          {
+            "node": "Escolher fixture",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Escolher fixture": {
+      "main": [
+        [
+          {
+            "node": "Capturar queue",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "saveManualExecutions": false,
+    "saveExecutionProgress": false
+  },
+  "pinData": {},
+  "tags": []
+}
