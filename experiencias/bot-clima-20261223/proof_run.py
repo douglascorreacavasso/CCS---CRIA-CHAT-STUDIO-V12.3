@@ -1,4 +1,4 @@
-import os, json, pathlib, threading, time, hashlib, subprocess, sys, urllib.request, urllib.error
+import os, json, pathlib, threading, time, hashlib, subprocess, sys, socket, urllib.request, urllib.error
 from playwright.sync_api import sync_playwright
 import new_api_server as api
 ROOT=pathlib.Path(__file__).resolve().parent
@@ -52,7 +52,8 @@ try:
  _,events=request('/api/events')
  (PROOF/'api-receipt.json').write_bytes(canonical({'operation':res['operation'],'status':res['status'],'workflow_sha256':apiresult['workflow_sha256'],'native_tests':apiresult['native_tests'],'node_count':apiresult['node_count'],'edge_count':apiresult['edge_count'],'events':[e.get('event') for e in events.get('events',[])],'source_sha256':CORE_SHA,'new_api_git_blob':API_BLOB}))
 finally:server.shutdown();server.server_close();thread.join()
-# Start actual CCS Python server in isolated candidate data directory.
+# Start actual CCS Python server in isolated candidate data directory. Fail if local test port is occupied.
+with socket.socket() as probe:probe.bind(('127.0.0.1',8766))
 env=os.environ.copy();env['CRIA_CHAT_DATA']=str(ROOT/'isolated-ccs-data');env['PYTHONDONTWRITEBYTECODE']='1'
 ccs=subprocess.Popen([sys.executable,'-B',str(SOURCE/'studio_server.py'),'--port','8766'],cwd=str(ROOT),env=env,stdout=subprocess.PIPE,stderr=subprocess.PIPE)
 try:
