@@ -1,0 +1,34 @@
+{
+  "checks": [
+    "no API call without checkbox",
+    "actual New API and Docker CLI import + verified readback",
+    "actual receipt and local link rendered",
+    "one explicit import, one confirmation",
+    "no browser exceptions"
+  ],
+  "passed": 5,
+  "receipt": {
+    "id": "ccsWeatherUi1b6a9b7f6839",
+    "name": "CCS demo — weather",
+    "active": false,
+    "version": "2.27.5",
+    "node_count": 16,
+    "edge_count": 19,
+    "credentials": 0,
+    "same_nodes": true,
+    "same_connections": true,
+    "previous_ids_preserved": true,
+    "graph_sha256": "053951371f8f217bdf5d62cb7dec8e6aa68a909f4cff6832d0c04a29482f9230",
+    "workflow_sha256": "4a2fdb098258e25b4cde5759182c47544fd9cf6083401bce8cbe76e3868bb908",
+    "url": "http://localhost:5679/workflow/ccsWeatherUi1b6a9b7f6839",
+    "new_api_operation": "ccs.weather.generate",
+    "new_api_status": "completed",
+    "native_tests": 595,
+    "source_sha256": "0c12e38ed47e609efbadd8ced4f0c9e352c24e71db48cf429d6ac9bc7a60762f",
+    "new_api_blob": "4177b2dec6f8b81cebee858126e3810c359b3be5"
+  },
+  "scope": "Actual CCS browser action, New API loopback job, fixed Docker CLI and readback; no Telegram/OpenWeather execution",
+  "fixture_checks": 13,
+  "temporary_input_removed": true,
+  "temporary_output_removed": true
+}

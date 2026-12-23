@@ -172,6 +172,9 @@ def handle(action, b):
         return start_job("install", v)
     if action == "v21_stop":
         return start_job("stop")
+    if action == "v21_weather_docker":
+        from studio_weather_docker import handle as weather_docker
+        return weather_docker(b)
     if action == "v21_import":
         return import_local(b.get("port"), b.get("key"), b.get("workflow"))
     raise ValueError("Operação desconhecida")
