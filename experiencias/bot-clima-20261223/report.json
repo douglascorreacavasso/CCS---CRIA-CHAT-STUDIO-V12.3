@@ -19,5 +19,20 @@
   "workflow_sha256": "4a2fdb098258e25b4cde5759182c47544fd9cf6083401bce8cbe76e3868bb908",
   "nodes": 16,
   "edges": 19,
-  "scope": "actual CCS and New API job, no n8n import executed in this proof"
+  "scope": "actual CCS and New API job, no n8n import executed in this proof",
+  "n8n_import": {
+    "version": "2.27.5",
+    "method": "Docker CLI official import/export",
+    "id": "ccsWeather202623",
+    "name": "CCS demo — weather",
+    "active": false,
+    "nodes": 16,
+    "connections": 19,
+    "credential_nodes": 0,
+    "same_nodes": true,
+    "same_connections": true,
+    "graph_sha256_before": "0cfe2482410b9c8eacc885c8f8cabea76295175e7cf6d459243862be043a0167",
+    "graph_sha256_after": "0cfe2482410b9c8eacc885c8f8cabea76295175e7cf6d459243862be043a0167",
+    "external_execution": false
+  }
 }
