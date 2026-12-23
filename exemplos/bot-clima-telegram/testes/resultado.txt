@@ -1,0 +1,35 @@
+PASS: BH + espaços/minúsculas
+PASS: São Paulo + acentos
+PASS: Curitiba + UF por extenso
+PASS: homônimo UF distinto (não chama q weather)
+PASS: q retorna local incorreto, fallback seguro
+PASS: q 404, fallback coordenadas
+PASS: cidade inexistente
+PASS: UF de outro município
+PASS: duas localizações no mesmo estado
+PASS: formato inválido
+PASS: país inválido
+PASS: mensagem não textual
+PASS: entrada com URL ou query injetada
+PASS: geocode 401
+PASS: weather 429
+PASS: weather timeout
+PASS: weather JSON inválido e fallback inválido
+PASS: geocode HTTP 200 corpo inválido
+PASS: geocode sem estado não adivinha
+PASS: temperatura zero válido
+PASS: temperatura negativa
+PASS: 27 UFs, siglas e nomes
+PASS: fila OpenWeather país BR e UF preservado
+PASS: chat inválido não encaminha
+PASS: aliases idênticos e inativo
+PASS: grafo unívoco sem nós órfãos e destinos alcançáveis
+PASS: nodes HTTP endpoint HTTPS, params API, env expression e timeout
+PASS: nodes Telegram sem credenciais, mesmo chat e sem acesso externo do código
+PASS: lógica embutida idêntica a funções verificadas
+{
+  "passed": 29,
+  "failed": 0,
+  "networkCalls": 0,
+  "synthetic": true
+}
