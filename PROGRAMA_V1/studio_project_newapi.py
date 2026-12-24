@@ -67,3 +67,41 @@ def compile(source,project,compiler,expected_digest=""):
         if result["project_id"]!=payload["project_id"] or result["revision"]!=payload["revision"] or check!=result["digest"] or (expected_digest and check!=expected_digest):raise ValueError("Comprovante New API divergente.")
         return result
     finally:close(server,thread,name)
+
+
+N8N_PIN="ff09e51b76f89328fa293342508c0cd8151cb90a"
+def load_n8n(path):
+    path=Path(path).resolve()
+    if not path.is_file():raise ValueError("Fonte verificadora New API n8n não encontrada.")
+    raw=path.read_bytes()
+    if hashlib.sha1(b"blob "+str(len(raw)).encode()+b"\0"+raw).hexdigest()!=N8N_PIN:raise ValueError("Pin do verificador New API n8n divergente.")
+    name="ccs_n8n_pinned_"+secrets.token_hex(8);spec=importlib.util.spec_from_file_location(name,path);mod=importlib.util.module_from_spec(spec);sys.modules[name]=mod
+    try:spec.loader.exec_module(mod)
+    except BaseException:sys.modules.pop(name,None);raise
+    return mod,name
+
+def verifier(source,verifier_source,key,preflight):
+    """Prepare a read-only scoped New API verification after import. Key is closure-only."""
+    api,api_name=load(source);module,name=load_n8n(verifier_source)
+    # Do not import if the expected dedicated local host is unavailable or identity diverges.
+    status=module.status(preflight)
+    if status.get("identity_verified") is not True or status.get("health") is not True:
+        sys.modules.pop(api_name,None);sys.modules.pop(name,None)
+        raise ValueError("Instância n8n dedicada não confirmada; nenhuma importação executada.")
+    def check(workflow_id,graph_sha,credential_ids):
+        server=None;thread=None
+        try:
+            server=module.session(preflight,key,workflow_id,graph_sha,credential_ids,api=api)
+            thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
+            job=submit(server,{"workflow_id":workflow_id,"expected_graph_sha256":graph_sha},operation="ccs.n8n.verify_workflow")
+            if job.get("status")!="completed":raise ValueError("New API não confirmou o readback.")
+            result=job["result"]
+            if result.get("draft_verified") is not True or result.get("workflow_id")!=workflow_id or result.get("graph_sha256")!=graph_sha or result.get("active") is not False:raise ValueError("Readback New API divergente.")
+            return {"new_api_readback_status":"completed","new_api_readback_graph_sha256":graph_sha,"new_api_readback_source_blob":N8N_PIN,"ready_for_telegram":False}
+        except (OSError,urllib.error.URLError,KeyError,TypeError) as exc:raise ValueError("Readback New API indisponível; confira o rascunho antes de repetir.") from None
+        finally:
+            if server is not None:server.shutdown();server.server_close()
+            if thread is not None:thread.join(timeout=5)
+            sys.modules.pop(api_name,None);sys.modules.pop(name,None)
+    check.close=lambda:(sys.modules.pop(api_name,None),sys.modules.pop(name,None))
+    return check

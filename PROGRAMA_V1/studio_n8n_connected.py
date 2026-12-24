@@ -3,6 +3,7 @@ No persistent CCS secrets, activation, workflow overwrite, Docker, or external p
 """
 from __future__ import annotations
 import copy
+import hashlib
 import http.client
 import json
 import os
@@ -165,7 +166,7 @@ def import_connected(body):
     workflow=regenerate(body.get("spec"),body.get("workflow"))
     return import_bound(workflow,body)
 
-def import_bound(workflow,body):
+def import_bound(workflow,body,verify=None):
     """Internal use only: workflow already compiled from a trusted server-side project."""
     if body.get("confirmed") is not True: fail("Confirmação explícita obrigatória.")
     port,key=body.get("port"),body.get("key"); destination(port,key)
@@ -203,9 +204,14 @@ def import_bound(workflow,body):
             receipt.get("active") is not False or not isinstance(actual,dict)
             or actual.get("id") != workflow_id or actual.get("active") is not False
             or actual.get("nodes")!=bound["nodes"] or actual.get("connections")!=bound["connections"]
+            or actual.get("name")!=bound["name"] or not isinstance(actual.get("settings"),dict)
+            or any(actual["settings"].get(k)!=v for k,v in bound["settings"].items())
         ):
             fail("O n8n não confirmou o rascunho inativo e os conectores exatamente como enviados.")
-        return {"created":True,"id":workflow_id,"active":False,"same_nodes":True,"same_connections":True,
+        graph_sha=hashlib.sha256(json.dumps({"nodes":actual["nodes"],"connections":actual["connections"]},sort_keys=True,separators=(",",":"),ensure_ascii=False,allow_nan=False).encode()).hexdigest()
+        settings_sha=hashlib.sha256(json.dumps(bound["settings"],sort_keys=True,separators=(",",":"),ensure_ascii=False,allow_nan=False).encode()).hexdigest()
+        verification=verify(workflow_id,graph_sha,{typ:meta["id"] for typ,meta in resolved.items()}) if verify else {"new_api_readback_status":"not_configured"}
+        return {**verification,"graph_sha256":graph_sha,"settings_sha256":settings_sha,"created":True,"id":workflow_id,"active":False,"same_nodes":True,"same_connections":True,"same_settings":True,"same_name":True,
                 "node_count":len(bound["nodes"]),"edge_count":sum(len(b) for c in workflow["connections"].values() for b in c["main"]),
                 "linked_connectors":{typ:{"node_count":len(names),"created_in_n8n":typ in created} for typ,names in req.items()},
                 "url":"http://127.0.0.1:"+str(port)+"/workflow/"+workflow_id,

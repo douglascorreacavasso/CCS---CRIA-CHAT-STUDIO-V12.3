@@ -208,12 +208,16 @@ function renderProjectN8n(){
 
 function renderStateMachine35(){
  const area=el('article');el('h2','Pré-validação multi-turn · máquina de estados',area);
- el('p','Sessão local temporária isolada por projeto/revisão. Testa opções, condições, variáveis e encerramento; publicação n8n bloqueada até homologação de uma base de sessões persistente e autenticada.',area);
+ el('p','Sessão local persistente isolada por projeto/revisão por até 20 minutos. Testa opções, condições, variáveis, retomada e encerramento; publicação multi-turn no n8n ainda exige homologação separada.',area);
  const log=el('pre','Aguardando sessão de teste.',area);let session=null;
  const options=el('div',undefined,area);options.className='actions16';const input=field('Escolha ou texto do teste','','input',area);
- async function draw(r){session=r.session_id;log.textContent=JSON.stringify({bloco:r.node,texto:r.text,opções:r.options,encerrado:r.ended,turno:r.turn,erro:r.error},null,2);options.replaceChildren();for(const o of r.options)btn(o.number+'. '+o.label,()=>send(String(o.number)),options)}
+ const storageKey=()=> "ccs-v35:"+p.chat.id+":"+p.rev;
+ async function draw(r){session=r.session_id;try{sessionStorage.setItem(storageKey(),session)}catch(e){}log.textContent=JSON.stringify({bloco:r.node,texto:r.text,opções:r.options,encerrado:r.ended,turno:r.turn,erro:r.error},null,2);options.replaceChildren();for(const o of r.options)btn(o.number+'. '+o.label,()=>send(String(o.number)),options)}
  async function send(v){if(!session)throw Error('Inicie primeiro a sessão.');await draw(await api('v35_state_step',{id:p.chat.id,rev:p.rev,session_id:session,message:v}))}
  btn('Iniciar sessão multi-turn',async()=>draw(await api('v35_state_begin',{id:p.chat.id,rev:p.rev})),area);
+ btn('Tom natural brasileiro (opcional)',async()=>{const r=await api('v36_tone_save',{id:p.chat.id,rev:p.rev,profile:'natural_br'});p.rev=r.rev;p.chat=r.chat;log.textContent='Perfil de tom salvo neste projeto. Intenções, dados e outros clientes intactos.'},area);
+ btn('Tom padrão',async()=>{const r=await api('v36_tone_save',{id:p.chat.id,rev:p.rev,profile:'normal'});p.rev=r.rev;p.chat=r.chat;log.textContent='Perfil padrão salvo neste projeto.'},area);
+ btn('Retomar sessão local',async()=>{const id=session||sessionStorage.getItem(storageKey());if(!id)throw Error('Nenhuma sessão local nesta aba.');await draw(await api('v35_state_resume',{id:p.chat.id,rev:p.rev,session_id:id}))},area);
  btn('Testar escolha',()=>send(input.value),area);
  btn('Ver manifesto de estados',async()=>{const m=await api('v35_state_manifest',{id:p.chat.id,rev:p.rev});log.textContent=JSON.stringify(m,null,2)},area);
 }

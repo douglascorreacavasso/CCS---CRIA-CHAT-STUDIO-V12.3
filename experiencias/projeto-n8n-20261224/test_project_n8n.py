@@ -60,6 +60,16 @@ try:
         import studio_n8n_existing as E
         fake=Fake();orig=E.handle
         E.handle=lambda action,body:orig(action,body,fake.run,fake.health)
+    if "--verify-newapi-fixture" in sys.argv:
+        import studio_project_newapi as B, studio_n8n_existing as E
+        E.preflight=lambda:{"verified":True,"state":"running","health":True,"address":"127.0.0.1","port":5679,"container_id":"a"*64,"digest":"b"*64}
+        orig_load=B.load_n8n
+        def load_fixture(path):
+            m,name=orig_load(path)
+            # Still real HTTP over fixture n8n via CCS's test transport; never real container.
+            m.n8n_get=lambda key,kind,ident:N.api(5679,key,"GET",kind+"/"+ident)
+            return m,name
+        B.load_n8n=load_fixture
     def launch():
         app=ThreadingHTTPServer(("127.0.0.1",0),S.Handler);thread=threading.Thread(target=app.serve_forever,daemon=True);thread.start();return app,thread
     app,app_thread=launch()
@@ -81,6 +91,7 @@ try:
     def export(p,prev,bindings,expect=200,confirm=True):return call("v32_project_n8n_export",{"id":p["chat"]["id"],"rev":p["rev"],"digest":prev["digest"],"bindings":bindings,"key":KEY,"port":5679,"confirmed":confirm},expect)
     def verify(p,prev,receipt):
         w=workflows[receipt["id"]]
+        if "--verify-newapi-fixture" in sys.argv:ck(receipt["new_api_readback_status"]=="completed" and receipt["same_settings"] and receipt["new_api_readback_graph_sha256"]==receipt["graph_sha256"] and receipt["ready_for_telegram"] is False,"independent pinned New API readback; settings verified by CCS")
         ck(receipt["active"] is False and receipt["same_nodes"] and receipt["same_connections"] and w["active"] is False,"n8n fixture readback inactive and exact")
         ck(receipt["project_id"]==p["chat"]["id"] and receipt["project_revision"]==p["rev"],"receipt identifies saved client revision")
         ck(set(prev["mapping"])=={n["id"] for n in p["chat"]["flow_v10"]["nodes"]},"mapping covers all actual CCS blocks")

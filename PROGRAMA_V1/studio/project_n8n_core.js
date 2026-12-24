@@ -18,6 +18,8 @@ function template(txt,fields){
 function validate(chat,config){
  if(!obj(chat)||!id(chat.id)||!text(chat.nome,300)||!obj(chat.flow_v10))fail('Salve primeiro o fluxo de um cliente real.');
  const f=chat.flow_v10;
+ const tone=chat.tone_v36??'normal';if(!['normal','natural_br'].includes(tone))fail('Perfil de tom inválido.');
+ if(f.nodes?.some(n=>n?.ref18))fail('Referência de fonte exige resolução explícita; texto bruto não é exportado.');
  if(!Array.isArray(f.nodes)||f.nodes.length<2||f.nodes.length>18)fail('Escopo: 2 a 18 blocos de turno único.');
  const by=new Map();
  for(const n of f.nodes){if(!id(n.id)||by.has(n.id)||!text(n.text)||!Array.isArray(n.options))fail('Bloco inválido.');by.set(n.id,n)}
@@ -56,7 +58,8 @@ function validate(chat,config){
  }
  const clean={version:1,channel:config.channel,fallback:config.fallback,actions};
  if(X.audit({chat:{id:chat.id,nome:chat.nome,flow_v10:f},config:clean}).length)fail('Possíveis segredos no projeto; remova antes de salvar.');
- return {entry,leaves,routes,config:clean};
+ const styled=leaves.map(n=>{const a=actions[n.id];if(tone==='natural_br'&&a.kind==='weather'&&a.params.lang==='pt_br'){const placeholders=[...n.text.matchAll(/\{([^{}]+)\}/g)].map(m=>m[1]);if(placeholders.length===4&&new Set(placeholders).size===4&&['city','uf','temp','unit'].every(k=>placeholders.includes(k))&&/^(?:🌤️?\s*)?(?:(?:[Cc]lima|[Tt]emperatura|[Aa]gora) (?:em )?)?\{city\}(?:\s*[/,-]\s*|\s+)\{uf\}\s*[:,-]?\s*\{temp\}\s*\{unit\}[.!]?$/u.test(n.text.trim()))return {...n,text:'Agora em {city}/{uf}: {temp} {unit}.'};}return n});
+ return {entry,leaves:styled,routes,config:clean};
 }
 function matchedCommand(v,routes){if(typeof v!=='string'||v.length>100)return null;const command=v.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim().replace(/\s+/g,' ');return routes.find(r=>r.label===command)||null}
 function routeMessage(v,routes,fallback){return matchedCommand(v,routes)?.target||fallback}

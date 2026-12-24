@@ -128,8 +128,18 @@ def dispatch(a,b):
  p=load(b['id']); c=p['chat']
  if a=='abrir': return p
  if b.get('rev')!=p['rev']: raise ValueError('Revisão desatualizada; reabra o cliente')
+ if a=="v36_provenance":
+  import studio_provenance
+  return studio_provenance.review(p)
+ if a=="v36_tone_get":return {"profile":c.get("tone_v36","normal"),"revision":p["rev"]}
+ if a=="v36_tone_save":
+  profile=b.get("profile")
+  if profile not in ("normal","natural_br"):raise ValueError("Perfil de tom invalido.")
+  if profile==c.get("tone_v36","normal"):return p
+  c["tone_v36"]=profile;p["rev"]+=1;c["versao_atual"]+=1;p["provas"]=None;p["_motivo"]="Perfil de tom opcional";save(p);return p
  if a.startswith("v35_state_"):
   import studio_state_machine
+  studio_state_machine.ROOT_OVERRIDE=ROOT
   return studio_state_machine.handle(a,b,p)
  if a.startswith("v34_family_"):
   import studio_chat_family
