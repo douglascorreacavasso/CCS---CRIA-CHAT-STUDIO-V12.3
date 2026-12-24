@@ -54,6 +54,7 @@ function renderConnectedN8n(root,getDraft,sendDraft=(draft,b)=>api('v21_import_c
  el('h2',tr('Exportação direta n8n · conectores e credenciais'),root);
  el('p',tr('Prepare o fluxo selecionado, reutilize ou crie credenciais apenas no n8n local. O JSON portátil permanece sem segredos; o n8n recebe referências às credenciais. Não executa, ativa nem publica.'),root);
  const port=select(tr('Instância n8n local'),[['5679','127.0.0.1:5679'],['5678','127.0.0.1:5678']],root);
+ el('p','Use uma chave API do próprio n8n (Configurações → n8n API) com as permissões necessárias de workflows e credenciais. Digite somente aqui: não cole em chats, relatórios ou JSON; o campo é efêmero.',root);
  const key=field(tr('Chave API n8n para esta operação'),'','input',root);key.type='password';key.autocomplete='off';
  const body=el('section',undefined,root),receipt=el('pre',tr('Prepare os conectores antes de enviar.'),root);
  let draft=null,rows=[];
@@ -187,6 +188,7 @@ function renderProjectN8n(){
  const output=el('div',undefined,publish);
  btn('Compilar fluxograma deste chat',async()=>{
    guard();const preview=await api('v32_project_n8n_preview',{id:projectId,rev:p.rev});output.replaceChildren();
+   el('p',preview.new_api_status==='completed'?'New API: compilação verificada · '+preview.new_api_operation:'New API ainda não configurada nesta sessão; compilação local CCS. A importação exige autenticação REST n8n.',output);
    el('p','Revisão '+preview.revision+' · '+preview.workflow.nodes.length+' nós · '+Object.values(preview.workflow.connections).flatMap(c=>c.main.flat()).length+' conexões · inativo',output);
    el('pre',JSON.stringify({blocos:preview.mapping,conectores:preview.requirements},null,2),output);
    const native=el('details',undefined,output);el('summary','Fluxo nativo JSON sem credenciais',native);el('pre',JSON.stringify(preview.workflow,null,2),native);

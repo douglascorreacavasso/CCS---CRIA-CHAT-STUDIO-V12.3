@@ -161,6 +161,8 @@ try:
             with page.expect_response(lambda r:r.url.endswith("/api/v32_project_n8n_export"),timeout=20000) as response:button.click()
             result=response.value.json();assert response.value.status==200,result
             ck(result["active"] is False and result["same_nodes"] and result["same_connections"] and result["project_id"]=="clima-br-telegram","actual user entry → project API → n8n fixture readback")
+            if os.environ.get("CCS_NEW_API_SOURCE"):
+                ck(result["new_api_operation"]=="ccs.project.compile" and result["new_api_status"]=="completed","actual UI uses pinned generic New API compile before REST fixture")
             ck(result["linked_connectors"]["httpQueryAuth"]["node_count"]==3 and result["linked_connectors"]["telegramApi"]["node_count"]>=3,"weather and Telegram references mapped from edited project")
             page.get_by_text("Abrir rascunho conferido no n8n",exact=True).wait_for()
             ck(page.get_by_label("Segredo da nova credencial · Telegram",exact=True).input_value()=="" and page.get_by_label("Chave API n8n para esta operação",exact=True).input_value()=="","actual UI clears secrets after send")

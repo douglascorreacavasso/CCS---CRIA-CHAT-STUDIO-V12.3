@@ -33,10 +33,15 @@ def handle(s,action,b,p):
     config=p["chat"].get("n8n_v32")
     if not config:raise ValueError("Configure e salve os conectores deste projeto primeiro.")
     if action=="v32_project_n8n_simulate":return engine(p,config,"simulate",b.get("message"),b.get("fixture",{}))
-    current=engine(p,config)
+    source=os.environ.get('CCS_NEW_API_SOURCE')
+    if source:
+        import studio_project_newapi as bridge
+        current=bridge.compile(source,p,lambda:engine(p,config),b.get('digest','') if action=='v32_project_n8n_export' else '')
+    else:
+        current=engine(p,config);current['new_api_status']='not_configured'
     if action=="v32_project_n8n_preview":return current
     if action=="v32_project_n8n_export":
         if b.get("digest")!=current["digest"]:raise ValueError("A revisão do projeto mudou. Recompile e revise antes de exportar.")
         receipt=N.import_bound(current["workflow"],b)
-        return {**receipt,"project_id":p["chat"]["id"],"project_revision":p["rev"],"project_digest":current["digest"]}
+        return {**receipt,"project_id":p["chat"]["id"],"project_revision":p["rev"],"project_digest":current["digest"],"new_api_status":current["new_api_status"],"new_api_operation":current.get("new_api_operation")}
     raise ValueError("Operação desconhecida.")
