@@ -198,6 +198,32 @@ try:
         app,app_thread=launch();base="http://127.0.0.1:"+str(app.server_port)
         e2=call("abrir",{"id":e["chat"]["id"]})
         ck(e2["chat"]["n8n_v32"]==e["chat"]["n8n_v32"] and preview(e2)["digest"]==pe["digest"],"environment project reload/recompile deterministic")
+    if "--municipality-fixture" in sys.argv:
+        cfg_m=copy.deepcopy(weather_config)
+        cfg_m["actions"]["clima"].update(authMode="environment",geoMode="municipality_ranked")
+        m=create("municipio-fixture","Clima municipal fixture",weather_flow,cfg_m)
+        pm=preview(m)
+        ck(pm["new_api_status"]=="completed" and pm["new_api_result_kind"]=="digest_only_verified" and set(pm["requirements"])=={"telegramApi"},"ranked IBGE workflow compiled by pinned New API with exact large-envelope receipt")
+        # Deliberately perturb only the second compiler call: receipt must reject.
+        import studio_project_newapi as bridge, studio_project_n8n as project_engine
+        calls=[]
+        def drifting_compiler():
+            result=project_engine.engine(m,m["chat"]["n8n_v32"])
+            calls.append(1)
+            if len(calls)>1:result["mapping"]["clima"].append("TAMPER")
+            return result
+        try:bridge.compile(os.environ["CCS_NEW_API_SOURCE"],m,drifting_compiler);assert False,"large receipt accepted inconsistent compiler"
+        except ValueError:pass
+        ck(len(calls)==2,"large receipt detects nondeterministic local recompilation")
+        rows=[{"name":"Belo Horizonte","state":"Minas Gerais","country":"BR","lat":-19.9227318,"lon":-43.9450948},{"name":"Belo Horizonte","state":"Rio Grande do Norte","country":"BR","lat":-5.66925825,"lon":-35.90163},{"name":"Belo Horizonte","state":"Rio de Janeiro","country":"BR","lat":-22.4916089,"lon":-44.12068},{"name":"Belo Horizonte","state":"São Paulo","country":"BR","lat":-22.5793011,"lon":-46.69396},{"name":"Belo Horizonte","state":"Minas Gerais","country":"BR","lat":-17.378381,"lon":-44.9682433}]
+        def weather(row,temp):return {"statusCode":200,"body":{"cod":200,"sys":{"country":"BR"},"coord":{"lat":row["lat"],"lon":row["lon"]},"main":{"temp":temp}}}
+        fixture={"geo":{"statusCode":200,"body":rows},"weather":weather(rows[-1],99),"coords":weather(rows[0],24.6)}
+        sim=call("v32_project_n8n_simulate",{"id":m["chat"]["id"],"rev":m["rev"],"message":"Belo Horizonte,MG,BR","fixture":fixture})
+        ck(sim["target"]=="clima" and "25°C" in sim["message"] and "99" not in sim["message"],"real BH public geo fixture with wrong coordinate named response, verified coordinate fallback")
+        receipt_m=export(m,pm,{"telegramApi":new("telegramApi")});verify(m,pm,receipt_m)
+        ck(receipt_m["new_api_readback_status"]=="completed","ranked workflow readback with embedded municipal table succeeds")
+        reopened=call("abrir",{"id":m["chat"]["id"]})
+        ck(reopened["chat"]["n8n_v32"]["actions"]["clima"]["geoMode"]=="municipality_ranked" and preview(reopened)["digest"]==pm["digest"],"saved opt-in municipality mode and deterministic compilation")
     if "--multichat" in sys.argv:
         root=call("abrir",{"id":"clima-br-telegram"})
         d=copy.deepcopy(root["chat"]["dados"]);d["empresa"]["descricao"]="Descrição autorizada do cliente";d["contatos"]["email"]="nao-herdar@example.invalid"

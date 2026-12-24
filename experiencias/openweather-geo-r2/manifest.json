@@ -1,0 +1,36 @@
+{
+  "scope": "isolated R2 candidate; R1 data unchanged; deploy only 3 production sources",
+  "base_commit": "d8b66d2ce6005b3c47e4c80bb573100eb6649bc6",
+  "files": {
+    "PROGRAMA_V1/studio/project_n8n_core.js": {
+      "base_sha256": "4a43678fcf0119923ade36d3403e5895d0e30e7ea0abd01ee64be1271990885c",
+      "candidate_sha256": "6c9c8c634f00c1fb94b4e5e4cac805f4585a13da6d3f9c77feb78304173b7fad"
+    },
+    "PROGRAMA_V1/studio/automation.js": {
+      "base_sha256": "114f13f8ea73e9b34a8f053f32f2ee1b29090f82ea098a5685836bb57c43c379",
+      "candidate_sha256": "01098071a4912549b6e0aeb478a477505b5e7877112026a63cbc1784e97b0b73"
+    },
+    "PROGRAMA_V1/studio_project_newapi.py": {
+      "base_sha256": "42c1cb61b40fe1116311b3336b15ec02ba343d4dc8551c67cba1bc993dd30337",
+      "candidate_sha256": "2b14ef42352dfa79bc2caa8ad3ee8bcf118e4d6ade63f1c8f613469c8caa2559"
+    },
+    "experiencias/projeto-n8n-20261224/test_project_n8n.py": {
+      "base_sha256": "86ac5755907894a6e528c66aa2622d6c40f7b2d6d721b36498af70e413709771",
+      "candidate_sha256": "9390fb260fa92b603d4357c5eb435544398df63db98f93a4a374285f0879bd96"
+    },
+    "experiencias/openweather-geo-r2/test_municipalities.js": {
+      "base_sha256": null,
+      "candidate_sha256": "8d5f008fa30d028985a18bc1707e1b4acf85b4b7bd7e1ee8064286cbb3858eb2"
+    }
+  },
+  "ibge": {
+    "source": "https://servicodados.ibge.gov.br/api/v1/localidades/municipios?view=nivelado",
+    "retrieved": "2026-12-24",
+    "municipalities": 5571,
+    "ufs": 27,
+    "normalized_name_uf_collisions": 0,
+    "source_sha256": "28df854e73f8664a78049fed4bd0ca281047cb69dff73ae7e3660812938feb98",
+    "compact_sha256": "18cf71a89fde28e94bc8bb216795f327c0ce879acc97e1deb9f8223ae1fb445d",
+    "ranking_documentation": "https://openweathermap.org/api/bbox-groupby-transfer?collection=other"
+  }
+}

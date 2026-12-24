@@ -32,7 +32,14 @@ def session(source,project,compiler):
         result=compiler()
         if result["revision"]!=revision or (payload["expected_digest"] and result["digest"]!=payload["expected_digest"]):raise ValueError("Digest divergente; compile a revisão novamente.")
         if result["workflow"].get("active") is not False or any("credentials" in n for n in result["workflow"]["nodes"]):raise ValueError("Rascunho contém configuração não permitida.")
-        return {"project_id":pid,**result,"new_api_operation":OP,"new_api_status":"completed","source_blob":PIN}
+        envelope={"project_id":pid,**result,"new_api_operation":OP,"new_api_status":"completed","source_blob":PIN}
+        # Preserve the pinned New API result limit. For large deterministic graphs,
+        # the job still executes the compiler and returns an exact full-envelope receipt.
+        wire=api.encode(envelope)
+        if len(wire)>api.MAX_RESULT:
+            if len(wire)>1_000_000:raise ValueError("Grafo acima do limite CCS.")
+            return {"project_id":pid,"revision":revision,"digest":result["digest"],"new_api_operation":OP,"new_api_status":"completed","source_blob":PIN,"result_kind":"digest_only","envelope_sha256":hashlib.sha256(canonical(envelope)).hexdigest(),"wire_size":len(wire)}
+        return envelope
     operation=api.Operation(OP,"Compilar revisão salva de um projeto CCS",schema,run,False,"CCS project snapshot; no credential inputs or writes")
     server=api.LocalServer(0,operations=[operation],scope=[OP]);thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
     return server,thread,name
@@ -62,6 +69,23 @@ def compile(source,project,compiler,expected_digest=""):
         job=submit(server,payload)
         if job.get("status")!="completed":raise ValueError("New API recusou a compilação; revise projeto, revisão e digest.")
         result=job["result"]
+        if result.get("result_kind")=="digest_only":
+            # Recompile the same saved revision with the same compiler. Never trust
+            # a large graph that differs from the scoped New API job.
+            receipt=result
+            if (set(receipt)!={"project_id","revision","digest","new_api_operation","new_api_status","source_blob","result_kind","envelope_sha256","wire_size"} or
+                receipt["project_id"]!=payload["project_id"] or receipt["revision"]!=payload["revision"] or receipt["source_blob"]!=PIN or
+                receipt["new_api_operation"]!=OP or receipt["new_api_status"]!="completed" or type(receipt["wire_size"]) is not int or not 32768<receipt["wire_size"]<=1_000_000):
+                raise ValueError("Recibo resumido New API inválido.")
+            local=compiler()
+            if local["revision"]!=payload["revision"] or local["workflow"].get("active") is not False or any("credentials" in n for n in local["workflow"]["nodes"]):
+                raise ValueError("Recompilação local fora do escopo.")
+            result={"project_id":payload["project_id"],**local,"new_api_operation":OP,"new_api_status":"completed","source_blob":PIN}
+            wire=json.dumps(result,ensure_ascii=True,allow_nan=False,separators=(",",":")).encode()
+            if (receipt["digest"]!=result["digest"] or receipt["wire_size"]!=len(wire) or
+                receipt["envelope_sha256"]!=hashlib.sha256(canonical(result)).hexdigest()):
+                raise ValueError("Recompilação local divergiu do recibo New API.")
+            result["new_api_result_kind"]="digest_only_verified"
         # Independent verification of the exact canonical digest in the returned graph.
         check=hashlib.sha256(canonical({"revision":result["revision"],"workflow":result["workflow"],"config":result["config"]})).hexdigest()
         if result["project_id"]!=payload["project_id"] or result["revision"]!=payload["revision"] or check!=result["digest"] or (expected_digest and check!=expected_digest):raise ValueError("Comprovante New API divergente.")

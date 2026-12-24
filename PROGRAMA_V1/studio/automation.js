@@ -155,6 +155,8 @@ function renderProjectN8n(){
    const weather=field('URL clima',a.weatherUrl||'https://api.openweathermap.org/data/2.5/weather','input',w);
    const authMode=select('Autenticação OpenWeather',[['vault','Cofre n8n (HTTP Query Auth)'],['environment','Variável do ambiente n8n (desafio acadêmico)']],w);authMode.value=a.authMode||'vault';
    el('p','No modo ambiente, o JSON contém apenas a expressão fixa ={{ $env.OPENWEATHER_API_KEY }}. Configure a variável no runtime n8n dedicado; não digite a chave no CCS. Nenhum teste simulado confirma a variável real.',w);
+   const geoMode=select('Resolução do município',[['strict','Estrita (única coordenada)'],['municipality_ranked','Município IBGE + prioridade do provedor']],w);geoMode.value=a.geoMode||'strict';
+   el('p','Município ranqueado usa o catálogo IBGE de 24/12/2026 e a ordem de importância/população documentada pelo OpenWeather. Requer limite 5, nome e UF exatos. Não certifica limites geográficos.',w);
    const units=select('Unidades',[['metric','Celsius'],['imperial','Fahrenheit']],w);units.value=a.params?.units||'metric';
    const lang=select('Idioma API',[['pt_br','Português'],['en','Inglês']],w);lang.value=a.params?.lang||'pt_br';
    const limit=field('Limite geocodificação 1–5',String(a.params?.geoLimit||5),'input',w);limit.type='number';limit.min=1;limit.max=5;
@@ -163,14 +165,14 @@ function renderProjectN8n(){
    el('p','Consulta GET de dados públicos. Texto do bloco pode usar {value}. Revise DNS, saída de rede e autorização antes de uma execução real.',g);
    const url=field('URL GET pública',a.url||'','input',g),param=field('Nome do parâmetro de consulta',a.param||'q','input',g),keyfield=field('Campo JSON permitido',a.field||'status','input',g),gerr=field('Resposta de erro GET',a.error||'Consulta indisponível.','input',g);
    const display=()=>{w.hidden=kind.value!=='weather';g.hidden=kind.value!=='get_json'};kind.onchange=display;display();
-   inputs.push({leaf,kind,geo,weather,authMode,units,lang,limit,decimals,invalid,missing,err,url,param,keyfield,gerr});
+   inputs.push({leaf,kind,geo,weather,authMode,geoMode,units,lang,limit,decimals,invalid,missing,err,url,param,keyfield,gerr});
  }
  function config(){
    const actions={};
    for(const x of inputs){
      const k=x.kind.value;
      if(k==='reply')actions[x.leaf.id]={kind:k};
-     if(k==='weather')actions[x.leaf.id]={kind:k,method:'GET',geoUrl:x.geo.value,weatherUrl:x.weather.value,...(x.authMode.value==='environment'?{authMode:'environment'}:{}),params:{units:x.units.value,lang:x.lang.value,geoLimit:Number(x.limit.value)},decimals:Number(x.decimals.value),invalid:x.invalid.value,notFound:x.missing.value,error:x.err.value};
+     if(k==='weather')actions[x.leaf.id]={kind:k,method:'GET',geoUrl:x.geo.value,weatherUrl:x.weather.value,...(x.authMode.value==='environment'?{authMode:'environment'}:{}),...(x.geoMode.value==='municipality_ranked'?{geoMode:'municipality_ranked'}:{}),params:{units:x.units.value,lang:x.lang.value,geoLimit:Number(x.limit.value)},decimals:Number(x.decimals.value),invalid:x.invalid.value,notFound:x.missing.value,error:x.err.value};
      if(k==='get_json')actions[x.leaf.id]={kind:k,method:'GET',url:x.url.value,param:x.param.value,field:x.keyfield.value,error:x.gerr.value};
    }
    return {version:1,channel:channel.value,fallback:fallback.value,actions};
