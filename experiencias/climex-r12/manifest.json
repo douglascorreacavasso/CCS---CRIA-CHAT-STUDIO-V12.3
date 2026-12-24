@@ -1,0 +1,13 @@
+{
+  "revision": 12,
+  "base": "c074c1d8f48c621569ef1332b734e838fe0033e2",
+  "lifecycleCCS": "96d9342000ce89a8e16859c466b664cc54203c5a",
+  "lifecycleNewAPI": "3271b01ac313c1bc8d0975dffe155f743896f159",
+  "files": {
+    "PROGRAMA_V1/studio/project_n8n_core.js": "6e60df76264252113f3d222f6fe33c45755ff2c3c368875de04e85cdcb3bef18",
+    "PROGRAMA_V1/studio/automation.js": "0710c569e5c7e27bf38a118232788c773a209d0da2dfc959aebd87907b24ee83",
+    "PROGRAMA_V1/studio_project_n8n.py": "72a8537884dced39d4f31c09b34860a20409ad371a36f459f255d95ddd6ef25d",
+    "PROGRAMA_V1/studio_project_update.py": "3c8340413b353da5849d61f733067fe093a42c9bb20c8fbabc7d3299d6ba07d4"
+  },
+  "note": "Overlay de arquivos testados no candidato local, não é merge integral nem instalador."
+}

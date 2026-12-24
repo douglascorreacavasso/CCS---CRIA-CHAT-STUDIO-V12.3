@@ -1,0 +1,42 @@
+{
+  "revision": 12,
+  "passed": 1000,
+  "total": 1000,
+  "by": {
+    "cidade válida e dica": {
+      "passed": 240,
+      "total": 240
+    },
+    "conversa": {
+      "passed": 60,
+      "total": 60
+    },
+    "entrada inválida": {
+      "passed": 100,
+      "total": 100
+    },
+    "falha provedor": {
+      "passed": 60,
+      "total": 60
+    },
+    "fallback coordenadas": {
+      "passed": 40,
+      "total": 40
+    },
+    "intenção generalizada": {
+      "passed": 200,
+      "total": 200
+    },
+    "localização generalizada": {
+      "passed": 200,
+      "total": 200
+    },
+    "negativos inéditos": {
+      "passed": 100,
+      "total": 100
+    }
+  },
+  "compiled_router": 12,
+  "compiled_parser": 20,
+  "failed": []
+}
