@@ -1,0 +1,61 @@
+--- before/studio_intelligence.py
++++ candidate/studio_intelligence.py
+@@ -34,8 +34,8 @@
+  for sc,res in zip(p['cenarios'],q['resultados'][offset:]):
+   key=tuple(normalized(t) for t in sc['turnos'])
+   if key not in seen:seen.add(key);unique.append(res)
+- subset=unique[:50];passed=sum(x['ok'] for x in subset)
+- return {'hash':s.digest(p),'distintos':len(unique),'avaliados':len(subset),'aprovados':passed,'meta_numerica':len(subset)==50 and passed>=48,'problemas_auditoria':q['auditoria']['problemas'],'auditoria_truncada':q['auditoria']['truncado'],'pronto_producao':False,'motivo':'revisão humana, cobertura de caminhos e homologação pendentes'}
++ subset=unique[:50];passed=sum(x['ok'] for x in subset);all_passed=sum(x['ok'] for x in unique)
++ return {'hash':s.digest(p),'distintos':len(unique),'avaliados':len(subset),'aprovados':passed,'meta_numerica':len(subset)==50 and passed>=48,'exploratory':{'total':len(unique),'passed':all_passed,'failures':[x for x in unique if not x['ok']],'scope':'all distinct cases; not promotion evidence'},'problemas_auditoria':q['auditoria']['problemas'],'auditoria_truncada':q['auditoria']['truncado'],'pronto_producao':False,'motivo':'revisão humana, cobertura de caminhos e homologação pendentes'}
+ 
+ def handle(s,a,b,p):
+  g=p.setdefault('inteligencia',{})
+--- before/studio_evolution.py
++++ candidate/studio_evolution.py
+@@ -47,7 +47,7 @@
+  comparisons={};reg=[]
+  for split in ('validation','test'):
+   a=run(s,c,sets[split]);b=run(s,candidate,sets[split]); regress=[x['id'] for x,y in zip(a['results'],b['results']) if x['ok'] and not y['ok']];reg+=regress
+-  comparisons[split]={'total':a['total'],'base':a['passed'],'candidate':b['passed'],'turns':b['turns'],'failures':[x for x in b['results'] if not x['ok']][:20],'regressions':regress}
++  comparisons[split]={'total':a['total'],'base':a['passed'],'candidate':b['passed'],'turns':b['turns'],'failures':[x for x in b['results'] if not x['ok']][:20],'exploratory_failures':[x for x in b['results'] if not x['ok']],'failure_count':sum(not x['ok'] for x in b['results']),'regressions':regress}
+  # Preserve previous suites and client scenarios.
+  a=s.run_node({'chat':c,'cenarios':p['cenarios']});b=s.run_node({'chat':candidate,'cenarios':p['cenarios']});reg += [x['nome'] for x,y in zip(a['resultados'],b['resultados']) if x['ok'] and not y['ok']]
+  return {'hash':s.digest(p),'scenario_hash':signature(p['cenarios']),'seed':seed,'requested_per_split':count,'actual':{k:len(v) for k,v in sets.items()},'train':{'total':base_train['total'],'passed':base_train['passed']},'comparisons':comparisons,'additions':add,'regressions':reg,'eligible':bool(not reg and all(v['total'] and v['candidate']>=v['base'] for v in comparisons.values()) and any(v['candidate']>v['base'] for v in comparisons.values())),'scope':'Cenários sintéticos por partição; não cegos, nem equivalentes a consumidores reais. Aprovação manual.'}
+@@ -55,7 +55,7 @@
+ def handle(s,a,b,p):
+  e=p.setdefault('evolution',{});c=p['chat']
+  if a=='v8_evaluate':
+-  report=evaluate(s,p,b.get('count',100),b.get('seed',0));e['report']=report;e.setdefault('runs',[]).append({'time':time.time(),'actual':report['actual'],'eligible':report['eligible'],'seed':report['seed']});e['runs']=e['runs'][-50:]
++  report=evaluate(s,p,b.get('count',100),b.get('seed',0));e['report']=report;e.setdefault('runs',[]).append({'time':time.time(),'actual':report['actual'],'eligible':report['eligible'],'seed':report['seed']});e['runs_preview']=e['runs'][-50:]; key=signature({'hash':report['hash'],'scenario_hash':report['scenario_hash'],'seed':report['seed'],'count':report['requested_per_split'],'result':signature(report)}); e.setdefault('exploration_runs',{}).setdefault(key,{'namespace':'exploratory','comparisons':{k:{'failure_count':v['failure_count'],'failures':v['exploratory_failures']} for k,v in report['comparisons'].items()},'regressions':report['regressions'],'training_partition_only':True})
+  elif a=='v8_promote':
+   r=e.get('report',{})
+   if not r.get('eligible') or r['hash']!=s.digest(p) or r['scenario_hash']!=signature(p['cenarios']):raise ValueError('Candidato inelegível ou desatualizado')
+@@ -78,6 +78,14 @@
+   q=formal(s,p); checks=b.get('checks',{}); required=('nome','diferencas','caminhos_sem_prova')
+   if not isinstance(checks,dict) or any(checks.get(k) is not True for k in required) or b.get('name')!=c['nome']:raise ValueError('Revisão explícita e nome exato necessários')
+   q['review']=checks;q['scenario_hash']=signature(p['cenarios']);q['local_review_passed']=bool(q['meta_numerica'] and not q['problemas_auditoria'] and not q['auditoria_truncada']);q['pronto_producao']=False;e['formal_review']=q
++ elif a=='v8_exploration_page':
++  key=b.get('run'); split=b.get('split'); offset=b.get('offset',0); limit=b.get('limit',100)
++  runs=e.get('exploration_runs',{})
++  if key is None:return {'namespace':'exploratory','runs':list(runs),'promotion_authorized':False}
++  if key not in runs or split not in ('validation','test') or type(offset) is not int or type(limit) is not int or not 1<=limit<=500:raise ValueError('Invalid exploration page')
++  rows=runs[key]['comparisons'][split]['failures']
++  if not 0<=offset<=len(rows):raise ValueError('Invalid offset')
++  return {'namespace':'exploratory','total':len(rows),'items':rows[offset:offset+limit],'next':offset+limit if offset+limit<len(rows) else None,'promotion_authorized':False}
+  elif a=='v8_graph':
+   return {'summary':grafo.resumo(p['grafo']),'graph':grafo.para_desenho(p['grafo']),'quarantine':e.get('quarantine',{})}
+  else:raise ValueError('Operação V8 inválida')
+--- before/grafo.py
++++ candidate/grafo.py
+@@ -179,3 +179,10 @@
+     ars = [a for a in g.get('arestas', {}).values() if a['de'] in escolhidos and a['para'] in escolhidos]
+     ars.sort(key=lambda a: -a['peso'])
+     return {'nos': [dict(v, id=k) for k, v in g.get('nos', {}).items() if k in escolhidos], 'arestas': ars[:160]}
++
++def exploration_page(g,offset=0,limit=100):
++    """All relations, including failures; paginated read-only technical observations."""
++    if type(offset)!=int or offset<0 or type(limit)!=int or not 1<=limit<=500:raise ValueError('Invalid page')
++    rows=sorted(g.get('arestas',{}).items())
++    if offset>len(rows):raise ValueError('Invalid cursor')
++    return {'scope':'graph-observation-not-promotion','total':len(rows),'offset':offset,'next':offset+limit if offset+limit<len(rows) else None,'items':[{'id':k,**dict(v)} for k,v in rows[offset:offset+limit]]}
