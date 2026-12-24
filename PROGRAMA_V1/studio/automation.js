@@ -122,6 +122,49 @@ function renderConnectedN8n(root,getDraft,sendDraft=(draft,b)=>api('v21_import_c
 }
 
 // Vertical workspace of the selected customer; source is the saved editable CCS flow.
+function renderN8nTargetPicker(parent,projectId,revision,guard){
+ const box=el('article',undefined,parent);box.id='n8nTargetPickerR2';
+ el('h3','Destinos n8n · perfis existentes',box);
+ el('p','Selecione um perfil do cliente já autorizado no computador. Nenhuma varredura de rede, instalação, chave salva ou troca automática de destino. O rascunho desta mesa fica local; a exportação nativa abaixo continua disponível separadamente.',box);
+ const dropdown=select('Perfil de destino',[['','Carregar perfis existentes']],box);
+ const endpoint=el('p','Nenhum destino selecionado.',box),out=el('pre','Carregue a lista local de perfis.',box);
+ const key=field('Chave API n8n desta operação (não armazenada)','','input',box);key.type='password';key.autocomplete='off';
+ const label=el('label',undefined,box),consent=el('input',undefined,label);consent.type='checkbox';el('span','Autorizo somente a operação no destino selecionado e conferi seu endereço.',label);
+ let profiles=[],proof=null,bundle=null,busy=false,generation=0;
+ const actions=[];
+ function selected(){return profiles.find(x=>x.alias===dropdown.value)}
+ function reset(){generation++;proof=null;bundle=null;key.value='';consent.checked=false;endpoint.textContent=selected()?selected().label+' · '+selected().runtime+' · '+selected().endpoint:'Nenhum destino selecionado.';out.textContent='Aguardando verificação do destino selecionado.';refresh()}
+ function refresh(){for(const a of actions){a.node.disabled=busy||!a.allowed()}dropdown.disabled=busy;key.disabled=busy;consent.disabled=busy}
+ function button(name,fn,allowed){const n=btn(name,fn,box);actions.push({node:n,allowed});return n}
+ function base(){guard();if(!p||p.chat.id!==projectId||p.rev!==revision||!box.isConnected)throw Error('Projeto ou revisão mudou. Reabra a mesa.');return {id:projectId,rev:revision}}
+ async function call(op){
+   const row=selected();if(!row||!consent.checked||!key.value)throw Error('Selecione o destino, confirme o endereço e informe a chave desta operação.');
+   if(op!=='probe'&&!proof)throw Error('Verifique o destino antes desta operação.');
+   const body={...base(),alias:row.alias,key:key.value,confirmed:true};
+   if(op!=='probe')body.selection_digest=proof.selection_digest;
+   const token=++generation;
+   key.value='';consent.checked=false;busy=true;bundle=null;proof=null;refresh();out.textContent='Verificando '+row.label+'…';
+   try{
+     const r=await api('v32_project_n8n_target_'+op,body);
+     if(token!==generation||!box.isConnected)return;
+     if(op==='probe'){proof=r;out.textContent=JSON.stringify(r,null,2)}
+     else if(op==='export'){bundle=r.result;out.textContent='Rascunho local preparado; não enviado nem ativado.\n'+JSON.stringify({destino:r.selection.profile,revisao:bundle.revision,workflow_sha256:bundle.workflow_sha256,graph_sha256:bundle.graph_sha256,deployment:bundle.deployment},null,2)}
+     else out.textContent='Nova inspeção necessária.\n'+JSON.stringify(r,null,2);
+   }catch(e){if(token===generation)out.textContent=e.message+' — verifique novamente.';throw e}
+   finally{body.key='';busy=false;refresh()}
+ }
+ button('Carregar perfis autorizados',async()=>{
+   const b=base();busy=true;reset();
+   try{const r=await api('v32_project_n8n_target_list',b);if(!box.isConnected)return;profiles=r.profiles;dropdown.replaceChildren();for(const row of profiles){const o=el('option',row.label+' · '+row.runtime,dropdown);o.value=row.alias}if(!profiles.length){const o=el('option','Nenhum perfil cadastrado',dropdown);o.value=''}reset();if(!profiles.length)out.textContent='Cadastre os perfis não secretos no arquivo local autorizado pelo administrador.'}
+   finally{busy=false;refresh()}
+ },()=>true);
+ button('Verificar / conectar destino',()=>call('probe'),()=>!!selected());
+ button('Iniciar apenas destino existente',()=>{if(!proof||proof.target_proof.action!=='start_existing')throw Error('Nenhuma partida autorizada.');return call('start')},()=>proof?.target_proof?.action==='start_existing');
+ button('Preparar rascunho para destino verificado',()=>{if(!proof?.target_proof?.connection_verified)throw Error('Conexão não confirmada.');return call('export')},()=>proof?.target_proof?.connection_verified===true);
+ button('Baixar pacote de rascunho local',()=>{base();if(!bundle||bundle.deployment!=='not_sent')throw Error('Prepare um rascunho local.');const a=document.createElement('a');const u=URL.createObjectURL(new Blob([JSON.stringify(bundle,null,2)],{type:'application/json'}));a.href=u;a.download='ccs-'+projectId+'-destino-rascunho.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),2000)},()=>bundle?.deployment==='not_sent');
+ dropdown.addEventListener('change',reset);refresh();
+}
+
 function renderProjectN8n(){
  if(flowStop16){flowStop16();flowStop16=null}
  if(!p)throw Error('Abra um cliente / projeto cadastrado.');
@@ -218,6 +261,7 @@ function renderProjectN8n(){
      catch(e){receipt.textContent=e.message+' — refaça o diagnóstico.';throw e}
    },life);
  }
+ renderN8nTargetPicker(publish,projectId,rev,guard);
  const output=el('div',undefined,publish);
  btn('Compilar fluxograma deste chat',async()=>{
    guard();const preview=await api('v32_project_n8n_preview',{id:projectId,rev:p.rev});output.replaceChildren();

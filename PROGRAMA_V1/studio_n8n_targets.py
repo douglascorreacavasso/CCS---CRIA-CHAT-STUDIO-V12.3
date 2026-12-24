@@ -6,7 +6,7 @@ from __future__ import annotations
 import hashlib,importlib.util,re,secrets,sys,threading
 from pathlib import Path
 import studio_project_newapi as B
-PIN="7111c8b3b5b74b3f0469a316a72ba7c2596fed42"
+PIN="28e23765d31e3c06181e5c98a7090bfad7635f41"
 OPS={"probe":"ccs.n8n.target.probe","start":"ccs.n8n.target.start_existing","export":"ccs.n8n.target.prepare_export"}
 def load(path):
     path=Path(path).resolve();raw=path.read_bytes()

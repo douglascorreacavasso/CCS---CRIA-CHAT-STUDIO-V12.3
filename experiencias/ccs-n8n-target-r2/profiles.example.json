@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "profiles": [
+    {
+      "alias": "example-only",
+      "label": "Exemplo desativado — não autorizar",
+      "target": {
+        "id": "projeto-exemplo",
+        "runtime": "npm",
+        "base": "http://127.0.0.1:5678",
+        "anchor_id": "configure-a-ancora-autorizada",
+        "anchor_sha": "0000000000000000000000000000000000000000000000000000000000000000"
+      }
+    }
+  ]
+}

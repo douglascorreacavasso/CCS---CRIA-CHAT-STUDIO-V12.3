@@ -29,6 +29,13 @@ try{const p=JSON.parse(fs.readFileSync(0,'utf8'));const r=p.action==='simulate'?
     return result
 
 def handle(s,action,b,p):
+    if action.startswith("v32_project_n8n_target_"):
+        import studio_n8n_target_ui
+        def compiler():
+            config=p["chat"].get("n8n_v32")
+            if not config:raise ValueError("Configure e salve conectores antes de preparar o rascunho.")
+            return engine(p,config)
+        return studio_n8n_target_ui.handle(action,b,p,compiler)
     if action=="v32_project_n8n_save":
         result=engine(p,b.get("config"));p["chat"]["n8n_v32"]=result["config"]
         p["chat"]["versao_atual"]+=1;p["rev"]+=1;p["provas"]=None;p["_motivo"]="Conectores n8n do projeto";s.save(p);return p

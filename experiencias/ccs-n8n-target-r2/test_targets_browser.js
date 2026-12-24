@@ -1,0 +1,41 @@
+const {chromium}=require('playwright'); const assert=require('node:assert/strict');
+(async()=>{
+ const url=process.argv[2], browser=await chromium.launch({executablePath:'/usr/bin/chromium',headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});
+ const context=await browser.newContext({viewport:{width:1440,height:1000},acceptDownloads:true});
+ await context.route('**/*',route=>route.request().url().startsWith(url+'/')?route.continue():route.abort());
+ const page=await context.newPage(), errors=[];page.on('pageerror',e=>errors.push(e.message));
+ try{
+ await page.goto(url+'/');
+ await page.getByRole('button',{name:'Abrir',exact:true}).first().click();
+ await page.getByRole('button',{name:'Mesas do projeto · Chat e integração n8n',exact:true}).click();
+ const box=page.locator('#n8nTargetPickerR2');
+ await box.getByRole('button',{name:'Carregar perfis autorizados',exact:true}).click();
+ const select=box.getByLabel('Perfil de destino',{exact:true});await select.locator('option').filter({hasText:'Destino A'}).waitFor();
+ assert.equal(await select.locator('option').count(),2);
+ const key=box.getByLabel('Chave API n8n desta operação (não armazenada)',{exact:true});
+ const consent=box.getByRole('checkbox');const verify=box.getByRole('button',{name:'Verificar / conectar destino',exact:true});
+ const prepare=box.getByRole('button',{name:'Preparar rascunho para destino verificado',exact:true});
+ const start=box.getByRole('button',{name:'Iniciar apenas destino existente',exact:true});
+ assert.equal(await prepare.isDisabled(),true); assert.equal(await start.isDisabled(),true);
+ await verify.click();await page.locator('#status').filter({hasText:'Selecione o destino'}).waitFor();
+ await key.fill('fixture-key');await consent.check();await verify.click();
+ await box.locator('pre').filter({hasText:'"connection_verified": true'}).waitFor();
+ assert.equal(await key.inputValue(),'');assert.equal(await consent.isChecked(),false);
+ assert.equal(await prepare.isEnabled(),true);
+ const proof=JSON.parse(await box.locator('pre').innerText());assert.equal(proof.profile.alias,'first');
+ await select.selectOption('second'); assert.equal(await prepare.isDisabled(),true);
+ await key.fill('fixture-key');await consent.check();await verify.click();await box.locator('pre').filter({hasText:'"connection_verified": true'}).waitFor();
+ const proof2=JSON.parse(await box.locator('pre').innerText());assert.equal(proof2.profile.alias,'second');assert.notEqual(proof.selection_digest,proof2.selection_digest);
+ await key.fill('fixture-key');await consent.check();await prepare.click();await box.locator('pre').filter({hasText:'Rascunho local preparado'}).waitFor();
+ assert.equal(await key.inputValue(),'');assert.equal(await consent.isChecked(),false);
+ const downloadEvent=page.waitForEvent('download');await box.getByRole('button',{name:'Baixar pacote de rascunho local',exact:true}).click();
+ const download=await downloadEvent;assert.equal(download.suggestedFilename(),'ccs-catalogo-webhook-destino-rascunho.json');
+ const data=JSON.parse(require('fs').readFileSync(await download.path(),'utf8'));assert.equal(data.deployment,'not_sent');assert.equal(data.workflow.active,false);assert.equal(data.project_id,'catalogo-webhook');assert(!JSON.stringify(data).includes('fixture-key'));
+ await page.getByRole('button',{name:'Compilar fluxograma deste chat',exact:true}).click();
+ await page.getByRole('button',{name:'Exportar este chat para n8n',exact:true}).waitFor();
+ assert.equal(await page.getByRole('button',{name:'Baixar JSON portátil deste projeto',exact:true}).count(),1);
+ assert.equal(errors.length,0,errors.join('\n'));
+ await box.screenshot({path:process.argv[3]});
+ console.log(JSON.stringify({profiles:2,preflight:true,profile_switch_invalidated:true,distinct_selection_digests:true,confirm_required:true,key_cleared:true,local_draft:true,native_export_preserved:true,js_errors:errors.length,workflow_nodes:data.workflow.nodes.length}));
+ }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});
