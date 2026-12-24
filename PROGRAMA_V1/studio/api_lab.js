@@ -34,5 +34,8 @@ function renderApi26(parent=panel){
  function download(name,data){const a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}
  btn(tr('Baixar plano portátil'),()=>download('ccs-api-plan.json',configured()),root);
  btn(tr('Exportar workflow n8n inativo'),()=>{const c=configured();if(!confirm(tr('Confirma API autorizada de leitura, dados públicos e revisão de DNS/egress antes de executar?')))return;download('ccs-api-'+c.id+'.json',M.compile(c,X))},root);
+ const connected=el('article',undefined,root);renderConnectedN8n(connected,()=>{
+   const c=configured();return {spec:{model:'openapi-read',plan:c},workflow:M.compile(c,X)};
+ });
  el('p',tr('A prévia é fictícia. No n8n selecione Header Auth no Webhook, mantenha o fluxo inativo até teste, restrinja a saída de rede e bloqueie IPs privados/reservados e DNS não autorizados. O CCS não valida DNS nem executa a requisição real. APIs com login, OAuth, POST/PUT/DELETE, referências, parâmetros complexos e OpenAPI 3.2 aparecem como inventário quando reconhecidos, mas não são compiladas automaticamente. Não use para dados pessoais, pedidos privados ou ações financeiras.'),root);
 }

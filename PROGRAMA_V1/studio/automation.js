@@ -14,6 +14,19 @@ function renderAutomation21(){
  function download(name,txt,type){let a=document.createElement('a');const u=URL.createObjectURL(new Blob([txt],{type}));a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}
  btn(tr('Gerar e validar destinos'),()=>{invalidate();const chat=p?.chat||{id:'demo'},cfg={url:url.value,param:param.value,field:path.value},selected=options.filter(([,c])=>c.checked);if(!selected.length)throw Error(tr('Selecione um destino.'));if(model.value.startsWith('faq')&&(!p||!check.checked))throw Error(tr('Abra o cliente e confirme a revisão do FAQ.'));if(model.value==='https'&&!check.checked)throw Error(tr('Confirme autorização da API.'));const artifacts=selected.map(([o])=>{if(o.id==='n8n'){const w=A.n8nBuild(model.value,chat,cfg);return {o,w,txt:JSON.stringify(w,null,2),name:'workflow-ccs-'+model.value+'.json',note:w.nodes.length+tr(' nós · inativo · associe credenciais no destino.')}}if(o.id==='nodered'&&model.value.startsWith('faq'))return {o,txt:JSON.stringify(A.nodeRedBuild(chat),null,2),name:'flows-ccs-faq.json',note:tr('Fluxo desativado; revise e habilite localmente.')};return {o,txt:A.guide(o.id,model.value),name:'guia-'+o.id+'.md',note:tr('Montagem manual, não importação nativa.')}});
  generated.replaceChildren();for(const x of artifacts){const section=el('article',undefined,generated);el('h3',x.o.name,section);el('p',x.note,section);if(x.w){current=x.w;el('p',x.w.nodes.map(n=>n.name).join(' → '),section)}const preview=el('details',undefined,section);el('summary',tr('Ver arquivo'),preview);el('pre',x.txt,preview);btn(tr('Baixar ')+x.name,()=>download(x.name,x.txt,x.name.endsWith('.json')?'application/json':'text/markdown'),section);const guide=A.guide(x.o.id,model.value);btn(tr('Baixar instruções'),()=>download('README-'+x.o.id+'.md',guide,'text/markdown'),section)}status(tr('Arquivos gerados. Nenhuma plataforma ativada.'))});
+ const connected=el('article');renderConnectedN8n(connected,()=>{
+   const selected=model.value,chat={id:p?.chat?.id||'demo'},cfg={};
+   if(selected.startsWith('faq')){
+     if(!p||!check.checked)throw Error(tr('Abra o cliente e confirme a revisão do FAQ.'));
+     chat.dados={faq:structuredClone(p.chat.dados.faq.map(f=>({pergunta:f.pergunta,resposta:f.resposta})))};
+   }
+   if(selected==='https'){
+     if(!check.checked)throw Error(tr('Confirme autorização da API.'));
+     Object.assign(cfg,{url:url.value,param:param.value,field:path.value});
+   }
+   const spec={model:selected,chat,cfg},workflow=A.n8nBuild(selected,chat,cfg);
+   return {spec,workflow};
+ });
  const test=el('article');el('h2',tr('Simulação e provas'),test);let city=field(tr('Cidade de demonstração'),'Curitiba,PR,BR','input',test),result=el('pre',tr('Dados fictícios; nenhuma requisição externa.'),test);btn(tr('Simular clima'),()=>{const n=A.normalizeCity(city.value,1);const sample=[{name:'Curitiba',state:'Paraná',country:'BR',lat:-25.43,lon:-49.27},{name:'São Paulo',state:'São Paulo',country:'BR',lat:-23.55,lon:-46.63},{name:'Belo Horizonte',state:'Minas Gerais',country:'BR',lat:-19.92,lon:-43.94}];const c=A.locate(n,{statusCode:200,body:sample});result.textContent=(!n.valid?n.message:c.located?A.temperature(c,{statusCode:200,body:{cod:200,sys:{country:'BR'},coord:{lat:c.lat,lon:c.lon},main:{temp:24.6}}}).message:c.message)+tr(' (simulação)');},test);btn(tr('Executar bancada de lógica'),()=>{result.textContent=A.testAll()+tr(' verificações de lógica/estrutura aprovadas. Não é teste real de plataforma.')},test);
  const manager=el('article');el('h2',tr('n8n local — instalação e conexão'),manager);el('p',tr('Instância isolada: porta 5679, volume próprio. Docker precisa estar instalado e iniciado. Confira licença aplicável.'),manager);
  const v=field(tr('Versão fixa n8n'),'3.5.6','input',manager),term=el('label',undefined,manager),permit=el('input',undefined,term);permit.type='checkbox';el('span',tr('Autorizo instalar/iniciar a instância isolada e confirmei a licença.'),term);const m=el('pre',tr('Clique em verificar.'),manager);const act=async(a,b={})=>{m.textContent=JSON.stringify(await api('v21_'+a,b),null,2)};
@@ -27,4 +40,157 @@ function renderAutomation21(){
  const localReceipt=el('pre','Aguardando ação explícita.',local);
  btn('Gerar e importar Clima pelo New API / Docker',async()=>{if(!localConsent.checked)throw Error('Marque a autorização local.');if(!confirm('Gerar modelo Clima demo e criar um novo workflow inativo em localhost:5679?'))return;localReceipt.textContent='Gerando, importando e conferindo leitura de volta...';try{const w=A.n8nBuild('weather',{id:'demo'});const r=await api('v21_weather_docker',{confirmed:true,workflow:w});localReceipt.textContent=JSON.stringify(r,null,2);const link=el('a','Abrir novo rascunho no n8n',local);link.href=r.url;link.target='_blank';link.rel='noopener noreferrer'}catch(e){localReceipt.textContent='Falha: '+e.message;throw e}},local);
  const academy=el('article');el('h2',tr('Aprender: automações passo a passo'),academy);el('p',tr('1. Escolha modelo e destinos. 2. Revise dados e autorize. 3. Gere e simule. 4. Verifique/instale runtime. 5. Importe rascunho. 6. Configure credenciais e webhooks. 7. Teste. 8. Publique após homologação. 9. Pare sem apagar o volume.'),academy);btn(tr('Abrir formação da Academia'),()=>openAcademy('course'),academy);
+}
+
+// Connected export is distinct from portable JSON and the old fixed Docker proof.
+function renderConnectedN8n(root,getDraft,sendDraft=(draft,b)=>api('v21_import_connected',{...b,spec:draft.spec,workflow:draft.workflow}),buttonName='Exportar diretamente ao n8n com conectores'){
+ const labels={telegramApi:'Telegram',httpQueryAuth:'OpenWeather (appid)',httpHeaderAuth:'Webhook Header Auth'};
+ const typeFor=n=>{
+   const t=n.type,params=n.parameters||{};
+   if(['n8n-nodes-base.telegram','n8n-nodes-base.telegramTrigger'].includes(t))return 'telegramApi';
+   if(t==='n8n-nodes-base.httpRequest'&&params.genericAuthType==='httpQueryAuth')return 'httpQueryAuth';
+   if(t==='n8n-nodes-base.webhook'&&params.authentication==='headerAuth')return 'httpHeaderAuth';
+ };
+ el('h2',tr('Exportação direta n8n · conectores e credenciais'),root);
+ el('p',tr('Prepare o fluxo selecionado, reutilize ou crie credenciais apenas no n8n local. O JSON portátil permanece sem segredos; o n8n recebe referências às credenciais. Não executa, ativa nem publica.'),root);
+ const port=select(tr('Instância n8n local'),[['5679','127.0.0.1:5679'],['5678','127.0.0.1:5678']],root);
+ const key=field(tr('Chave API n8n para esta operação'),'','input',root);key.type='password';key.autocomplete='off';
+ const body=el('section',undefined,root),receipt=el('pre',tr('Prepare os conectores antes de enviar.'),root);
+ let draft=null,rows=[];
+ function clearSecrets(){key.value='';for(const row of rows)row.secret.value=''}
+ function showRows(){
+   draft=getDraft();body.replaceChildren();rows=[];
+   const requirements={};
+   for(const n of draft.workflow.nodes){const typ=typeFor(n);if(typ)(requirements[typ]??=[]).push(n.name)}
+   if(!Object.keys(requirements).length)throw Error(tr('Nenhum conector suportado neste fluxo.'));
+   el('p',draft.workflow.nodes.length+' nós · '+Object.values(draft.workflow.connections).flatMap(c=>c.main.flat()).length+' conexões · inativo',body);
+   for(const [typ,names] of Object.entries(requirements)){
+     const box=el('fieldset',undefined,body);el('legend',tr(labels[typ]),box);el('p',names.join(' · '),box);
+     const mode=select(tr('Origem da credencial')+' · '+labels[typ],[['existing',tr('Reutilizar no n8n')],['new',tr('Criar nova no n8n')]],box);
+     const existing=el('div',undefined,box),fresh=el('div',undefined,box);
+     const ids=select(tr('Credencial disponível')+' · '+labels[typ],[['',tr('Escolha após consultar o catálogo')]],existing);
+     const id=field(tr('ID da credencial existente')+' · '+labels[typ],'','input',existing);
+     ids.onchange=()=>{id.value=ids.value};
+     const name=field(tr('Nome da nova credencial')+' · '+labels[typ],'CCS '+labels[typ].replace(/\s*\(.*\)/,''),'input',fresh);
+     const secret=field(tr('Segredo da nova credencial')+' · '+labels[typ],'','input',fresh);secret.type='password';secret.autocomplete='off';
+     const header=typ==='httpHeaderAuth'?field(tr('Nome do cabeçalho do Webhook'),'X-CCS-Token','input',fresh):null;
+     function modeChanged(){existing.hidden=mode.value!=='existing';fresh.hidden=mode.value!=='new';secret.value='';id.value='';ids.value=''}
+     mode.onchange=modeChanged;modeChanged();
+     rows.push({typ,mode,ids,id,name,secret,header});
+   }
+   receipt.textContent=tr('Conectores preparados; revise as opções antes da importação.');
+ }
+ btn(tr('Preparar conectores do fluxo atual'),()=>{clearSecrets();showRows()},root);
+ btn(tr('Consultar credenciais existentes no n8n'),async()=>{
+   if(!draft)throw Error(tr('Prepare os conectores antes de consultar.'));
+   if(!key.value)throw Error(tr('Informe chave API n8n com acesso a credenciais.'));
+   try{
+     const result=await api('v21_connected_inventory',{port:Number(port.value),key:key.value,confirmed:true});
+     for(const row of rows){
+       row.ids.replaceChildren();let option=el('option',tr('Escolha a credencial'),row.ids);option.value='';
+       for(const c of result.credentials.filter(c=>c.type===row.typ)){let o=el('option',c.name,row.ids);o.value=c.id}
+     }
+     receipt.textContent=tr('Catálogo consultado; apenas nomes, IDs e tipos. Selecione as credenciais.');
+   } finally{key.value=''}
+ },root);
+ const consent=el('label',undefined,root),allowed=el('input',undefined,consent);allowed.type='checkbox';
+ el('span',tr('Autorizo criar este rascunho inativo e, se selecionadas, novas credenciais somente no n8n local. Revisei destinatário e dados.'),consent);
+ btn(tr(buttonName),async()=>{
+   if(!draft||JSON.stringify(draft)!==JSON.stringify(getDraft()))throw Error(tr('Fluxo alterado; prepare os conectores novamente.'));
+   if(!allowed.checked)throw Error(tr('Confirme autorização.'));
+   if(!key.value)throw Error(tr('Informe a chave API n8n.'));
+   const bindings={};
+   for(const row of rows){
+     if(row.mode.value==='existing'){
+       if(!row.id.value.trim())throw Error(tr('Informe o ID de cada credencial existente.'));
+       bindings[row.typ]={mode:'existing',id:row.id.value.trim()};
+     }else{
+       if(!row.secret.value||!row.name.value.trim())throw Error(tr('Informe o nome e o segredo de cada nova credencial.'));
+       bindings[row.typ]={mode:'new',name:row.name.value.trim(),secret:row.secret.value};
+       if(row.header)bindings[row.typ].header=row.header.value.trim();
+     }
+   }
+   if(!confirm(tr('Criar workflow inativo e vincular os conectores nesta instância local? Nenhum fluxo será executado.'))){clearSecrets();return}
+   receipt.textContent=tr('Enviando ao n8n e verificando o rascunho...');
+   try{
+     const r=await sendDraft(draft,{port:Number(port.value),key:key.value,confirmed:true,bindings});
+     receipt.textContent=JSON.stringify(r,null,2);
+     const l=el('a',tr('Abrir rascunho conferido no n8n'),root);l.href=r.url;l.target='_blank';l.rel='noopener noreferrer';
+   } catch(e){receipt.textContent=e.message;throw e} finally{clearSecrets();allowed.checked=false;draft=null;for(const row of rows)row.secret.value=''}
+ },root);
+}
+
+// Vertical workspace of the selected customer; source is the saved editable CCS flow.
+function renderProjectN8n(){
+ if(!p)throw Error('Abra um cliente / projeto cadastrado.');
+ const projectId=p.chat.id,rev=p.rev;panel.replaceChildren();el('h1','Mesas do projeto · '+p.chat.nome);
+ el('p','Cliente '+projectId+' · revisão '+rev+' · este espaço usa os blocos já salvos em Fluxo.');
+ const stages=el('article');el('h2','Mesas e etapas',stages);
+ btn('1 · Clientes e projetos',()=>show(0),stages);btn('2 · Construção do chat / dados',()=>show(1),stages);
+ btn('3 · Fluxograma e blocos',()=>show(3),stages);
+ el('p','4 · Conectores e ações de API (nesta mesa) → 5 · Simulação (dados fictícios) → 6 · Publicação n8n (rascunho inativo e leitura de volta).',stages);
+ const flow=p.chat.flow_v10;
+ if(!flow){el('p','Salve o fluxograma do cliente na mesa Fluxo antes de configurar conectores.');return}
+ const root=flow.nodes.find(n=>n.id===flow.start),leaves=flow.nodes.filter(n=>n.id!==flow.start);
+ if(root?.type!=='menu'||!root.options.length||leaves.some(n=>n.type!=='end'||n.options.length)){
+   el('p','Corte atual: conversa de turno único, menu/roteador direto para blocos finais. Este projeto contém fluxo de vários turnos; não será convertido incorretamente. Edite na mesa Fluxograma.');return
+ }
+ const stored=p.chat.n8n_v32||{channel:'telegram',fallback:leaves[0]?.id,actions:{}};
+ const cfgBox=el('article');el('h2','4 · Conectores deste cliente',cfgBox);
+ el('p','Configure apenas referências e dados não secretos aqui. Tokens e chaves reais são digitados em campo mascarado na etapa de publicação ou reutilizados diretamente do n8n.',cfgBox);
+ const channel=select('Canal deste chat',[['telegram','Telegram'],['webhook','Webhook autenticado']],cfgBox);channel.value=stored.channel;
+ const fallback=select('Bloco para texto sem comando correspondente',leaves.map(n=>[n.id,n.title18||n.id]),cfgBox);fallback.value=stored.fallback;
+ el('p','Rotas da revisão salva: '+root.options.map(o=>o.label+' → '+o.target).join(' | '),cfgBox);
+ const inputs=[];
+ for(const leaf of leaves){
+   const b=el('fieldset',undefined,cfgBox);el('legend',leaf.id+' · '+(leaf.title18||'Bloco final'),b);el('p',leaf.text,b);
+   const a=stored.actions[leaf.id]||{};
+   const kind=select('Ação do bloco '+leaf.id,[['reply','Responder texto do bloco'],['weather','Consultar OpenWeather'],['get_json','GET público / transformar JSON']],b);kind.value=a.kind||'reply';
+   const w=el('div',undefined,b),g=el('div',undefined,b);
+   el('p','Operação GET · destinos oficiais OpenWeather. O texto do bloco admite os campos {city}, {uf}, {temp}, {unit}.',w);
+   const geo=field('URL geocodificação',a.geoUrl||'https://api.openweathermap.org/geo/1.0/direct','input',w);
+   const weather=field('URL clima',a.weatherUrl||'https://api.openweathermap.org/data/2.5/weather','input',w);
+   const units=select('Unidades',[['metric','Celsius'],['imperial','Fahrenheit']],w);units.value=a.params?.units||'metric';
+   const lang=select('Idioma API',[['pt_br','Português'],['en','Inglês']],w);lang.value=a.params?.lang||'pt_br';
+   const limit=field('Limite geocodificação 1–5',String(a.params?.geoLimit||5),'input',w);limit.type='number';limit.min=1;limit.max=5;
+   const decimals=select('Casas decimais',[['0','0'],['1','1'],['2','2']],w);decimals.value=String(a.decimals??0);
+   const invalid=field('Resposta de entrada inválida',a.invalid||'Envie Cidade,UF,BR.','input',w),missing=field('Município não encontrado',a.notFound||'Município não encontrado.','input',w),err=field('Erro da API de clima',a.error||'Consulta indisponível.','input',w);
+   el('p','Consulta GET de dados públicos. Texto do bloco pode usar {value}. Revise DNS, saída de rede e autorização antes de uma execução real.',g);
+   const url=field('URL GET pública',a.url||'','input',g),param=field('Nome do parâmetro de consulta',a.param||'q','input',g),keyfield=field('Campo JSON permitido',a.field||'status','input',g),gerr=field('Resposta de erro GET',a.error||'Consulta indisponível.','input',g);
+   const display=()=>{w.hidden=kind.value!=='weather';g.hidden=kind.value!=='get_json'};kind.onchange=display;display();
+   inputs.push({leaf,kind,geo,weather,units,lang,limit,decimals,invalid,missing,err,url,param,keyfield,gerr});
+ }
+ function config(){
+   const actions={};
+   for(const x of inputs){
+     const k=x.kind.value;
+     if(k==='reply')actions[x.leaf.id]={kind:k};
+     if(k==='weather')actions[x.leaf.id]={kind:k,method:'GET',geoUrl:x.geo.value,weatherUrl:x.weather.value,params:{units:x.units.value,lang:x.lang.value,geoLimit:Number(x.limit.value)},decimals:Number(x.decimals.value),invalid:x.invalid.value,notFound:x.missing.value,error:x.err.value};
+     if(k==='get_json')actions[x.leaf.id]={kind:k,method:'GET',url:x.url.value,param:x.param.value,field:x.keyfield.value,error:x.gerr.value};
+   }
+   return {version:1,channel:channel.value,fallback:fallback.value,actions};
+ }
+ const mark=el('p','Nenhuma chave armazenada no CCS.',cfgBox);
+ let dirty=false;
+ cfgBox.addEventListener('input',()=>{dirty=true;mark.textContent='Alterações não salvas; salve antes de simular ou exportar.'});
+ cfgBox.addEventListener('change',()=>{dirty=true;mark.textContent='Alterações não salvas; salve antes de simular ou exportar.'});
+ btn('Salvar configuração n8n do projeto',async()=>{
+   p=await api('v32_project_n8n_save',{id:projectId,rev:p.rev,config:config()});status('Conectores salvos neste cliente, sem chaves.');renderProjectN8n();
+ },cfgBox);
+ const sampleBox=el('article');el('h2','5 · Simular rota e resposta deste chat',sampleBox);const input=field('Mensagem de simulação','Curitiba,PR,BR','input',sampleBox);
+ const fixture=field('Respostas HTTP fictícias (JSON)',JSON.stringify({geo:{statusCode:200,body:[{name:'Curitiba',state:'Paraná',country:'BR',lat:-25.43,lon:-49.27}]},weather:{statusCode:200,body:{cod:200,sys:{country:'BR'},main:{temp:24.6},coord:{lat:-25.43,lon:-49.27}}},http:{statusCode:200,body:{status:'disponível'}}},null,2),'textarea',sampleBox);fixture.rows=10;
+ const result=el('pre','Aguardando teste fictício; nenhuma solicitação externa.',sampleBox);
+ function guard(){if(dirty||!p.chat.n8n_v32)throw Error('Salve a configuração do cliente antes de continuar.')}
+ btn('Simular este chat',async()=>{guard();result.textContent=JSON.stringify(await api('v32_project_n8n_simulate',{id:projectId,rev:p.rev,message:input.value,fixture:JSON.parse(fixture.value)}),null,2)},sampleBox);
+ const publish=el('article');el('h2','6 · Publicação deste cliente',publish);
+ el('p','Compilação de blocos nativos n8n a partir da revisão salva, confirmação e leitura de volta. Nunca ativa nem executa o fluxo.',publish);
+ const output=el('div',undefined,publish);
+ btn('Compilar fluxograma deste chat',async()=>{
+   guard();const preview=await api('v32_project_n8n_preview',{id:projectId,rev:p.rev});output.replaceChildren();
+   el('p','Revisão '+preview.revision+' · '+preview.workflow.nodes.length+' nós · '+Object.values(preview.workflow.connections).flatMap(c=>c.main.flat()).length+' conexões · inativo',output);
+   el('pre',JSON.stringify({blocos:preview.mapping,conectores:preview.requirements},null,2),output);
+   const native=el('details',undefined,output);el('summary','Fluxo nativo JSON sem credenciais',native);el('pre',JSON.stringify(preview.workflow,null,2),native);
+   btn('Baixar JSON portátil deste projeto',()=>{const a=document.createElement('a');const u=URL.createObjectURL(new Blob([JSON.stringify(preview.workflow,null,2)],{type:'application/json'}));a.href=u;a.download='ccs-'+projectId+'-n8n.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),2000)},output);
+   renderConnectedN8n(output,()=>{guard();if(p.rev!==preview.revision)throw Error('Revisão mudou, compile novamente.');return {workflow:preview.workflow,digest:preview.digest}},(draft,b)=>api('v32_project_n8n_export',{...b,id:projectId,rev:p.rev,digest:draft.digest}),'Exportar este chat para n8n');
+ },publish);
 }

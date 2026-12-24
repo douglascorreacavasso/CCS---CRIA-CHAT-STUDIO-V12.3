@@ -1,0 +1,1420 @@
+{
+  "chat": {
+    "id": "clima-br-telegram",
+    "nome": "Clima BR – Telegram",
+    "tipo": "faq",
+    "dados": {
+      "empresa": {
+        "nome": "Clima BR – Telegram",
+        "fundacao": "",
+        "descricao": "",
+        "cidade": "",
+        "endereco": ""
+      },
+      "produtos": [],
+      "categorias": [],
+      "horarios": [],
+      "contatos": {
+        "telefone": "",
+        "whatsapp": "",
+        "email": "",
+        "instagram": "",
+        "site": "",
+        "endereco": ""
+      },
+      "extras": {
+        "taxa_entrega": "",
+        "pagamento": "",
+        "pedido_minimo": "",
+        "tempo_entrega": ""
+      },
+      "faq": [],
+      "nao_entendido": []
+    },
+    "falas": [
+      {
+        "id": "saudacao",
+        "nome": "Saudação",
+        "texto": "Olá! Aqui é a {empresa}. Qual a sua dúvida?",
+        "acao": "mostrar_menu",
+        "gatilhos": [
+          "oi",
+          "ola",
+          "bom dia",
+          "boa tarde",
+          "boa noite",
+          "menu"
+        ],
+        "link": ""
+      },
+      {
+        "id": "horario",
+        "nome": "Horário",
+        "texto": "Nosso horário de funcionamento:\n{horarios}",
+        "acao": "mostrar_horario",
+        "gatilhos": [
+          "horario",
+          "que horas abre",
+          "que horas fecha",
+          "aberto",
+          "funciona hoje",
+          "abre hoje"
+        ],
+        "link": ""
+      },
+      {
+        "id": "endereco",
+        "nome": "Endereço",
+        "texto": "Estamos em: {endereco}",
+        "acao": "mostrar_endereco",
+        "gatilhos": [
+          "endereco",
+          "onde fica",
+          "localizacao",
+          "onde voces ficam",
+          "como chegar"
+        ],
+        "link": ""
+      },
+      {
+        "id": "contato",
+        "nome": "Contato",
+        "texto": "Telefone: {telefone}\nWhatsApp: {whatsapp}\nInstagram: {instagram}",
+        "acao": "mostrar_contato",
+        "gatilhos": [
+          "telefone",
+          "contato",
+          "numero",
+          "instagram",
+          "email"
+        ],
+        "link": ""
+      },
+      {
+        "id": "humano",
+        "nome": "Falar com uma pessoa",
+        "texto": "Vou chamar uma pessoa da equipe para falar com você. Se preferir, ligue {telefone}.",
+        "acao": "encaminhar_humano",
+        "gatilhos": [
+          "atendente",
+          "humano",
+          "pessoa",
+          "falar com alguem",
+          "gerente",
+          "reclamar"
+        ],
+        "link": ""
+      },
+      {
+        "id": "duvidas",
+        "nome": "Dúvidas frequentes",
+        "texto": "Escolha a sua dúvida:",
+        "acao": "responder_faq",
+        "gatilhos": [
+          "duvida",
+          "pergunta",
+          "ajuda"
+        ],
+        "link": ""
+      },
+      {
+        "id": "nao_entendi",
+        "nome": "Quando não entende",
+        "texto": "Desculpe, não entendi. 😅 Escolha uma das opções:",
+        "acao": "mostrar_menu",
+        "gatilhos": [],
+        "link": ""
+      }
+    ],
+    "apresentacoes": [],
+    "versao_atual": 6,
+    "flow_v10": {
+      "start": "inicio",
+      "trigger": "consulta de atendimento",
+      "nodes": [
+        {
+          "id": "inicio",
+          "type": "menu",
+          "text": "Escolha uma consulta.",
+          "options": [
+            {
+              "label": "/start",
+              "target": "bem_vindo"
+            },
+            {
+              "label": "/help",
+              "target": "ajuda"
+            },
+            {
+              "label": "Cidade,UF,BR",
+              "target": "clima"
+            },
+            {
+              "label": "sobre",
+              "target": "sobre"
+            }
+          ]
+        },
+        {
+          "id": "bem_vindo",
+          "type": "end",
+          "text": "Olá! Clima brasileiro, agora com novas instruções.",
+          "options": []
+        },
+        {
+          "id": "ajuda",
+          "type": "end",
+          "text": "Exemplo: Curitiba,PR,BR",
+          "options": []
+        },
+        {
+          "id": "clima",
+          "type": "end",
+          "text": "🌤️ Temperatura em {city}, {uf}: {temp}{unit}.",
+          "options": []
+        },
+        {
+          "id": "sobre",
+          "type": "end",
+          "text": "Projeto acadêmico de clima.",
+          "options": []
+        }
+      ],
+      "auto_start": true
+    },
+    "n8n_v32": {
+      "version": 1,
+      "channel": "telegram",
+      "fallback": "clima",
+      "actions": {
+        "bem_vindo": {
+          "kind": "reply"
+        },
+        "ajuda": {
+          "kind": "reply"
+        },
+        "clima": {
+          "kind": "weather",
+          "method": "GET",
+          "geoUrl": "https://api.openweathermap.org/geo/1.0/direct",
+          "weatherUrl": "https://api.openweathermap.org/data/2.5/weather",
+          "params": {
+            "units": "metric",
+            "lang": "pt_br",
+            "geoLimit": 5
+          },
+          "decimals": 2,
+          "invalid": "Envie Cidade,UF,BR.",
+          "notFound": "Município não encontrado.",
+          "error": "Serviço de clima indisponível."
+        },
+        "sobre": {
+          "kind": "reply"
+        }
+      }
+    }
+  },
+  "rev": 6,
+  "cenarios": [],
+  "instalacoes": [],
+  "provas": null,
+  "historico": [
+    {
+      "rev": 1,
+      "data": "2026-12-24T06:00:47.978626+00:00",
+      "motivo": "Alteração de configuração",
+      "estado": {
+        "chat": {
+          "id": "clima-br-telegram",
+          "nome": "Clima BR – Telegram",
+          "tipo": "faq",
+          "dados": {
+            "empresa": {
+              "nome": "Clima BR – Telegram",
+              "fundacao": "",
+              "descricao": "",
+              "cidade": "",
+              "endereco": ""
+            },
+            "produtos": [],
+            "categorias": [],
+            "horarios": [],
+            "contatos": {
+              "telefone": "",
+              "whatsapp": "",
+              "email": "",
+              "instagram": "",
+              "site": "",
+              "endereco": ""
+            },
+            "extras": {
+              "taxa_entrega": "",
+              "pagamento": "",
+              "pedido_minimo": "",
+              "tempo_entrega": ""
+            },
+            "faq": [],
+            "nao_entendido": []
+          },
+          "falas": [
+            {
+              "id": "saudacao",
+              "nome": "Saudação",
+              "texto": "Olá! Aqui é a {empresa}. Qual a sua dúvida?",
+              "acao": "mostrar_menu",
+              "gatilhos": [
+                "oi",
+                "ola",
+                "bom dia",
+                "boa tarde",
+                "boa noite",
+                "menu"
+              ],
+              "link": ""
+            },
+            {
+              "id": "horario",
+              "nome": "Horário",
+              "texto": "Nosso horário de funcionamento:\n{horarios}",
+              "acao": "mostrar_horario",
+              "gatilhos": [
+                "horario",
+                "que horas abre",
+                "que horas fecha",
+                "aberto",
+                "funciona hoje",
+                "abre hoje"
+              ],
+              "link": ""
+            },
+            {
+              "id": "endereco",
+              "nome": "Endereço",
+              "texto": "Estamos em: {endereco}",
+              "acao": "mostrar_endereco",
+              "gatilhos": [
+                "endereco",
+                "onde fica",
+                "localizacao",
+                "onde voces ficam",
+                "como chegar"
+              ],
+              "link": ""
+            },
+            {
+              "id": "contato",
+              "nome": "Contato",
+              "texto": "Telefone: {telefone}\nWhatsApp: {whatsapp}\nInstagram: {instagram}",
+              "acao": "mostrar_contato",
+              "gatilhos": [
+                "telefone",
+                "contato",
+                "numero",
+                "instagram",
+                "email"
+              ],
+              "link": ""
+            },
+            {
+              "id": "humano",
+              "nome": "Falar com uma pessoa",
+              "texto": "Vou chamar uma pessoa da equipe para falar com você. Se preferir, ligue {telefone}.",
+              "acao": "encaminhar_humano",
+              "gatilhos": [
+                "atendente",
+                "humano",
+                "pessoa",
+                "falar com alguem",
+                "gerente",
+                "reclamar"
+              ],
+              "link": ""
+            },
+            {
+              "id": "duvidas",
+              "nome": "Dúvidas frequentes",
+              "texto": "Escolha a sua dúvida:",
+              "acao": "responder_faq",
+              "gatilhos": [
+                "duvida",
+                "pergunta",
+                "ajuda"
+              ],
+              "link": ""
+            },
+            {
+              "id": "nao_entendi",
+              "nome": "Quando não entende",
+              "texto": "Desculpe, não entendi. 😅 Escolha uma das opções:",
+              "acao": "mostrar_menu",
+              "gatilhos": [],
+              "link": ""
+            }
+          ],
+          "apresentacoes": [],
+          "versao_atual": 1
+        },
+        "cenarios": []
+      }
+    },
+    {
+      "rev": 2,
+      "data": "2026-12-24T06:00:48.001267+00:00",
+      "motivo": "Fluxo visual V12.6",
+      "estado": {
+        "chat": {
+          "id": "clima-br-telegram",
+          "nome": "Clima BR – Telegram",
+          "tipo": "faq",
+          "dados": {
+            "empresa": {
+              "nome": "Clima BR – Telegram",
+              "fundacao": "",
+              "descricao": "",
+              "cidade": "",
+              "endereco": ""
+            },
+            "produtos": [],
+            "categorias": [],
+            "horarios": [],
+            "contatos": {
+              "telefone": "",
+              "whatsapp": "",
+              "email": "",
+              "instagram": "",
+              "site": "",
+              "endereco": ""
+            },
+            "extras": {
+              "taxa_entrega": "",
+              "pagamento": "",
+              "pedido_minimo": "",
+              "tempo_entrega": ""
+            },
+            "faq": [],
+            "nao_entendido": []
+          },
+          "falas": [
+            {
+              "id": "saudacao",
+              "nome": "Saudação",
+              "texto": "Olá! Aqui é a {empresa}. Qual a sua dúvida?",
+              "acao": "mostrar_menu",
+              "gatilhos": [
+                "oi",
+                "ola",
+                "bom dia",
+                "boa tarde",
+                "boa noite",
+                "menu"
+              ],
+              "link": ""
+            },
+            {
+              "id": "horario",
+              "nome": "Horário",
+              "texto": "Nosso horário de funcionamento:\n{horarios}",
+              "acao": "mostrar_horario",
+              "gatilhos": [
+                "horario",
+                "que horas abre",
+                "que horas fecha",
+                "aberto",
+                "funciona hoje",
+                "abre hoje"
+              ],
+              "link": ""
+            },
+            {
+              "id": "endereco",
+              "nome": "Endereço",
+              "texto": "Estamos em: {endereco}",
+              "acao": "mostrar_endereco",
+              "gatilhos": [
+                "endereco",
+                "onde fica",
+                "localizacao",
+                "onde voces ficam",
+                "como chegar"
+              ],
+              "link": ""
+            },
+            {
+              "id": "contato",
+              "nome": "Contato",
+              "texto": "Telefone: {telefone}\nWhatsApp: {whatsapp}\nInstagram: {instagram}",
+              "acao": "mostrar_contato",
+              "gatilhos": [
+                "telefone",
+                "contato",
+                "numero",
+                "instagram",
+                "email"
+              ],
+              "link": ""
+            },
+            {
+              "id": "humano",
+              "nome": "Falar com uma pessoa",
+              "texto": "Vou chamar uma pessoa da equipe para falar com você. Se preferir, ligue {telefone}.",
+              "acao": "encaminhar_humano",
+              "gatilhos": [
+                "atendente",
+                "humano",
+                "pessoa",
+                "falar com alguem",
+                "gerente",
+                "reclamar"
+              ],
+              "link": ""
+            },
+            {
+              "id": "duvidas",
+              "nome": "Dúvidas frequentes",
+              "texto": "Escolha a sua dúvida:",
+              "acao": "responder_faq",
+              "gatilhos": [
+                "duvida",
+                "pergunta",
+                "ajuda"
+              ],
+              "link": ""
+            },
+            {
+              "id": "nao_entendi",
+              "nome": "Quando não entende",
+              "texto": "Desculpe, não entendi. 😅 Escolha uma das opções:",
+              "acao": "mostrar_menu",
+              "gatilhos": [],
+              "link": ""
+            }
+          ],
+          "apresentacoes": [],
+          "versao_atual": 2,
+          "flow_v10": {
+            "start": "inicio",
+            "trigger": "consulta de atendimento",
+            "nodes": [
+              {
+                "id": "inicio",
+                "type": "menu",
+                "text": "Escolha uma consulta.",
+                "options": [
+                  {
+                    "label": "/start",
+                    "target": "bem_vindo"
+                  },
+                  {
+                    "label": "/help",
+                    "target": "ajuda"
+                  },
+                  {
+                    "label": "Cidade,UF,BR",
+                    "target": "clima"
+                  }
+                ]
+              },
+              {
+                "id": "bem_vindo",
+                "type": "end",
+                "text": "Olá! Sou Clima BR. Envie uma cidade com UF.",
+                "options": []
+              },
+              {
+                "id": "ajuda",
+                "type": "end",
+                "text": "Exemplo: Curitiba,PR,BR",
+                "options": []
+              },
+              {
+                "id": "clima",
+                "type": "end",
+                "text": "🌤️ Temperatura em {city}, {uf}: {temp}{unit}.",
+                "options": []
+              }
+            ],
+            "auto_start": true
+          }
+        },
+        "cenarios": []
+      }
+    },
+    {
+      "rev": 3,
+      "data": "2026-12-24T06:00:48.073613+00:00",
+      "motivo": "Conectores n8n do projeto",
+      "estado": {
+        "chat": {
+          "id": "clima-br-telegram",
+          "nome": "Clima BR – Telegram",
+          "tipo": "faq",
+          "dados": {
+            "empresa": {
+              "nome": "Clima BR – Telegram",
+              "fundacao": "",
+              "descricao": "",
+              "cidade": "",
+              "endereco": ""
+            },
+            "produtos": [],
+            "categorias": [],
+            "horarios": [],
+            "contatos": {
+              "telefone": "",
+              "whatsapp": "",
+              "email": "",
+              "instagram": "",
+              "site": "",
+              "endereco": ""
+            },
+            "extras": {
+              "taxa_entrega": "",
+              "pagamento": "",
+              "pedido_minimo": "",
+              "tempo_entrega": ""
+            },
+            "faq": [],
+            "nao_entendido": []
+          },
+          "falas": [
+            {
+              "id": "saudacao",
+              "nome": "Saudação",
+              "texto": "Olá! Aqui é a {empresa}. Qual a sua dúvida?",
+              "acao": "mostrar_menu",
+              "gatilhos": [
+                "oi",
+                "ola",
+                "bom dia",
+                "boa tarde",
+                "boa noite",
+                "menu"
+              ],
+              "link": ""
+            },
+            {
+              "id": "horario",
+              "nome": "Horário",
+              "texto": "Nosso horário de funcionamento:\n{horarios}",
+              "acao": "mostrar_horario",
+              "gatilhos": [
+                "horario",
+                "que horas abre",
+                "que horas fecha",
+                "aberto",
+                "funciona hoje",
+                "abre hoje"
+              ],
+              "link": ""
+            },
+            {
+              "id": "endereco",
+              "nome": "Endereço",
+              "texto": "Estamos em: {endereco}",
+              "acao": "mostrar_endereco",
+              "gatilhos": [
+                "endereco",
+                "onde fica",
+                "localizacao",
+                "onde voces ficam",
+                "como chegar"
+              ],
+              "link": ""
+            },
+            {
+              "id": "contato",
+              "nome": "Contato",
+              "texto": "Telefone: {telefone}\nWhatsApp: {whatsapp}\nInstagram: {instagram}",
+              "acao": "mostrar_contato",
+              "gatilhos": [
+                "telefone",
+                "contato",
+                "numero",
+                "instagram",
+                "email"
+              ],
+              "link": ""
+            },
+            {
+              "id": "humano",
+              "nome": "Falar com uma pessoa",
+              "texto": "Vou chamar uma pessoa da equipe para falar com você. Se preferir, ligue {telefone}.",
+              "acao": "encaminhar_humano",
+              "gatilhos": [
+                "atendente",
+                "humano",
+                "pessoa",
+                "falar com alguem",
+                "gerente",
+                "reclamar"
+              ],
+              "link": ""
+            },
+            {
+              "id": "duvidas",
+              "nome": "Dúvidas frequentes",
+              "texto": "Escolha a sua dúvida:",
+              "acao": "responder_faq",
+              "gatilhos": [
+                "duvida",
+                "pergunta",
+                "ajuda"
+              ],
+              "link": ""
+            },
+            {
+              "id": "nao_entendi",
+              "nome": "Quando não entende",
+              "texto": "Desculpe, não entendi. 😅 Escolha uma das opções:",
+              "acao": "mostrar_menu",
+              "gatilhos": [],
+              "link": ""
+            }
+          ],
+          "apresentacoes": [],
+          "versao_atual": 3,
+          "flow_v10": {
+            "start": "inicio",
+            "trigger": "consulta de atendimento",
+            "nodes": [
+              {
+                "id": "inicio",
+                "type": "menu",
+                "text": "Escolha uma consulta.",
+                "options": [
+                  {
+                    "label": "/start",
+                    "target": "bem_vindo"
+                  },
+                  {
+                    "label": "/help",
+                    "target": "ajuda"
+                  },
+                  {
+                    "label": "Cidade,UF,BR",
+                    "target": "clima"
+                  }
+                ]
+              },
+              {
+                "id": "bem_vindo",
+                "type": "end",
+                "text": "Olá! Sou Clima BR. Envie uma cidade com UF.",
+                "options": []
+              },
+              {
+                "id": "ajuda",
+                "type": "end",
+                "text": "Exemplo: Curitiba,PR,BR",
+                "options": []
+              },
+              {
+                "id": "clima",
+                "type": "end",
+                "text": "🌤️ Temperatura em {city}, {uf}: {temp}{unit}.",
+                "options": []
+              }
+            ],
+            "auto_start": true
+          },
+          "n8n_v32": {
+            "version": 1,
+            "channel": "telegram",
+            "fallback": "clima",
+            "actions": {
+              "bem_vindo": {
+                "kind": "reply"
+              },
+              "ajuda": {
+                "kind": "reply"
+              },
+              "clima": {
+                "kind": "weather",
+                "method": "GET",
+                "geoUrl": "https://api.openweathermap.org/geo/1.0/direct",
+                "weatherUrl": "https://api.openweathermap.org/data/2.5/weather",
+                "params": {
+                  "units": "metric",
+                  "lang": "pt_br",
+                  "geoLimit": 5
+                },
+                "decimals": 0,
+                "invalid": "Envie Cidade,UF,BR.",
+                "notFound": "Município não encontrado.",
+                "error": "Serviço de clima indisponível."
+              }
+            }
+          }
+        },
+        "cenarios": []
+      }
+    },
+    {
+      "rev": 4,
+      "data": "2026-12-24T06:00:48.729385+00:00",
+      "motivo": "Fluxo visual V12.6",
+      "estado": {
+        "chat": {
+          "id": "clima-br-telegram",
+          "nome": "Clima BR – Telegram",
+          "tipo": "faq",
+          "dados": {
+            "empresa": {
+              "nome": "Clima BR – Telegram",
+              "fundacao": "",
+              "descricao": "",
+              "cidade": "",
+              "endereco": ""
+            },
+            "produtos": [],
+            "categorias": [],
+            "horarios": [],
+            "contatos": {
+              "telefone": "",
+              "whatsapp": "",
+              "email": "",
+              "instagram": "",
+              "site": "",
+              "endereco": ""
+            },
+            "extras": {
+              "taxa_entrega": "",
+              "pagamento": "",
+              "pedido_minimo": "",
+              "tempo_entrega": ""
+            },
+            "faq": [],
+            "nao_entendido": []
+          },
+          "falas": [
+            {
+              "id": "saudacao",
+              "nome": "Saudação",
+              "texto": "Olá! Aqui é a {empresa}. Qual a sua dúvida?",
+              "acao": "mostrar_menu",
+              "gatilhos": [
+                "oi",
+                "ola",
+                "bom dia",
+                "boa tarde",
+                "boa noite",
+                "menu"
+              ],
+              "link": ""
+            },
+            {
+              "id": "horario",
+              "nome": "Horário",
+              "texto": "Nosso horário de funcionamento:\n{horarios}",
+              "acao": "mostrar_horario",
+              "gatilhos": [
+                "horario",
+                "que horas abre",
+                "que horas fecha",
+                "aberto",
+                "funciona hoje",
+                "abre hoje"
+              ],
+              "link": ""
+            },
+            {
+              "id": "endereco",
+              "nome": "Endereço",
+              "texto": "Estamos em: {endereco}",
+              "acao": "mostrar_endereco",
+              "gatilhos": [
+                "endereco",
+                "onde fica",
+                "localizacao",
+                "onde voces ficam",
+                "como chegar"
+              ],
+              "link": ""
+            },
+            {
+              "id": "contato",
+              "nome": "Contato",
+              "texto": "Telefone: {telefone}\nWhatsApp: {whatsapp}\nInstagram: {instagram}",
+              "acao": "mostrar_contato",
+              "gatilhos": [
+                "telefone",
+                "contato",
+                "numero",
+                "instagram",
+                "email"
+              ],
+              "link": ""
+            },
+            {
+              "id": "humano",
+              "nome": "Falar com uma pessoa",
+              "texto": "Vou chamar uma pessoa da equipe para falar com você. Se preferir, ligue {telefone}.",
+              "acao": "encaminhar_humano",
+              "gatilhos": [
+                "atendente",
+                "humano",
+                "pessoa",
+                "falar com alguem",
+                "gerente",
+                "reclamar"
+              ],
+              "link": ""
+            },
+            {
+              "id": "duvidas",
+              "nome": "Dúvidas frequentes",
+              "texto": "Escolha a sua dúvida:",
+              "acao": "responder_faq",
+              "gatilhos": [
+                "duvida",
+                "pergunta",
+                "ajuda"
+              ],
+              "link": ""
+            },
+            {
+              "id": "nao_entendi",
+              "nome": "Quando não entende",
+              "texto": "Desculpe, não entendi. 😅 Escolha uma das opções:",
+              "acao": "mostrar_menu",
+              "gatilhos": [],
+              "link": ""
+            }
+          ],
+          "apresentacoes": [],
+          "versao_atual": 4,
+          "flow_v10": {
+            "start": "inicio",
+            "trigger": "consulta de atendimento",
+            "nodes": [
+              {
+                "id": "inicio",
+                "type": "menu",
+                "text": "Escolha uma consulta.",
+                "options": [
+                  {
+                    "label": "/start",
+                    "target": "bem_vindo"
+                  },
+                  {
+                    "label": "/help",
+                    "target": "ajuda"
+                  },
+                  {
+                    "label": "Cidade,UF,BR",
+                    "target": "clima"
+                  },
+                  {
+                    "label": "sobre",
+                    "target": "sobre"
+                  }
+                ]
+              },
+              {
+                "id": "bem_vindo",
+                "type": "end",
+                "text": "Olá! Clima brasileiro, agora com novas instruções.",
+                "options": []
+              },
+              {
+                "id": "ajuda",
+                "type": "end",
+                "text": "Exemplo: Curitiba,PR,BR",
+                "options": []
+              },
+              {
+                "id": "clima",
+                "type": "end",
+                "text": "🌤️ Temperatura em {city}, {uf}: {temp}{unit}.",
+                "options": []
+              },
+              {
+                "id": "sobre",
+                "type": "end",
+                "text": "Projeto acadêmico de clima.",
+                "options": []
+              }
+            ],
+            "auto_start": true
+          },
+          "n8n_v32": {
+            "version": 1,
+            "channel": "telegram",
+            "fallback": "clima",
+            "actions": {
+              "bem_vindo": {
+                "kind": "reply"
+              },
+              "ajuda": {
+                "kind": "reply"
+              },
+              "clima": {
+                "kind": "weather",
+                "method": "GET",
+                "geoUrl": "https://api.openweathermap.org/geo/1.0/direct",
+                "weatherUrl": "https://api.openweathermap.org/data/2.5/weather",
+                "params": {
+                  "units": "metric",
+                  "lang": "pt_br",
+                  "geoLimit": 5
+                },
+                "decimals": 0,
+                "invalid": "Envie Cidade,UF,BR.",
+                "notFound": "Município não encontrado.",
+                "error": "Serviço de clima indisponível."
+              }
+            }
+          }
+        },
+        "cenarios": []
+      }
+    },
+    {
+      "rev": 5,
+      "data": "2026-12-24T06:00:48.801540+00:00",
+      "motivo": "Conectores n8n do projeto",
+      "estado": {
+        "chat": {
+          "id": "clima-br-telegram",
+          "nome": "Clima BR – Telegram",
+          "tipo": "faq",
+          "dados": {
+            "empresa": {
+              "nome": "Clima BR – Telegram",
+              "fundacao": "",
+              "descricao": "",
+              "cidade": "",
+              "endereco": ""
+            },
+            "produtos": [],
+            "categorias": [],
+            "horarios": [],
+            "contatos": {
+              "telefone": "",
+              "whatsapp": "",
+              "email": "",
+              "instagram": "",
+              "site": "",
+              "endereco": ""
+            },
+            "extras": {
+              "taxa_entrega": "",
+              "pagamento": "",
+              "pedido_minimo": "",
+              "tempo_entrega": ""
+            },
+            "faq": [],
+            "nao_entendido": []
+          },
+          "falas": [
+            {
+              "id": "saudacao",
+              "nome": "Saudação",
+              "texto": "Olá! Aqui é a {empresa}. Qual a sua dúvida?",
+              "acao": "mostrar_menu",
+              "gatilhos": [
+                "oi",
+                "ola",
+                "bom dia",
+                "boa tarde",
+                "boa noite",
+                "menu"
+              ],
+              "link": ""
+            },
+            {
+              "id": "horario",
+              "nome": "Horário",
+              "texto": "Nosso horário de funcionamento:\n{horarios}",
+              "acao": "mostrar_horario",
+              "gatilhos": [
+                "horario",
+                "que horas abre",
+                "que horas fecha",
+                "aberto",
+                "funciona hoje",
+                "abre hoje"
+              ],
+              "link": ""
+            },
+            {
+              "id": "endereco",
+              "nome": "Endereço",
+              "texto": "Estamos em: {endereco}",
+              "acao": "mostrar_endereco",
+              "gatilhos": [
+                "endereco",
+                "onde fica",
+                "localizacao",
+                "onde voces ficam",
+                "como chegar"
+              ],
+              "link": ""
+            },
+            {
+              "id": "contato",
+              "nome": "Contato",
+              "texto": "Telefone: {telefone}\nWhatsApp: {whatsapp}\nInstagram: {instagram}",
+              "acao": "mostrar_contato",
+              "gatilhos": [
+                "telefone",
+                "contato",
+                "numero",
+                "instagram",
+                "email"
+              ],
+              "link": ""
+            },
+            {
+              "id": "humano",
+              "nome": "Falar com uma pessoa",
+              "texto": "Vou chamar uma pessoa da equipe para falar com você. Se preferir, ligue {telefone}.",
+              "acao": "encaminhar_humano",
+              "gatilhos": [
+                "atendente",
+                "humano",
+                "pessoa",
+                "falar com alguem",
+                "gerente",
+                "reclamar"
+              ],
+              "link": ""
+            },
+            {
+              "id": "duvidas",
+              "nome": "Dúvidas frequentes",
+              "texto": "Escolha a sua dúvida:",
+              "acao": "responder_faq",
+              "gatilhos": [
+                "duvida",
+                "pergunta",
+                "ajuda"
+              ],
+              "link": ""
+            },
+            {
+              "id": "nao_entendi",
+              "nome": "Quando não entende",
+              "texto": "Desculpe, não entendi. 😅 Escolha uma das opções:",
+              "acao": "mostrar_menu",
+              "gatilhos": [],
+              "link": ""
+            }
+          ],
+          "apresentacoes": [],
+          "versao_atual": 5,
+          "flow_v10": {
+            "start": "inicio",
+            "trigger": "consulta de atendimento",
+            "nodes": [
+              {
+                "id": "inicio",
+                "type": "menu",
+                "text": "Escolha uma consulta.",
+                "options": [
+                  {
+                    "label": "/start",
+                    "target": "bem_vindo"
+                  },
+                  {
+                    "label": "/help",
+                    "target": "ajuda"
+                  },
+                  {
+                    "label": "Cidade,UF,BR",
+                    "target": "clima"
+                  },
+                  {
+                    "label": "sobre",
+                    "target": "sobre"
+                  }
+                ]
+              },
+              {
+                "id": "bem_vindo",
+                "type": "end",
+                "text": "Olá! Clima brasileiro, agora com novas instruções.",
+                "options": []
+              },
+              {
+                "id": "ajuda",
+                "type": "end",
+                "text": "Exemplo: Curitiba,PR,BR",
+                "options": []
+              },
+              {
+                "id": "clima",
+                "type": "end",
+                "text": "🌤️ Temperatura em {city}, {uf}: {temp}{unit}.",
+                "options": []
+              },
+              {
+                "id": "sobre",
+                "type": "end",
+                "text": "Projeto acadêmico de clima.",
+                "options": []
+              }
+            ],
+            "auto_start": true
+          },
+          "n8n_v32": {
+            "version": 1,
+            "channel": "telegram",
+            "fallback": "clima",
+            "actions": {
+              "bem_vindo": {
+                "kind": "reply"
+              },
+              "ajuda": {
+                "kind": "reply"
+              },
+              "clima": {
+                "kind": "weather",
+                "method": "GET",
+                "geoUrl": "https://api.openweathermap.org/geo/1.0/direct",
+                "weatherUrl": "https://api.openweathermap.org/data/2.5/weather",
+                "params": {
+                  "units": "metric",
+                  "lang": "pt_br",
+                  "geoLimit": 5
+                },
+                "decimals": 1,
+                "invalid": "Envie Cidade,UF,BR.",
+                "notFound": "Município não encontrado.",
+                "error": "Serviço de clima indisponível."
+              },
+              "sobre": {
+                "kind": "reply"
+              }
+            }
+          }
+        },
+        "cenarios": []
+      }
+    },
+    {
+      "rev": 6,
+      "data": "2026-12-24T06:00:51.073658+00:00",
+      "motivo": "Conectores n8n do projeto",
+      "estado": {
+        "chat": {
+          "id": "clima-br-telegram",
+          "nome": "Clima BR – Telegram",
+          "tipo": "faq",
+          "dados": {
+            "empresa": {
+              "nome": "Clima BR – Telegram",
+              "fundacao": "",
+              "descricao": "",
+              "cidade": "",
+              "endereco": ""
+            },
+            "produtos": [],
+            "categorias": [],
+            "horarios": [],
+            "contatos": {
+              "telefone": "",
+              "whatsapp": "",
+              "email": "",
+              "instagram": "",
+              "site": "",
+              "endereco": ""
+            },
+            "extras": {
+              "taxa_entrega": "",
+              "pagamento": "",
+              "pedido_minimo": "",
+              "tempo_entrega": ""
+            },
+            "faq": [],
+            "nao_entendido": []
+          },
+          "falas": [
+            {
+              "id": "saudacao",
+              "nome": "Saudação",
+              "texto": "Olá! Aqui é a {empresa}. Qual a sua dúvida?",
+              "acao": "mostrar_menu",
+              "gatilhos": [
+                "oi",
+                "ola",
+                "bom dia",
+                "boa tarde",
+                "boa noite",
+                "menu"
+              ],
+              "link": ""
+            },
+            {
+              "id": "horario",
+              "nome": "Horário",
+              "texto": "Nosso horário de funcionamento:\n{horarios}",
+              "acao": "mostrar_horario",
+              "gatilhos": [
+                "horario",
+                "que horas abre",
+                "que horas fecha",
+                "aberto",
+                "funciona hoje",
+                "abre hoje"
+              ],
+              "link": ""
+            },
+            {
+              "id": "endereco",
+              "nome": "Endereço",
+              "texto": "Estamos em: {endereco}",
+              "acao": "mostrar_endereco",
+              "gatilhos": [
+                "endereco",
+                "onde fica",
+                "localizacao",
+                "onde voces ficam",
+                "como chegar"
+              ],
+              "link": ""
+            },
+            {
+              "id": "contato",
+              "nome": "Contato",
+              "texto": "Telefone: {telefone}\nWhatsApp: {whatsapp}\nInstagram: {instagram}",
+              "acao": "mostrar_contato",
+              "gatilhos": [
+                "telefone",
+                "contato",
+                "numero",
+                "instagram",
+                "email"
+              ],
+              "link": ""
+            },
+            {
+              "id": "humano",
+              "nome": "Falar com uma pessoa",
+              "texto": "Vou chamar uma pessoa da equipe para falar com você. Se preferir, ligue {telefone}.",
+              "acao": "encaminhar_humano",
+              "gatilhos": [
+                "atendente",
+                "humano",
+                "pessoa",
+                "falar com alguem",
+                "gerente",
+                "reclamar"
+              ],
+              "link": ""
+            },
+            {
+              "id": "duvidas",
+              "nome": "Dúvidas frequentes",
+              "texto": "Escolha a sua dúvida:",
+              "acao": "responder_faq",
+              "gatilhos": [
+                "duvida",
+                "pergunta",
+                "ajuda"
+              ],
+              "link": ""
+            },
+            {
+              "id": "nao_entendi",
+              "nome": "Quando não entende",
+              "texto": "Desculpe, não entendi. 😅 Escolha uma das opções:",
+              "acao": "mostrar_menu",
+              "gatilhos": [],
+              "link": ""
+            }
+          ],
+          "apresentacoes": [],
+          "versao_atual": 6,
+          "flow_v10": {
+            "start": "inicio",
+            "trigger": "consulta de atendimento",
+            "nodes": [
+              {
+                "id": "inicio",
+                "type": "menu",
+                "text": "Escolha uma consulta.",
+                "options": [
+                  {
+                    "label": "/start",
+                    "target": "bem_vindo"
+                  },
+                  {
+                    "label": "/help",
+                    "target": "ajuda"
+                  },
+                  {
+                    "label": "Cidade,UF,BR",
+                    "target": "clima"
+                  },
+                  {
+                    "label": "sobre",
+                    "target": "sobre"
+                  }
+                ]
+              },
+              {
+                "id": "bem_vindo",
+                "type": "end",
+                "text": "Olá! Clima brasileiro, agora com novas instruções.",
+                "options": []
+              },
+              {
+                "id": "ajuda",
+                "type": "end",
+                "text": "Exemplo: Curitiba,PR,BR",
+                "options": []
+              },
+              {
+                "id": "clima",
+                "type": "end",
+                "text": "🌤️ Temperatura em {city}, {uf}: {temp}{unit}.",
+                "options": []
+              },
+              {
+                "id": "sobre",
+                "type": "end",
+                "text": "Projeto acadêmico de clima.",
+                "options": []
+              }
+            ],
+            "auto_start": true
+          },
+          "n8n_v32": {
+            "version": 1,
+            "channel": "telegram",
+            "fallback": "clima",
+            "actions": {
+              "bem_vindo": {
+                "kind": "reply"
+              },
+              "ajuda": {
+                "kind": "reply"
+              },
+              "clima": {
+                "kind": "weather",
+                "method": "GET",
+                "geoUrl": "https://api.openweathermap.org/geo/1.0/direct",
+                "weatherUrl": "https://api.openweathermap.org/data/2.5/weather",
+                "params": {
+                  "units": "metric",
+                  "lang": "pt_br",
+                  "geoLimit": 5
+                },
+                "decimals": 2,
+                "invalid": "Envie Cidade,UF,BR.",
+                "notFound": "Município não encontrado.",
+                "error": "Serviço de clima indisponível."
+              },
+              "sobre": {
+                "kind": "reply"
+              }
+            }
+          }
+        },
+        "cenarios": []
+      }
+    }
+  ],
+  "layout_v11": {}
+}

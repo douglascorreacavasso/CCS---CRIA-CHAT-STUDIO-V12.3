@@ -114,6 +114,7 @@ def dispatch(a,b):
   if guide is not None:data['guide']=guide
   f.parent.mkdir(parents=True,exist_ok=True);tmp=f.with_suffix('.tmp');tmp.write_text(json.dumps(data),encoding='utf-8');tmp.replace(f);return data
  if a in ('growth_meta','growth_quote','growth_interview'): return growth.handle(sys.modules[__name__],a,b)
+ if a=='v32_project_n8n_capability': return {'version':1,'scope':'saved-ccs-client-single-turn','secrets_in_project':False,'supported_channels':['telegram','webhook']}
  if a=='meta': return {'tipos':TIPOS,'destinos':DESTINOS,'clientes':[{'id':p.stem,'nome':load(p.stem)['chat']['nome']} for p in sorted(ROOT.glob('*.json'))]}
  if a=='analisar': return analisar(b['texto'])
  if a=='criar':
@@ -123,6 +124,9 @@ def dispatch(a,b):
  p=load(b['id']); c=p['chat']
  if a=='abrir': return p
  if b.get('rev')!=p['rev']: raise ValueError('Revisão desatualizada; reabra o cliente')
+ if a.startswith("v32_project_n8n_"):
+  import studio_project_n8n
+  return studio_project_n8n.handle(sys.modules[__name__],a,b,p)
  if a=="v16_flow":return workspace.save_flow(sys.modules[__name__],p,b)
  if a=="v15_qualify":return release.qualify(sys.modules[__name__],p,b)
  if a=="v15_revision":return release.revise(sys.modules[__name__],p,b)

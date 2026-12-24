@@ -1,0 +1,184 @@
+"""Real CCS customer API, real persisted project revisions, local n8n REST fixture.
+No real bot, user data, external requests, Docker, activation, or installed app modifications.
+"""
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from http.server import ThreadingHTTPServer,BaseHTTPRequestHandler
+from types import SimpleNamespace
+import copy,http.client,json,os,re,subprocess,sys,threading,urllib.request,urllib.error
+ROOT=Path(__file__).resolve().parents[2]; SRC=ROOT/"PROGRAMA_V1";sys.path.insert(0,str(SRC))
+import studio_n8n_connected as N
+CHECKS=[]
+def ck(v,msg):assert v,msg;CHECKS.append(msg)
+KEY="fixture-only-api-key"
+SECRETS={"telegramApi":"123456789:"+"A"*35,"httpQueryAuth":"0123456789abcdef0123456789abcdef","httpHeaderAuth":"fixture-header-value-only"}
+creds={};workflows={};requests=[]
+class N8N(BaseHTTPRequestHandler):
+    def log_message(self,*args):pass
+    def reply(self,d,status=200):
+        b=json.dumps(d).encode();self.send_response(status);self.send_header("Content-Type","application/json");self.send_header("Content-Length",str(len(b)));self.end_headers();self.wfile.write(b)
+    def do_GET(self):
+        assert self.headers["X-N8N-API-KEY"]==KEY;requests.append(("GET",self.path))
+        if self.path.startswith("/api/v1/credentials?"):return self.reply({"data":list(creds.values()),"nextCursor":None})
+        if self.path.startswith("/api/v1/credentials/"):return self.reply(creds[self.path.rsplit("/",1)[-1]])
+        if self.path.startswith("/api/v1/workflows/"):return self.reply(workflows[self.path.rsplit("/",1)[-1]])
+        raise AssertionError("Unexpected endpoint")
+    def do_POST(self):
+        assert self.headers["X-N8N-API-KEY"]==KEY;requests.append(("POST",self.path));b=json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+        if self.path=="/api/v1/credentials":
+            assert b["type"] in SECRETS and SECRETS[b["type"]] in b["data"].values();assert set(b)=={"name","type","data"}
+            ident="fixture-"+str(len(creds));creds[ident]={**b,"id":ident};return self.reply(creds[ident])
+        if self.path=="/api/v1/workflows":
+            assert not any(v in json.dumps(b) for v in [KEY,*SECRETS.values()])
+            ident="project-fixture-"+str(len(workflows));workflows[ident]={**b,"id":ident,"active":False}
+            return self.reply(workflows[ident],201)
+        raise AssertionError("Unexpected endpoint")
+firebase=ThreadingHTTPServer(("127.0.0.1",0),N8N);th=threading.Thread(target=firebase.serve_forever,daemon=True);th.start()
+def connect(host,port,*args,**kwargs):
+    assert host=="127.0.0.1" and port in (5678,5679)
+    return http.client.HTTPConnection(host,firebase.server_port,*args,**kwargs)
+N.http=SimpleNamespace(client=SimpleNamespace(HTTPConnection=connect,HTTPException=http.client.HTTPException))
+def weather_action():
+    return {"kind":"weather","method":"GET","geoUrl":"https://api.openweathermap.org/geo/1.0/direct","weatherUrl":"https://api.openweathermap.org/data/2.5/weather","params":{"units":"metric","lang":"pt_br","geoLimit":5},"decimals":0,"invalid":"Envie Cidade,UF,BR.","notFound":"Município não encontrado.","error":"Serviço de clima indisponível."}
+def leaf(i,t):return {"id":i,"type":"end","text":t,"options":[]}
+def flow(menu,opts,leaves):
+    return {"start":"inicio","trigger":"consulta de atendimento","auto_start":True,"nodes":[{"id":"inicio","type":"menu","text":menu,"options":[{"label":k,"target":v} for k,v in opts]},*leaves]}
+weather_flow=flow("Escolha uma consulta.",[("/start","bem_vindo"),("/help","ajuda"),("Cidade,UF,BR","clima")],[leaf("bem_vindo","Olá! Sou Clima BR. Envie uma cidade com UF."),leaf("ajuda","Exemplo: Curitiba,PR,BR"),leaf("clima","🌤️ Temperatura em {city}, {uf}: {temp}{unit}.")])
+weather_config={"version":1,"channel":"telegram","fallback":"clima","actions":{"clima":weather_action()}}
+status_flow=flow("Consulta de catálogo.",[("status","resultado"),("ajuda","instrucoes")],[leaf("resultado","Produto: {value}"),leaf("instrucoes","Digite status para consultar o catálogo público.")])
+status_config={"version":1,"channel":"webhook","fallback":"instrucoes","actions":{"resultado":{"kind":"get_json","method":"GET","url":"https://example.com/catalogo","param":"q","field":"status","error":"Sem disponibilidade."}}}
+def new(typ):
+    b={"mode":"new","name":"CCS projeto teste "+typ,"secret":SECRETS[typ]}
+    if typ=="httpHeaderAuth":b["header"]="X-CCS-Token"
+    return b
+try:
+ with TemporaryDirectory(prefix="ccs-project-data-") as td:
+    os.environ["CRIA_CHAT_DATA"]=td
+    import studio_server as S
+    def launch():
+        app=ThreadingHTTPServer(("127.0.0.1",0),S.Handler);thread=threading.Thread(target=app.serve_forever,daemon=True);thread.start();return app,thread
+    app,app_thread=launch()
+    base="http://127.0.0.1:"+str(app.server_port)
+    html=urllib.request.urlopen(base+"/").read().decode()
+    token=re.search(r'<meta name="studio-token" content="([^"]+)"',html).group(1)
+    def call(action,b={},expect=200):
+        req=urllib.request.Request(base+"/api/"+action,data=json.dumps(b,ensure_ascii=False).encode(),headers={"Content-Type":"application/json","X-Studio-Token":token},method="POST")
+        try:
+            with urllib.request.urlopen(req,timeout=40) as response:r=json.loads(response.read());code=response.status
+        except urllib.error.HTTPError as e:r=json.loads(e.read());code=e.code
+        assert code==expect,(action,code,r.get("erro",""));return r
+    def create(ident,name,f,config):
+        d=call("analisar",{"texto":""});d["empresa"]["nome"]=name
+        p=call("criar",{"id":ident,"tipo":"faq","dados":d})
+        p=call("v16_flow",{"id":ident,"rev":p["rev"],"flow":f,"layout":{}})
+        return call("v32_project_n8n_save",{"id":ident,"rev":p["rev"],"config":config})
+    def preview(p):return call("v32_project_n8n_preview",{"id":p["chat"]["id"],"rev":p["rev"]})
+    def export(p,prev,bindings,expect=200,confirm=True):return call("v32_project_n8n_export",{"id":p["chat"]["id"],"rev":p["rev"],"digest":prev["digest"],"bindings":bindings,"key":KEY,"port":5679,"confirmed":confirm},expect)
+    def verify(p,prev,receipt):
+        w=workflows[receipt["id"]]
+        ck(receipt["active"] is False and receipt["same_nodes"] and receipt["same_connections"] and w["active"] is False,"n8n fixture readback inactive and exact")
+        ck(receipt["project_id"]==p["chat"]["id"] and receipt["project_revision"]==p["rev"],"receipt identifies saved client revision")
+        ck(set(prev["mapping"])=={n["id"] for n in p["chat"]["flow_v10"]["nodes"]},"mapping covers all actual CCS blocks")
+        ck(not any(s in json.dumps(prev)+json.dumps(p)+json.dumps(receipt)+json.dumps(w) for s in [KEY,*SECRETS.values()]),"project/portable graph/receipt/workflow contain no real secret")
+    a=create("clima-br-telegram","Clima BR – Telegram",weather_flow,weather_config)
+    b=create("catalogo-webhook","Catálogo Público – Webhook",status_flow,status_config)
+    ck({x["id"] for x in call("meta")["clientes"]}=={"clima-br-telegram","catalogo-webhook"},"two clients persisted and independently listed in Início")
+    # Reopen through the actual app API; don't depend on a global template or UI memory.
+    a=call("abrir",{"id":"clima-br-telegram"});b=call("abrir",{"id":"catalogo-webhook"})
+    ck(a["chat"]["nome"]=="Clima BR – Telegram" and a["chat"]["flow_v10"]["nodes"][1]["id"]=="bem_vindo","Clima client reopens with actual chat flow")
+    ck(a["chat"]["n8n_v32"]["channel"]=="telegram" and b["chat"]["n8n_v32"]["channel"]=="webhook","per-client saved channel independent")
+    p=preview(a);q=preview(b)
+    ck(p["workflow"]["name"]==a["chat"]["nome"] and q["workflow"]["name"]==b["chat"]["nome"] and p["workflow"]!=q["workflow"],"two different compilations from persisted clients")
+    ck(len(p["requirements"]["httpQueryAuth"])==3 and "telegramApi" in p["requirements"] and "httpHeaderAuth" not in p["requirements"],"Telegram and three OpenWeather nodes inferred")
+    ck(set(q["requirements"])=={"httpHeaderAuth"},"Webhook connector inferred, no Telegram or Weather")
+    args={"id":"clima-br-telegram","rev":a["rev"],"message":"Curitiba,PR,BR","fixture":{"geo":{"statusCode":200,"body":[{"name":"Curitiba","state":"Paraná","country":"BR","lat":-25.43,"lon":-49.27}]},"weather":{"statusCode":200,"body":{"cod":200,"sys":{"country":"BR"},"coord":{"lat":-25.43,"lon":-49.27},"main":{"temp":24.6}}}}}
+    sim=call("v32_project_n8n_simulate",args)
+    ck(sim["target"]=="clima" and "25°C" in sim["message"],"weather route and transformation simulated from real project")
+    ck(call("v32_project_n8n_simulate",{**args,"message":"/start"})["message"]==weather_flow["nodes"][1]["text"],"start command uses editable block text")
+    ck(call("v32_project_n8n_simulate",{"id":b["chat"]["id"],"rev":b["rev"],"message":"status","fixture":{"http":{"statusCode":200,"body":{"status":"disponível"}}}})["message"]=="Produto: disponível","second project GET transformation fixture")
+    original_requests=len(requests);export(a,p,{"telegramApi":new("telegramApi"),"httpQueryAuth":new("httpQueryAuth")},400,False)
+    ck(len(requests)==original_requests,"explicit confirmation required before any n8n credential/workflow request")
+    receipt=export(a,p,{"telegramApi":new("telegramApi"),"httpQueryAuth":new("httpQueryAuth")});verify(a,p,receipt)
+    rec_b=export(b,q,{"httpHeaderAuth":new("httpHeaderAuth")});verify(b,q,rec_b)
+    f=copy.deepcopy(a["chat"]["flow_v10"]);f["nodes"][1]["text"]="Olá! Clima brasileiro, agora com novas instruções."
+    f["nodes"][0]["options"].append({"label":"sobre","target":"sobre"});f["nodes"].append(leaf("sobre","Projeto acadêmico de clima."))
+    a=call("v16_flow",{"id":a["chat"]["id"],"rev":a["rev"],"flow":f,"layout":{}})
+    a=call("abrir",{"id":a["chat"]["id"]})
+    cfg=copy.deepcopy(a["chat"]["n8n_v32"]);cfg["actions"]["clima"]["decimals"]=1
+    a=call("v32_project_n8n_save",{"id":a["chat"]["id"],"rev":a["rev"],"config":cfg})
+    newer=preview(a)
+    ck(newer["digest"]!=p["digest"] and len(newer["workflow"]["nodes"])>len(p["workflow"]["nodes"]) and "sobre" in newer["mapping"],"editing saved CCS graph changes native n8n node count and digest")
+    ck(newer["workflow"]["connections"]!=p["workflow"]["connections"],"editing saved graph changes native n8n edges")
+    ck(call("v32_project_n8n_simulate",{**args,"rev":a["rev"]})["message"].endswith("24.6°C."),"edited transformation changes response")
+    ck(call("v32_project_n8n_simulate",{**args,"rev":a["rev"],"message":"sobre"})["message"]=="Projeto acadêmico de clima.","new route actually used by simulation")
+    before=len(requests);export(a,p,{"telegramApi":new("telegramApi"),"httpQueryAuth":new("httpQueryAuth")},400)
+    ck(len(requests)==before,"stale preview digest denied before network")
+    existing={c["type"]:{"mode":"existing","id":c["id"]} for c in creds.values() if c["type"] in ("telegramApi","httpQueryAuth")}
+    r3=export(a,newer,existing);verify(a,newer,r3)
+    ck(len(creds)==3 and len(workflows)==3,"edited project reused two credentials without duplication; created fresh inactive draft")
+    bad=copy.deepcopy(cfg);bad["actions"]["clima"]["weatherUrl"]="http://127.0.0.1/private"
+    before=len(requests);call("v32_project_n8n_save",{"id":a["chat"]["id"],"rev":a["rev"],"config":bad},400)
+    ck(len(requests)==before and call("abrir",{"id":a["chat"]["id"]})["rev"]==a["rev"],"unauthorized URL rejected without save/network")
+    # Save exact sanitized fixture projects as evidence and re-open after restarting server.
+    app.shutdown();app.server_close();app_thread.join(timeout=5)
+    app,app_thread=launch();base="http://127.0.0.1:"+str(app.server_port)
+    persisted=call("abrir",{"id":"clima-br-telegram"})
+    ck(persisted["rev"]==a["rev"] and persisted["chat"]["n8n_v32"]["actions"]["clima"]["decimals"]==1,"real data persisted after CCS HTTP server restart")
+    if "--ui" in sys.argv:
+        from playwright.sync_api import sync_playwright
+        with sync_playwright() as pw:
+            path=os.environ.get("CCS_TEST_BROWSER") or ("C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe" if os.name=="nt" else "/usr/bin/chromium")
+            browser=pw.chromium.launch(executable_path=path,headless=True,args=["--disable-dev-shm-usage"])
+            ctx=browser.new_context(viewport={"width":1440,"height":900})
+            ctx.route("**/*",lambda route:route.continue_() if route.request.url.startswith((base+"/","blob:","data:")) else route.abort())
+            page=ctx.new_page();errors=[];page.on("pageerror",lambda e:errors.append(str(e)));page.on("dialog",lambda d:d.accept())
+            page.goto(base+"/")
+            page.get_by_text("Clima BR – Telegram",exact=True).wait_for(timeout=10000)
+            page.locator("article").filter(has_text="Clima BR – Telegram").get_by_role("button",name="Abrir",exact=True).click()
+            page.get_by_role("button",name="Mesas do projeto · Chat e integração n8n",exact=True).click()
+            ck(page.get_by_role("heading",name="Mesas do projeto · Clima BR – Telegram").is_visible(),"actual UI opens customer project and stage workspace")
+            ck(page.get_by_label("Canal deste chat",exact=True).input_value()=="telegram","real UI loaded persisted per-project channel")
+            page.locator("fieldset").filter(has=page.get_by_text("clima · Bloco final",exact=True)).get_by_label("Casas decimais",exact=True).select_option("2")
+            with page.expect_response(lambda r:r.url.endswith("/api/v32_project_n8n_save")) as saved_response: page.get_by_role("button",name="Salvar configuração n8n do projeto",exact=True).click()
+            assert saved_response.value.status==200
+            page.get_by_text("Nenhuma chave armazenada no CCS.",exact=True).wait_for()
+            page.get_by_role("button",name="Simular este chat",exact=True).wait_for()
+            page.get_by_role("button",name="Simular este chat",exact=True).click()
+            page.get_by_text("24.60°C",exact=False).wait_for(timeout=10000)
+            ck(True,"actual UI saves and simulates edited transformation")
+            page.get_by_role("button",name="Compilar fluxograma deste chat",exact=True).click()
+            page.get_by_role("button",name="Preparar conectores do fluxo atual",exact=True).click()
+            page.get_by_label("Origem da credencial · Telegram",exact=True).select_option("new")
+            page.get_by_label("Origem da credencial · OpenWeather (appid)",exact=True).select_option("new")
+            page.get_by_label("Segredo da nova credencial · Telegram",exact=True).fill(SECRETS["telegramApi"])
+            page.get_by_label("Segredo da nova credencial · OpenWeather (appid)",exact=True).fill(SECRETS["httpQueryAuth"])
+            page.get_by_label("Chave API n8n para esta operação",exact=True).fill(KEY)
+            ck(page.get_by_label("Segredo da nova credencial · Telegram",exact=True).get_attribute("type")=="password" and page.get_by_label("Chave API n8n para esta operação",exact=True).get_attribute("type")=="password","actual UI credential/API fields masked")
+            button=page.get_by_role("button",name="Exportar este chat para n8n",exact=True)
+            before=len(requests);button.click();page.wait_for_timeout(100)
+            ck(len(requests)==before,"actual UI denies export without confirmation checkbox")
+            page.get_by_text("Autorizo criar este rascunho inativo e, se selecionadas, novas credenciais somente no n8n local. Revisei destinatário e dados.",exact=True).click()
+            with page.expect_response(lambda r:r.url.endswith("/api/v32_project_n8n_export"),timeout=20000) as response:button.click()
+            result=response.value.json();assert response.value.status==200,result
+            ck(result["active"] is False and result["same_nodes"] and result["same_connections"] and result["project_id"]=="clima-br-telegram","actual user entry → project API → n8n fixture readback")
+            ck(result["linked_connectors"]["httpQueryAuth"]["node_count"]==3 and result["linked_connectors"]["telegramApi"]["node_count"]>=3,"weather and Telegram references mapped from edited project")
+            page.get_by_text("Abrir rascunho conferido no n8n",exact=True).wait_for()
+            ck(page.get_by_label("Segredo da nova credencial · Telegram",exact=True).input_value()=="" and page.get_by_label("Chave API n8n para esta operação",exact=True).input_value()=="","actual UI clears secrets after send")
+            ck(not errors and not any(v in page.inner_text("body") for v in [KEY,*SECRETS.values()]),"actual browser visible receipt has no secret or JS exceptions")
+            page.screenshot(path=str(ROOT/"experiencias/projeto-n8n-20261224/prova-ui-fixture.png"),full_page=True)
+            browser.close()
+    for file in Path(td).rglob("*.json"):
+        data=file.read_text(encoding="utf-8")
+        assert not any(v in data for v in [KEY,*SECRETS.values()])
+    ck(True,"all persisted CCS JSON checked free of synthetic credentials/API key")
+    ck(not any("activate" in path for _,path in requests),"no activation endpoint invoked")
+    demo=ROOT/"experiencias/projeto-n8n-20261224"
+    # Export sanitized actual API-created project snapshots only from temporary fixture data.
+    for project in ("clima-br-telegram","catalogo-webhook"):
+        saved=call("abrir",{"id":project});(demo/(project+".json")).write_text(json.dumps(saved,ensure_ascii=False,indent=2),encoding="utf-8")
+    (demo/"clima-workflow-fixture.json").write_text(json.dumps(newer["workflow"],ensure_ascii=False,indent=2),encoding="utf-8")
+    (demo/"catalogo-workflow-fixture.json").write_text(json.dumps(q["workflow"],ensure_ascii=False,indent=2),encoding="utf-8")
+    report={"passed":len(CHECKS),"checks":CHECKS,"scope":("Actual local CCS HTTP API, UI headless browser and persisted revisions; independent n8n REST fixture, no live provider." if "--ui" in sys.argv else "Actual local CCS HTTP API and persisted client revisions, independent n8n REST fixture (no live provider); UI code syntax verified separately, not rendered."),"initial":{"nodes":len(p["workflow"]["nodes"]),"edges":sum(len(g) for c in p["workflow"]["connections"].values() for g in c["main"])},"edited":{"nodes":len(newer["workflow"]["nodes"]),"edges":sum(len(g) for c in newer["workflow"]["connections"].values() for g in c["main"])},"second":{"nodes":len(q["workflow"]["nodes"]),"edges":sum(len(g) for c in q["workflow"]["connections"].values() for g in c["main"])}}
+    (demo/"report.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8");print(json.dumps(report,ensure_ascii=False))
+    app.shutdown();app.server_close();app_thread.join(timeout=5)
+finally: firebase.shutdown();firebase.server_close();th.join(timeout=5)

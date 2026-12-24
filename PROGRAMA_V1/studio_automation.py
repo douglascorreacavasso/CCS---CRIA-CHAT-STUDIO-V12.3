@@ -175,6 +175,12 @@ def handle(action, b):
     if action == "v21_weather_docker":
         from studio_weather_docker import handle as weather_docker
         return weather_docker(b)
+    if action == "v21_connected_inventory":
+        from studio_n8n_connected import inventory
+        return {"credentials": inventory(b.get("port"), b.get("key"))}
+    if action == "v21_import_connected":
+        from studio_n8n_connected import import_connected
+        return import_connected(b)
     if action == "v21_import":
         return import_local(b.get("port"), b.get("key"), b.get("workflow"))
     raise ValueError("Operação desconhecida")
