@@ -194,6 +194,30 @@ function renderProjectN8n(){
  let candidate=null;
  btn('Verificar destino n8n existente',async()=>{candidate=null;permitStart.checked=false;try{const r=await api('v21_existing_n8n_preflight',{});destInfo.textContent=JSON.stringify(r,null,2);candidate=r.verified!==false?r:null}catch(e){destInfo.textContent=e.message;throw e}},existingBox);
  btn('Iniciar somente n8n existente',async()=>{if(!candidate||!candidate.safe_to_start||!permitStart.checked)throw Error('Verifique o destino e confirme o início.');if(!confirm('Iniciar exclusivamente '+candidate.container+' na porta '+candidate.port+' com os dados existentes? Nenhum container/volume novo será criado.'))return;const digest=candidate.digest;candidate=null;permitStart.checked=false;try{destInfo.textContent=JSON.stringify(await api('v21_existing_n8n_start',{confirmed:true,digest}),null,2)}catch(e){destInfo.textContent=e.message;throw e}},existingBox);
+
+ if(projectId==='clima-br-telegram'){
+   const life=el('article',undefined,publish);
+   el('h3','Docker Desktop e n8n · New API R1 candidata',life);
+   el('p','Detectar instalação, motor Linux, identidade, imagem, porta e montagens. Falha do motor não significa ausência. Só abre o Desktop parado, inicia a instância confirmada ou cria se a ausência e a imagem local estiverem comprovadas; não baixa imagens, não sobrescreve dados nem ativa chat.',life);
+   const receipt=el('pre','Aguardando diagnóstico do destino.',life);
+   let plan=null;
+   const label=el('label',undefined,life),permit=el('input',undefined,label);
+   permit.type='checkbox';el('span','Autorizo somente a ação e as montagens mostradas no diagnóstico.',label);
+   const names={open_desktop:'Abrir Docker Desktop',start_existing:'Iniciar container existente',create_and_start:'Criar e iniciar destino ausente'};
+   btn('Diagnosticar Docker/n8n pelo New API',async()=>{
+     plan=null;permit.checked=false;
+     try{const r=await api('v21_lifecycle_preflight',{id:projectId});receipt.textContent=JSON.stringify(r,null,2);if(names[r.next_action])plan=r;else if(!r.engine&&r.installed)el('p','Motor não confirmado. Se o Docker Desktop mostra Resource Saver ou pausa, confira o destino no próprio Desktop e acorde o motor pela interface autorizada; depois repita somente o diagnóstico.',life)}
+     catch(e){receipt.textContent=e.message;throw e}
+   },life);
+   btn('Executar ação confirmada',async()=>{
+     if(!plan||!permit.checked||!names[plan.next_action])throw Error('Faça uma inspeção nova e autorize somente a ação apresentada.');
+     if(!confirm(names[plan.next_action]+' para '+plan.container+' na porta '+plan.port+'? Nenhum outro destino, credencial ou fluxo será alterado.'))return;
+     const payload={id:projectId,confirmed:true,digest:plan.digest,action:plan.next_action};
+     plan=null;permit.checked=false;
+     try{const r=await api('v21_lifecycle_apply',payload);receipt.textContent=JSON.stringify(r,null,2)+'\n'+(r.status==='healthy'?'n8n saudável; configure credenciais e exportação separadamente.':'Refaça diagnóstico; não repita às cegas.')}
+     catch(e){receipt.textContent=e.message+' — refaça o diagnóstico.';throw e}
+   },life);
+ }
  const output=el('div',undefined,publish);
  btn('Compilar fluxograma deste chat',async()=>{
    guard();const preview=await api('v32_project_n8n_preview',{id:projectId,rev:p.rev});output.replaceChildren();

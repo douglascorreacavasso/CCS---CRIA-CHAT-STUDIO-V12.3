@@ -153,6 +153,9 @@ def import_local(port, key, workflow):
         conn.close()
 
 def handle(action, b):
+    if action in ("v21_lifecycle_preflight","v21_lifecycle_apply"):
+        import studio_n8n_lifecycle
+        return studio_n8n_lifecycle.handle(action,b)
     if action in ("v21_existing_n8n_preflight","v21_existing_n8n_start"):
         import studio_n8n_existing
         return studio_n8n_existing.handle(action,b)

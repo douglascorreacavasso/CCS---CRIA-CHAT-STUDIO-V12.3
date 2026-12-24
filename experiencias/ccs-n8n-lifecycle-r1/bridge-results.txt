@@ -1,0 +1,11 @@
+test_arbitrary_arguments_blocked (__main__.Bridge.test_arbitrary_arguments_blocked) ... ok
+test_bad_source_blob_blocked (__main__.Bridge.test_bad_source_blob_blocked) ... ok
+test_linux_actual_install_probe_no_docker (__main__.Bridge.test_linux_actual_install_probe_no_docker) ... ok
+test_other_client_blocked (__main__.Bridge.test_other_client_blocked) ... ok
+test_real_ccs_http_read_apply (__main__.Bridge.test_real_ccs_http_read_apply) ... ok
+test_unconfirmed_action_blocked (__main__.Bridge.test_unconfirmed_action_blocked) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.614s
+
+OK
