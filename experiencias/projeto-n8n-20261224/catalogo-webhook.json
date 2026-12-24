@@ -1,0 +1,691 @@
+{
+  "chat": {
+    "id": "catalogo-webhook",
+    "nome": "Catálogo Público – Webhook",
+    "tipo": "faq",
+    "dados": {
+      "empresa": {
+        "nome": "Catálogo Público – Webhook",
+        "fundacao": "",
+        "descricao": "",
+        "cidade": "",
+        "endereco": ""
+      },
+      "produtos": [],
+      "categorias": [],
+      "horarios": [],
+      "contatos": {
+        "telefone": "",
+        "whatsapp": "",
+        "email": "",
+        "instagram": "",
+        "site": "",
+        "endereco": ""
+      },
+      "extras": {
+        "taxa_entrega": "",
+        "pagamento": "",
+        "pedido_minimo": "",
+        "tempo_entrega": ""
+      },
+      "faq": [],
+      "nao_entendido": []
+    },
+    "falas": [
+      {
+        "id": "saudacao",
+        "nome": "Saudação",
+        "texto": "Olá! Aqui é a {empresa}. Qual a sua dúvida?",
+        "acao": "mostrar_menu",
+        "gatilhos": [
+          "oi",
+          "ola",
+          "bom dia",
+          "boa tarde",
+          "boa noite",
+          "menu"
+        ],
+        "link": ""
+      },
+      {
+        "id": "horario",
+        "nome": "Horário",
+        "texto": "Nosso horário de funcionamento:\n{horarios}",
+        "acao": "mostrar_horario",
+        "gatilhos": [
+          "horario",
+          "que horas abre",
+          "que horas fecha",
+          "aberto",
+          "funciona hoje",
+          "abre hoje"
+        ],
+        "link": ""
+      },
+      {
+        "id": "endereco",
+        "nome": "Endereço",
+        "texto": "Estamos em: {endereco}",
+        "acao": "mostrar_endereco",
+        "gatilhos": [
+          "endereco",
+          "onde fica",
+          "localizacao",
+          "onde voces ficam",
+          "como chegar"
+        ],
+        "link": ""
+      },
+      {
+        "id": "contato",
+        "nome": "Contato",
+        "texto": "Telefone: {telefone}\nWhatsApp: {whatsapp}\nInstagram: {instagram}",
+        "acao": "mostrar_contato",
+        "gatilhos": [
+          "telefone",
+          "contato",
+          "numero",
+          "instagram",
+          "email"
+        ],
+        "link": ""
+      },
+      {
+        "id": "humano",
+        "nome": "Falar com uma pessoa",
+        "texto": "Vou chamar uma pessoa da equipe para falar com você. Se preferir, ligue {telefone}.",
+        "acao": "encaminhar_humano",
+        "gatilhos": [
+          "atendente",
+          "humano",
+          "pessoa",
+          "falar com alguem",
+          "gerente",
+          "reclamar"
+        ],
+        "link": ""
+      },
+      {
+        "id": "duvidas",
+        "nome": "Dúvidas frequentes",
+        "texto": "Escolha a sua dúvida:",
+        "acao": "responder_faq",
+        "gatilhos": [
+          "duvida",
+          "pergunta",
+          "ajuda"
+        ],
+        "link": ""
+      },
+      {
+        "id": "nao_entendi",
+        "nome": "Quando não entende",
+        "texto": "Desculpe, não entendi. 😅 Escolha uma das opções:",
+        "acao": "mostrar_menu",
+        "gatilhos": [],
+        "link": ""
+      }
+    ],
+    "apresentacoes": [],
+    "versao_atual": 3,
+    "flow_v10": {
+      "start": "inicio",
+      "trigger": "consulta de atendimento",
+      "nodes": [
+        {
+          "id": "inicio",
+          "type": "menu",
+          "text": "Consulta de catálogo.",
+          "options": [
+            {
+              "label": "status",
+              "target": "resultado"
+            },
+            {
+              "label": "ajuda",
+              "target": "instrucoes"
+            }
+          ]
+        },
+        {
+          "id": "resultado",
+          "type": "end",
+          "text": "Produto: {value}",
+          "options": []
+        },
+        {
+          "id": "instrucoes",
+          "type": "end",
+          "text": "Digite status para consultar o catálogo público.",
+          "options": []
+        }
+      ],
+      "auto_start": true
+    },
+    "n8n_v32": {
+      "version": 1,
+      "channel": "webhook",
+      "fallback": "instrucoes",
+      "actions": {
+        "resultado": {
+          "kind": "get_json",
+          "method": "GET",
+          "url": "https://example.com/catalogo",
+          "param": "q",
+          "field": "status",
+          "error": "Sem disponibilidade."
+        },
+        "instrucoes": {
+          "kind": "reply"
+        }
+      }
+    }
+  },
+  "rev": 3,
+  "cenarios": [],
+  "instalacoes": [],
+  "provas": null,
+  "historico": [
+    {
+      "rev": 1,
+      "data": "2026-12-24T06:19:31.771445+00:00",
+      "motivo": "Alteração de configuração",
+      "estado": {
+        "chat": {
+          "id": "catalogo-webhook",
+          "nome": "Catálogo Público – Webhook",
+          "tipo": "faq",
+          "dados": {
+            "empresa": {
+              "nome": "Catálogo Público – Webhook",
+              "fundacao": "",
+              "descricao": "",
+              "cidade": "",
+              "endereco": ""
+            },
+            "produtos": [],
+            "categorias": [],
+            "horarios": [],
+            "contatos": {
+              "telefone": "",
+              "whatsapp": "",
+              "email": "",
+              "instagram": "",
+              "site": "",
+              "endereco": ""
+            },
+            "extras": {
+              "taxa_entrega": "",
+              "pagamento": "",
+              "pedido_minimo": "",
+              "tempo_entrega": ""
+            },
+            "faq": [],
+            "nao_entendido": []
+          },
+          "falas": [
+            {
+              "id": "saudacao",
+              "nome": "Saudação",
+              "texto": "Olá! Aqui é a {empresa}. Qual a sua dúvida?",
+              "acao": "mostrar_menu",
+              "gatilhos": [
+                "oi",
+                "ola",
+                "bom dia",
+                "boa tarde",
+                "boa noite",
+                "menu"
+              ],
+              "link": ""
+            },
+            {
+              "id": "horario",
+              "nome": "Horário",
+              "texto": "Nosso horário de funcionamento:\n{horarios}",
+              "acao": "mostrar_horario",
+              "gatilhos": [
+                "horario",
+                "que horas abre",
+                "que horas fecha",
+                "aberto",
+                "funciona hoje",
+                "abre hoje"
+              ],
+              "link": ""
+            },
+            {
+              "id": "endereco",
+              "nome": "Endereço",
+              "texto": "Estamos em: {endereco}",
+              "acao": "mostrar_endereco",
+              "gatilhos": [
+                "endereco",
+                "onde fica",
+                "localizacao",
+                "onde voces ficam",
+                "como chegar"
+              ],
+              "link": ""
+            },
+            {
+              "id": "contato",
+              "nome": "Contato",
+              "texto": "Telefone: {telefone}\nWhatsApp: {whatsapp}\nInstagram: {instagram}",
+              "acao": "mostrar_contato",
+              "gatilhos": [
+                "telefone",
+                "contato",
+                "numero",
+                "instagram",
+                "email"
+              ],
+              "link": ""
+            },
+            {
+              "id": "humano",
+              "nome": "Falar com uma pessoa",
+              "texto": "Vou chamar uma pessoa da equipe para falar com você. Se preferir, ligue {telefone}.",
+              "acao": "encaminhar_humano",
+              "gatilhos": [
+                "atendente",
+                "humano",
+                "pessoa",
+                "falar com alguem",
+                "gerente",
+                "reclamar"
+              ],
+              "link": ""
+            },
+            {
+              "id": "duvidas",
+              "nome": "Dúvidas frequentes",
+              "texto": "Escolha a sua dúvida:",
+              "acao": "responder_faq",
+              "gatilhos": [
+                "duvida",
+                "pergunta",
+                "ajuda"
+              ],
+              "link": ""
+            },
+            {
+              "id": "nao_entendi",
+              "nome": "Quando não entende",
+              "texto": "Desculpe, não entendi. 😅 Escolha uma das opções:",
+              "acao": "mostrar_menu",
+              "gatilhos": [],
+              "link": ""
+            }
+          ],
+          "apresentacoes": [],
+          "versao_atual": 1
+        },
+        "cenarios": []
+      }
+    },
+    {
+      "rev": 2,
+      "data": "2026-12-24T06:19:31.774422+00:00",
+      "motivo": "Fluxo visual V12.6",
+      "estado": {
+        "chat": {
+          "id": "catalogo-webhook",
+          "nome": "Catálogo Público – Webhook",
+          "tipo": "faq",
+          "dados": {
+            "empresa": {
+              "nome": "Catálogo Público – Webhook",
+              "fundacao": "",
+              "descricao": "",
+              "cidade": "",
+              "endereco": ""
+            },
+            "produtos": [],
+            "categorias": [],
+            "horarios": [],
+            "contatos": {
+              "telefone": "",
+              "whatsapp": "",
+              "email": "",
+              "instagram": "",
+              "site": "",
+              "endereco": ""
+            },
+            "extras": {
+              "taxa_entrega": "",
+              "pagamento": "",
+              "pedido_minimo": "",
+              "tempo_entrega": ""
+            },
+            "faq": [],
+            "nao_entendido": []
+          },
+          "falas": [
+            {
+              "id": "saudacao",
+              "nome": "Saudação",
+              "texto": "Olá! Aqui é a {empresa}. Qual a sua dúvida?",
+              "acao": "mostrar_menu",
+              "gatilhos": [
+                "oi",
+                "ola",
+                "bom dia",
+                "boa tarde",
+                "boa noite",
+                "menu"
+              ],
+              "link": ""
+            },
+            {
+              "id": "horario",
+              "nome": "Horário",
+              "texto": "Nosso horário de funcionamento:\n{horarios}",
+              "acao": "mostrar_horario",
+              "gatilhos": [
+                "horario",
+                "que horas abre",
+                "que horas fecha",
+                "aberto",
+                "funciona hoje",
+                "abre hoje"
+              ],
+              "link": ""
+            },
+            {
+              "id": "endereco",
+              "nome": "Endereço",
+              "texto": "Estamos em: {endereco}",
+              "acao": "mostrar_endereco",
+              "gatilhos": [
+                "endereco",
+                "onde fica",
+                "localizacao",
+                "onde voces ficam",
+                "como chegar"
+              ],
+              "link": ""
+            },
+            {
+              "id": "contato",
+              "nome": "Contato",
+              "texto": "Telefone: {telefone}\nWhatsApp: {whatsapp}\nInstagram: {instagram}",
+              "acao": "mostrar_contato",
+              "gatilhos": [
+                "telefone",
+                "contato",
+                "numero",
+                "instagram",
+                "email"
+              ],
+              "link": ""
+            },
+            {
+              "id": "humano",
+              "nome": "Falar com uma pessoa",
+              "texto": "Vou chamar uma pessoa da equipe para falar com você. Se preferir, ligue {telefone}.",
+              "acao": "encaminhar_humano",
+              "gatilhos": [
+                "atendente",
+                "humano",
+                "pessoa",
+                "falar com alguem",
+                "gerente",
+                "reclamar"
+              ],
+              "link": ""
+            },
+            {
+              "id": "duvidas",
+              "nome": "Dúvidas frequentes",
+              "texto": "Escolha a sua dúvida:",
+              "acao": "responder_faq",
+              "gatilhos": [
+                "duvida",
+                "pergunta",
+                "ajuda"
+              ],
+              "link": ""
+            },
+            {
+              "id": "nao_entendi",
+              "nome": "Quando não entende",
+              "texto": "Desculpe, não entendi. 😅 Escolha uma das opções:",
+              "acao": "mostrar_menu",
+              "gatilhos": [],
+              "link": ""
+            }
+          ],
+          "apresentacoes": [],
+          "versao_atual": 2,
+          "flow_v10": {
+            "start": "inicio",
+            "trigger": "consulta de atendimento",
+            "nodes": [
+              {
+                "id": "inicio",
+                "type": "menu",
+                "text": "Consulta de catálogo.",
+                "options": [
+                  {
+                    "label": "status",
+                    "target": "resultado"
+                  },
+                  {
+                    "label": "ajuda",
+                    "target": "instrucoes"
+                  }
+                ]
+              },
+              {
+                "id": "resultado",
+                "type": "end",
+                "text": "Produto: {value}",
+                "options": []
+              },
+              {
+                "id": "instrucoes",
+                "type": "end",
+                "text": "Digite status para consultar o catálogo público.",
+                "options": []
+              }
+            ],
+            "auto_start": true
+          }
+        },
+        "cenarios": []
+      }
+    },
+    {
+      "rev": 3,
+      "data": "2026-12-24T06:19:31.842715+00:00",
+      "motivo": "Conectores n8n do projeto",
+      "estado": {
+        "chat": {
+          "id": "catalogo-webhook",
+          "nome": "Catálogo Público – Webhook",
+          "tipo": "faq",
+          "dados": {
+            "empresa": {
+              "nome": "Catálogo Público – Webhook",
+              "fundacao": "",
+              "descricao": "",
+              "cidade": "",
+              "endereco": ""
+            },
+            "produtos": [],
+            "categorias": [],
+            "horarios": [],
+            "contatos": {
+              "telefone": "",
+              "whatsapp": "",
+              "email": "",
+              "instagram": "",
+              "site": "",
+              "endereco": ""
+            },
+            "extras": {
+              "taxa_entrega": "",
+              "pagamento": "",
+              "pedido_minimo": "",
+              "tempo_entrega": ""
+            },
+            "faq": [],
+            "nao_entendido": []
+          },
+          "falas": [
+            {
+              "id": "saudacao",
+              "nome": "Saudação",
+              "texto": "Olá! Aqui é a {empresa}. Qual a sua dúvida?",
+              "acao": "mostrar_menu",
+              "gatilhos": [
+                "oi",
+                "ola",
+                "bom dia",
+                "boa tarde",
+                "boa noite",
+                "menu"
+              ],
+              "link": ""
+            },
+            {
+              "id": "horario",
+              "nome": "Horário",
+              "texto": "Nosso horário de funcionamento:\n{horarios}",
+              "acao": "mostrar_horario",
+              "gatilhos": [
+                "horario",
+                "que horas abre",
+                "que horas fecha",
+                "aberto",
+                "funciona hoje",
+                "abre hoje"
+              ],
+              "link": ""
+            },
+            {
+              "id": "endereco",
+              "nome": "Endereço",
+              "texto": "Estamos em: {endereco}",
+              "acao": "mostrar_endereco",
+              "gatilhos": [
+                "endereco",
+                "onde fica",
+                "localizacao",
+                "onde voces ficam",
+                "como chegar"
+              ],
+              "link": ""
+            },
+            {
+              "id": "contato",
+              "nome": "Contato",
+              "texto": "Telefone: {telefone}\nWhatsApp: {whatsapp}\nInstagram: {instagram}",
+              "acao": "mostrar_contato",
+              "gatilhos": [
+                "telefone",
+                "contato",
+                "numero",
+                "instagram",
+                "email"
+              ],
+              "link": ""
+            },
+            {
+              "id": "humano",
+              "nome": "Falar com uma pessoa",
+              "texto": "Vou chamar uma pessoa da equipe para falar com você. Se preferir, ligue {telefone}.",
+              "acao": "encaminhar_humano",
+              "gatilhos": [
+                "atendente",
+                "humano",
+                "pessoa",
+                "falar com alguem",
+                "gerente",
+                "reclamar"
+              ],
+              "link": ""
+            },
+            {
+              "id": "duvidas",
+              "nome": "Dúvidas frequentes",
+              "texto": "Escolha a sua dúvida:",
+              "acao": "responder_faq",
+              "gatilhos": [
+                "duvida",
+                "pergunta",
+                "ajuda"
+              ],
+              "link": ""
+            },
+            {
+              "id": "nao_entendi",
+              "nome": "Quando não entende",
+              "texto": "Desculpe, não entendi. 😅 Escolha uma das opções:",
+              "acao": "mostrar_menu",
+              "gatilhos": [],
+              "link": ""
+            }
+          ],
+          "apresentacoes": [],
+          "versao_atual": 3,
+          "flow_v10": {
+            "start": "inicio",
+            "trigger": "consulta de atendimento",
+            "nodes": [
+              {
+                "id": "inicio",
+                "type": "menu",
+                "text": "Consulta de catálogo.",
+                "options": [
+                  {
+                    "label": "status",
+                    "target": "resultado"
+                  },
+                  {
+                    "label": "ajuda",
+                    "target": "instrucoes"
+                  }
+                ]
+              },
+              {
+                "id": "resultado",
+                "type": "end",
+                "text": "Produto: {value}",
+                "options": []
+              },
+              {
+                "id": "instrucoes",
+                "type": "end",
+                "text": "Digite status para consultar o catálogo público.",
+                "options": []
+              }
+            ],
+            "auto_start": true
+          },
+          "n8n_v32": {
+            "version": 1,
+            "channel": "webhook",
+            "fallback": "instrucoes",
+            "actions": {
+              "resultado": {
+                "kind": "get_json",
+                "method": "GET",
+                "url": "https://example.com/catalogo",
+                "param": "q",
+                "field": "status",
+                "error": "Sem disponibilidade."
+              },
+              "instrucoes": {
+                "kind": "reply"
+              }
+            }
+          }
+        },
+        "cenarios": []
+      }
+    }
+  ],
+  "layout_v11": {}
+}

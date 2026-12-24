@@ -123,6 +123,7 @@ function renderConnectedN8n(root,getDraft,sendDraft=(draft,b)=>api('v21_import_c
 
 // Vertical workspace of the selected customer; source is the saved editable CCS flow.
 function renderProjectN8n(){
+ if(flowStop16){flowStop16();flowStop16=null}
  if(!p)throw Error('Abra um cliente / projeto cadastrado.');
  const projectId=p.chat.id,rev=p.rev;panel.replaceChildren();el('h1','Mesas do projeto · '+p.chat.nome);
  el('p','Cliente '+projectId+' · revisão '+rev+' · este espaço usa os blocos já salvos em Fluxo.');

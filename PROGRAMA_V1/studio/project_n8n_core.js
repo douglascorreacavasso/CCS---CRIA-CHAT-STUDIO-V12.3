@@ -47,6 +47,7 @@ function validate(chat,config){
       actions[leaf.id]={...a};
    }else if(a.kind==='get_json'){
       if(!exact(a,['kind','method','url','param','field','error'])||a.method!=='GET'||!text(a.error))fail('Consulta pública GET inválida.');
+      if(config.fallback===leaf.id||routes.filter(r=>r.target===leaf.id).some(r=>!/^[-a-z0-9][a-z0-9 _/-]{0,99}$/.test(r.label)))fail('GET público exige comando explícito permitido e fallback local; não encaminha texto livre.');
       const normalized=A.lookupConfig({url:a.url,param:a.param,field:a.field});
       if(/token|secret|password|api_?key|appid|authorization/i.test(a.param)||/token|secret|password|api_?key|appid|authorization/i.test(a.field))fail('Campo sensível não permitido.');
       template(leaf.text,['value']);
@@ -57,7 +58,8 @@ function validate(chat,config){
  if(X.audit({chat:{id:chat.id,nome:chat.nome,flow_v10:f},config:clean}).length)fail('Possíveis segredos no projeto; remova antes de salvar.');
  return {entry,leaves,routes,config:clean};
 }
-function routeMessage(v,routes,fallback){const command=String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim().replace(/\s+/g,' ');return routes.find(r=>r.label===command)?.target||fallback}
+function matchedCommand(v,routes){if(typeof v!=='string'||v.length>100)return null;const command=v.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim().replace(/\s+/g,' ');return routes.find(r=>r.label===command)||null}
+function routeMessage(v,routes,fallback){return matchedCommand(v,routes)?.target||fallback}
 function substitute(t,values){return t.replace(/\{([a-zA-Z]+)\}/g,(_,k)=>Object.hasOwn(values,k)?String(values[k]):'')}
 function weatherResult(city,res,a,txt){
  const b=res?.body,status=Number(res?.statusCode);
@@ -86,7 +88,7 @@ function compile(chat,config){
  const start=v.entry.id;
  const trigger=cfg.channel==='telegram'?add(start,'Receber Telegram','telegramTrigger',1.2,{updates:['message'],additionalFields:{}},0,0):add(start,'Webhook','webhook',2,{httpMethod:'POST',path:'ccs-project-'+chat.id,authentication:'headerAuth',responseMode:'responseNode',options:{}},0,0,{webhookId:'ccs-project-'+chat.id});
  const extract=cfg.channel==='telegram'?"String(row.message?.text??''),chatId=String(row.message?.chat?.id??'')":"String(row.body?.message??''),chatId=''";
- const first=code(start,'Interpretar entrada e comandos',routeMessage.toString()+'\nconst row=$input.first().json;const message='+extract+';return [{json:{message,chatId,route:routeMessage(message,'+JSON.stringify(v.routes)+','+JSON.stringify(cfg.fallback)+')}}];',240,0);
+ const first=code(start,'Interpretar entrada e comandos',matchedCommand.toString()+'\n'+routeMessage.toString()+'\nconst row=$input.first().json;const message='+extract+';const match=matchedCommand(message,'+JSON.stringify(v.routes)+');return [{json:{message,chatId,queryCommand:match?.label||null,route:match?.target||'+JSON.stringify(cfg.fallback)+'}}];',240,0);
  wire(trigger,first);
  const terminals={};
  const baseX=Math.max(720,480+v.routes.length*220);
@@ -96,7 +98,7 @@ function compile(chat,config){
       const c=code(s,'Resposta', 'const r=$input.first().json;return [{json:{chatId:r.chatId,ok:true,message:'+JSON.stringify(leaf.text)+'}}];',baseX,y);
       const out=output(s,'Enviar resposta',baseX+240,y);wire(c,out);terminals[s]=c;
    }else if(a.kind==='get_json'){
-      const h=http(s,'GET API',a.url,[[a.param,'={{ $json.message }}']],baseX,y,false);
+      const h=http(s,'GET API',a.url,[[a.param,'={{ $json.queryCommand }}']],baseX,y,false);
       const c=code(s,'Transformar JSON',A.lookupResult.toString()+'\n'+substitute.toString()+'\nconst r=lookupResult($input.first().json,'+JSON.stringify(a.field)+');const original='+nodeRef(first)+';return [{json:{chatId:original.chatId,ok:r.ok,message:r.ok?substitute('+JSON.stringify(leaf.text)+',{value:r.message}):'+JSON.stringify(a.error)+'}}];',baseX+240,y);
       wire(h,c);wire(c,output(s,'Enviar resposta',baseX+480,y));terminals[s]=h;
    }else{

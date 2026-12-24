@@ -100,6 +100,9 @@ def mine(name,encoded):
     if len(raw)>MAX:raise ValueError('Arquivo acima de 25 MiB')
     if ext in ('.png','.jpg','.jpeg','.webp','.tif','.tiff','.bmp'):
         text=ocr(raw);method='OCR local (revisão obrigatória)'
+    elif ext in ('.mp4','.mov','.mkv','.webm','.avi'):
+        from studio_video_mine import mine_video
+        text,warnings=mine_video(raw,ext,ocr);method='OCR de vídeo local amostrado (revisão obrigatória)'
     elif ext=='.pdf':
         text,warnings,scanned=pdf_with_ocr(raw);method='PDF: texto e OCR' if scanned else 'Extração de texto PDF'
     elif ext=='.pptx':
