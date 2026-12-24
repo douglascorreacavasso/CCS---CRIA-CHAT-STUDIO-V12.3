@@ -95,3 +95,49 @@ body:has(#desknav33) :is(button,input,textarea,select,summary):focus-visible{out
 }
 @media(prefers-reduced-transparency:reduce){body:has(#desknav33)>header,body:has(#desknav33)>#desknav33,body:has(#desknav33) #panel,body:has(#desknav33) #panel>article{backdrop-filter:none;background:#102a1e}}
 @media(prefers-reduced-motion:reduce){body:has(#desknav33) *{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+/* R37+ scrollbars: usable, matching the green glass workspace; never hidden. */
+body:has(#desknav33),body:has(#desknav33) *{scrollbar-color:#639d7a #102c20;scrollbar-width:auto}
+body:has(#desknav33) ::-webkit-scrollbar{width:12px;height:12px}
+body:has(#desknav33) ::-webkit-scrollbar-track{background:#102c20;border-radius:9px}
+body:has(#desknav33) ::-webkit-scrollbar-thumb{background:#639d7a;border:2px solid #102c20;border-radius:10px}
+body:has(#desknav33) ::-webkit-scrollbar-thumb:hover,body:has(#desknav33) ::-webkit-scrollbar-thumb:active{background:#87d2a5}
+@media(forced-colors:active){body:has(#desknav33),body:has(#desknav33) *{scrollbar-color:auto;forced-color-adjust:auto}}
+html:has(#desknav33){scrollbar-color:#639d7a #102c20;scrollbar-width:auto}
+html:has(#desknav33)::-webkit-scrollbar{width:12px;height:12px}
+html:has(#desknav33)::-webkit-scrollbar-track{background:#102c20}
+html:has(#desknav33)::-webkit-scrollbar-thumb{background:#639d7a;border:2px solid #102c20;border-radius:10px}
+html:has(#desknav33)::-webkit-scrollbar-thumb:hover{background:#87d2a5}
+body:has(#desknav33) :is(#desknav33,.sim20,.workspacecard16):focus-visible{outline:2px solid #a6f6bd;outline-offset:2px}
+@media(forced-colors:active){html:has(#desknav33){scrollbar-color:auto}}
+
+/* R38: refined studio hierarchy and linear icon dock; no layout/state mechanics changed. */
+body:has(#desknav33){--glass-shadow:0 16px 42px #020e0a55,inset 0 1px 0 #c8ffdd16}
+body:has(#desknav33)>header{padding:12px 24px;background:linear-gradient(105deg,#163b2cf5,#10291ff5)}
+body:has(#desknav33)>header img{width:42px;height:42px;filter:drop-shadow(0 4px 8px #020e0a66)}
+body:has(#desknav33)>header strong{font-size:14px;letter-spacing:.1em}
+body:has(#desknav33)>header>button{border-radius:999px;padding:8px 14px;background:#214c36bd}
+body:has(#desknav33)>header #active{background:#0e3323;color:#b0f4c4;border-color:#507b64;font-size:13px}
+body:has(#desknav33)>#desknav33{padding:16px 12px;border-radius:18px;box-shadow:var(--glass-shadow);border:1px solid #507b64}
+#desknav33>h2{margin:5px 6px 6px;font-size:17px;letter-spacing:-.015em}
+#desknav33>small{display:block;margin:0 6px 16px;line-height:1.4}
+#desknav33 .desksteps33{gap:6px}
+#desknav33 .desksteps33 button{display:flex;align-items:center;gap:10px;text-align:left;font-size:13px;font-weight:650;border-radius:10px;padding:11px 10px;min-height:44px}
+.deskicon38{width:20px;height:20px;flex:0 0 20px;color:#b6e4c8;pointer-events:none}
+#desknav33 .desksteps33 button.selected{background:linear-gradient(100deg,#22683e,#185332);box-shadow:inset 3px 0 0 #a8f1c1,0 4px 14px #061f1690}
+#desknav33 .desksteps33 button.selected .deskicon38{color:#d6ffe5}
+#desknav33 .desksub33{gap:5px;margin:15px 0 10px;padding:12px 3px 4px}
+#desknav33 .desksub33 button{border-radius:9px;padding:8px 10px;min-height:34px}
+#desknav33>button{background:transparent;border-color:#416c57;border-radius:10px}
+body:has(#desknav33) #panel{padding:clamp(16px,2.15vw,28px);border-radius:20px;box-shadow:var(--glass-shadow)}
+body:has(#desknav33) #panel>h1{font-size:clamp(25px,2.4vw,31px);letter-spacing:-.035em;margin:0 0 18px}
+body:has(#desknav33) #panel>h1::after{content:'';display:block;width:38px;height:3px;background:#4ade80;border-radius:3px;margin-top:9px}
+body:has(#desknav33) #panel>article{border-radius:15px;padding:17px}
+body:has(#desknav33) .workspaceShell18.split33[data-expanded=visual]{gap:16px}
+body:has(#desknav33) .workspaceShell18 .workspacecard16,body:has(#desknav33) .workspaceShell18>.sim20{border-radius:16px;box-shadow:inset 0 1px 0 #a3eac216,0 8px 24px #03150d45}
+body:has(#desknav33) .workspaceShell18 h2{letter-spacing:-.025em;font-size:19px}
+body:has(#desknav33) #panel button:not(:disabled):not(.phonechoice20):not(.phonecompose20 button){transition:background .15s,border-color .15s,box-shadow .15s}
+body:has(#desknav33) #panel button:not(:disabled):hover:not(.phonechoice20):not(.phonecompose20 button){border-color:#7dbb96;box-shadow:inset 0 1px 0 #b8f2cb22}
+body:has(#desknav33) #panel button:disabled{opacity:.6}
+@media(max-width:1000px){#desknav33 .desksteps33 button{flex:1 1 190px}body:has(#desknav33)>header{padding:12px}body:has(#desknav33) #panel{padding:14px}}
+@media(prefers-reduced-motion:reduce){body:has(#desknav33) *{transition-duration:.01ms!important}}

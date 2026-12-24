@@ -1,4 +1,4 @@
-param([string]$Output = (Join-Path (Split-Path $PSScriptRoot -Parent) 'Cria Chat Studio - R37.exe'))
+param([string]$Output = (Join-Path (Split-Path $PSScriptRoot -Parent) 'Cria Chat Studio - R38.exe'))
 $ErrorActionPreference='Stop'
 $csc = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
 $icon = Join-Path (Split-Path $PSScriptRoot -Parent) 'assets\icon.ico'

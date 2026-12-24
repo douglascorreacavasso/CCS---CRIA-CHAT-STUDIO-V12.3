@@ -9,6 +9,13 @@ const CCS_DESKS=[
  {name:'Publicação',items:[['n8n','Publicar no n8n'],[7,'Exportar outros formatos'],[8,'Pacote pronto'],[10,'Instalados'],[9,'Orçamento'],[16,'Produção V8'],[20,'Central V12'],[11,'Manual']]}
 ];
 let ccsDeskIndex=0,ccsDeskCustom=null;
+// R38 local line icons. Text names/keyboard navigation stay unchanged.
+const CCS_DESK_ICONS38=['M3 7h7l2 2h9v11H3z M3 7V5h6l2 2','M4 5h16v12H9l-5 4z M8 9h8 M8 13h6','M10 3h4v5h-4z M3 16h6v5H3z M15 16h6v5h-6z M12 8v4 M6 16v-4h12v4','M8 3v6 M16 3v6 M6 9h12v4a6 6 0 0 1-6 6v2 M12 19v2','M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2 M10 8l6 4-6 4z','M12 16V3 M7 8l5-5 5 5 M4 15v6h16v-6'];
+function deskIcon38(index){
+ const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg'),path=document.createElementNS(ns,'path');
+ svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('class','deskicon38');svg.setAttribute('aria-hidden','true');svg.setAttribute('focusable','false');
+ path.setAttribute('d',CCS_DESK_ICONS38[index]);path.setAttribute('fill','none');path.setAttribute('stroke','currentColor');path.setAttribute('stroke-width','1.7');path.setAttribute('stroke-linejoin','round');path.setAttribute('stroke-linecap','round');svg.append(path);return svg;
+}
 async function deskOpen(value){
  ccsDeskCustom=typeof value==='string'?value:null;
  if(value==='n8n'){if(!p){show(0);status('Abra um cliente para configurar conectores.');return}renderProjectN8n();syncDeskNavigation(page);return}
@@ -20,7 +27,7 @@ function renderDeskNavigation(){
  if(document.getElementById('desknav33'))return;
  const root=document.createElement('aside');root.id='desknav33';root.setAttribute('aria-label','Mesas de trabalho');el('h2','Estações de trabalho',root);el('small','Selecione uma mesa e suas ferramentas.',root);
  const steps=el('div',undefined,root);steps.className='desksteps33';
- CCS_DESKS.forEach((d,i)=>{let b=btn((i+1)+' · '+d.name,()=>{ccsDeskIndex=i;deskOpen(d.items[0][0])},steps);b.dataset.desk=String(i)});
+ CCS_DESKS.forEach((d,i)=>{let b=btn((i+1)+' · '+d.name,()=>{ccsDeskIndex=i;deskOpen(d.items[0][0])},steps);b.dataset.desk=String(i);b.prepend(deskIcon38(i))});
  const subs=el('div',undefined,root);subs.id='desksub33';subs.className='desksub33';
  $('nav').before(root);
  const legacy=el('button','Todas as ferramentas originais',root);$('nav').hidden=true;legacy.setAttribute('aria-expanded','false');legacy.onclick=()=>{const n=$('nav');n.hidden=!n.hidden;legacy.setAttribute('aria-expanded',String(!n.hidden))};

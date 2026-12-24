@@ -3,6 +3,18 @@ from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 import studio_server as s, studio_feedback as f
 from PIL import Image, ImageDraw, ImageFont
+def fixture_font(size):
+ # Local readable font first; no network/download or platform-specific assumption.
+ candidates = [Path('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'),
+               Path(os.environ.get('WINDIR','C:/Windows'))/'Fonts'/'arial.ttf',
+               Path('/System/Library/Fonts/Supplemental/Arial.ttf')]
+ for candidate in candidates:
+  if candidate.is_file():
+   try:return ImageFont.truetype(str(candidate),size)
+   except OSError:pass
+ # FreeType-backed Pillow distributions include a scalable default.
+ return ImageFont.load_default(size=size)
+
 class T(unittest.TestCase):
  def setUp(self):
   self.tmp=tempfile.TemporaryDirectory();s.ROOT=Path(self.tmp.name)
@@ -18,10 +30,10 @@ class T(unittest.TestCase):
   r=f.mine('folder.pptx',self.encoded(out.getvalue()));self.assertIn('Loja Aurora',r['texto'])
  @unittest.skipUnless(shutil.which('tesseract'),'Tesseract não disponível')
  def test_image_ocr(self):
-  im=Image.new('RGB',(1300,450),'white');d=ImageDraw.Draw(im);font=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf',64);d.text((35,45),'Nome: Loja Aurora\nTelefone: 41999999999',fill='black',font=font);b=io.BytesIO();im.save(b,format='PNG');r=f.mine('folder.png',self.encoded(b.getvalue()));self.assertIn('Aurora',r['texto']);print('OCR imagem:',repr(r['texto']))
+  im=Image.new('RGB',(1300,450),'white');d=ImageDraw.Draw(im);font=fixture_font(64);d.text((35,45),'Nome: Loja Aurora\nTelefone: 41999999999',fill='black',font=font);b=io.BytesIO();im.save(b,format='PNG');r=f.mine('folder.png',self.encoded(b.getvalue()));self.assertIn('Aurora',r['texto']);print('OCR imagem:',repr(r['texto']))
  @unittest.skipUnless(shutil.which('tesseract'),'Tesseract não disponível')
  def test_scanned_pdf(self):
-  im=Image.new('RGB',(1100,350),'white');d=ImageDraw.Draw(im);font=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf',55);d.text((25,35),'Nome: Loja Aurora\\nTelefone: 41999999999',fill='black',font=font);out=io.BytesIO();im.save(out,format='PDF');r=f.mine('folder.pdf',self.encoded(out.getvalue()));self.assertIn('Aurora',r['texto']);self.assertIn('OCR',r['metodo'])
+  im=Image.new('RGB',(1100,350),'white');d=ImageDraw.Draw(im);font=fixture_font(55);d.text((25,35),'Nome: Loja Aurora\\nTelefone: 41999999999',fill='black',font=font);out=io.BytesIO();im.save(out,format='PDF');r=f.mine('folder.pdf',self.encoded(out.getvalue()));self.assertIn('Aurora',r['texto']);self.assertIn('OCR',r['metodo'])
  def test_large_text(self):
   x=f.mine('grande.txt',self.encoded(('Texto comercial de exemplo.\n'*6000).encode()));self.assertGreater(len(x['texto']),100000)
  def test_learning_general_rule(self):
