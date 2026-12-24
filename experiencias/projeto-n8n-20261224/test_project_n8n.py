@@ -55,6 +55,11 @@ try:
  with TemporaryDirectory(prefix="ccs-project-data-") as td:
     os.environ["CRIA_CHAT_DATA"]=td
     import studio_server as S
+    if "--start-existing-fixture" in sys.argv:
+        from test_existing_n8n import Fake
+        import studio_n8n_existing as E
+        fake=Fake();orig=E.handle
+        E.handle=lambda action,body:orig(action,body,fake.run,fake.health)
     def launch():
         app=ThreadingHTTPServer(("127.0.0.1",0),S.Handler);thread=threading.Thread(target=app.serve_forever,daemon=True);thread.start();return app,thread
     app,app_thread=launch()
@@ -137,6 +142,15 @@ try:
             page.locator("article").filter(has_text="Clima BR – Telegram").get_by_role("button",name="Abrir",exact=True).click()
             page.get_by_role("button",name="Mesas do projeto · Chat e integração n8n",exact=True).click()
             ck(page.get_by_role("heading",name="Mesas do projeto · Clima BR – Telegram").is_visible(),"actual UI opens customer project and stage workspace")
+            if "--start-existing-fixture" in sys.argv:
+                preflight=page.get_by_role("button",name="Verificar destino n8n existente",exact=True)
+                start_button=page.get_by_role("button",name="Iniciar somente n8n existente",exact=True)
+                start_button.click();ck(not fake.writes(),"UI denies start-existing without preflight and consent")
+                with page.expect_response(lambda r:r.url.endswith("/api/v21_existing_n8n_preflight")) as response:preflight.click()
+                r=response.value.json();ck(r["verified"] and r["safe_to_start"] and not fake.writes(),"UI New API preflight exact fixture identity, no writes")
+                page.get_by_text("Autorizo iniciar apenas o container existente mostrado acima, sem criar outra instância.",exact=True).click()
+                with page.expect_response(lambda r:r.url.endswith("/api/v21_existing_n8n_start")) as response:start_button.click()
+                r=response.value.json();ck(r["started"] and r["health"] and len(fake.writes())==1 and fake.writes()[0][0]=="start","UI confirmation leads to scoped fake start only, verified readback")
             ck(page.get_by_label("Canal deste chat",exact=True).input_value()=="telegram","real UI loaded persisted per-project channel")
             page.locator("fieldset").filter(has=page.get_by_text("clima · Bloco final",exact=True)).get_by_label("Casas decimais",exact=True).select_option("2")
             with page.expect_response(lambda r:r.url.endswith("/api/v32_project_n8n_save")) as saved_response: page.get_by_role("button",name="Salvar configuração n8n do projeto",exact=True).click()

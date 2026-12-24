@@ -185,6 +185,14 @@ function renderProjectN8n(){
  btn('Simular este chat',async()=>{guard();result.textContent=JSON.stringify(await api('v32_project_n8n_simulate',{id:projectId,rev:p.rev,message:input.value,fixture:JSON.parse(fixture.value)}),null,2)},sampleBox);
  const publish=el('article');el('h2','6 · Publicação deste cliente',publish);
  el('p','Compilação de blocos nativos n8n a partir da revisão salva, confirmação e leitura de volta. Nunca ativa nem executa o fluxo.',publish);
+
+ const existingBox=el('article',undefined,publish);el('h3','Destino n8n existente · somente partida validada',existingBox);
+ el('p','Verifique primeiro o container autorizado, volumes/montagens e porta. Nenhuma instância ou volume será criada. A New API executa somente a partida de um destino existente confirmado.',existingBox);
+ const destInfo=el('pre','Aguardando inspeção somente leitura.',existingBox);
+ const confirmLabel=el('label',undefined,existingBox),permitStart=el('input',undefined,confirmLabel);permitStart.type='checkbox';el('span','Autorizo iniciar apenas o container existente mostrado acima, sem criar outra instância.',confirmLabel);
+ let candidate=null;
+ btn('Verificar destino n8n existente',async()=>{candidate=null;permitStart.checked=false;try{const r=await api('v21_existing_n8n_preflight',{});destInfo.textContent=JSON.stringify(r,null,2);candidate=r.verified!==false?r:null}catch(e){destInfo.textContent=e.message;throw e}},existingBox);
+ btn('Iniciar somente n8n existente',async()=>{if(!candidate||!candidate.safe_to_start||!permitStart.checked)throw Error('Verifique o destino e confirme o início.');if(!confirm('Iniciar exclusivamente '+candidate.container+' na porta '+candidate.port+' com os dados existentes? Nenhum container/volume novo será criado.'))return;const digest=candidate.digest;candidate=null;permitStart.checked=false;try{destInfo.textContent=JSON.stringify(await api('v21_existing_n8n_start',{confirmed:true,digest}),null,2)}catch(e){destInfo.textContent=e.message;throw e}},existingBox);
  const output=el('div',undefined,publish);
  btn('Compilar fluxograma deste chat',async()=>{
    guard();const preview=await api('v32_project_n8n_preview',{id:projectId,rev:p.rev});output.replaceChildren();
