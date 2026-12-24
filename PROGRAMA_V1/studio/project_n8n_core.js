@@ -6,6 +6,7 @@
 const A=typeof module!=='undefined'?require('./automation_core.js'):window.CCSAutomacao;
 const X=typeof module!=='undefined'?require('./interchange_core.js'):window.CCSIntercambio;
 const GEO='https://api.openweathermap.org/geo/1.0/direct', WEATHER='https://api.openweathermap.org/data/2.5/weather';
+const ENV_APPID='={{ $env.OPENWEATHER_API_KEY }}';
 const id=s=>typeof s==='string'&&/^[A-Za-z0-9][A-Za-z0-9_-]{0,59}$/.test(s);
 const obj=v=>v&&typeof v==='object'&&!Array.isArray(v);
 const exact=(v,keys)=>obj(v)&&Object.keys(v).length===keys.length&&keys.every(k=>Object.hasOwn(v,k));
@@ -42,11 +43,14 @@ function validate(chat,config){
    if(a.kind==='reply'){
       if(!exact(a,['kind']))fail('Resposta simples inválida.');actions[leaf.id]={kind:'reply'};
    }else if(a.kind==='weather'){
-      if(!exact(a,['kind','method','geoUrl','weatherUrl','params','decimals','invalid','notFound','error'])||a.method!=='GET'||a.geoUrl!==GEO||a.weatherUrl!==WEATHER)fail('Clima exige os endpoints oficiais OpenWeather GET.');
+      const fields=['kind','method','geoUrl','weatherUrl','params','decimals','invalid','notFound','error'];
+      if(!exact(a,Object.hasOwn(a,'authMode')?[...fields,'authMode']:fields)||a.method!=='GET'||a.geoUrl!==GEO||a.weatherUrl!==WEATHER||Object.hasOwn(a,'authMode')&&!['vault','environment'].includes(a.authMode))fail('Clima exige os endpoints oficiais OpenWeather GET.');
       if(!exact(a.params,['units','lang','geoLimit'])||!['metric','imperial'].includes(a.params.units)||!['pt_br','en'].includes(a.params.lang)||!Number.isInteger(a.params.geoLimit)||a.params.geoLimit<1||a.params.geoLimit>5||!Number.isInteger(a.decimals)||a.decimals<0||a.decimals>2)fail('Parâmetros ou transformação de clima inválidos.');
       for(const k of ['invalid','notFound','error'])if(!text(a[k]))fail('Mensagens de clima obrigatórias.');
       template(leaf.text,['city','uf','temp','unit']);
       actions[leaf.id]={...a};
+      // Keep legacy persisted config and digest byte-compatible for vault mode.
+      if(a.authMode==='vault')delete actions[leaf.id].authMode;
    }else if(a.kind==='get_json'){
       if(!exact(a,['kind','method','url','param','field','error'])||a.method!=='GET'||!text(a.error))fail('Consulta pública GET inválida.');
       if(config.fallback===leaf.id||routes.filter(r=>r.target===leaf.id).some(r=>!/^[-a-z0-9][a-z0-9 _/-]{0,99}$/.test(r.label)))fail('GET público exige comando explícito permitido e fallback local; não encaminha texto livre.');
@@ -86,7 +90,8 @@ function compile(chat,config){
    return cfg.channel==='telegram'?add(src,part,'telegram',1.2,{resource:'message',operation:'sendMessage',chatId:'={{ $json.chatId }}',text:'={{ $json.message }}',additionalFields:{appendAttribution:false}},x,y):add(src,part,'respondToWebhook',1.4,{respondWith:'json',responseBody:'={{ { message:$json.message, ok:$json.ok } }}',options:{}},x,y);
  }
  function http(src,part,url,params,x,y,auth){
-   return add(src,part,'httpRequest',4.2,{method:'GET',url,sendQuery:true,queryParameters:{parameters:params.map(([name,value])=>({name,value}))},...(auth?{authentication:'genericCredentialType',genericAuthType:'httpQueryAuth'}:{}),options:{timeout:10000,redirect:{redirect:{followRedirects:false}},response:{response:{fullResponse:true,neverError:true,responseFormat:'json'}}}},x,y,{onError:'continueRegularOutput'});
+   if(auth==='environment'){if(![GEO,WEATHER].includes(url)||params.some(([k])=>k==='appid'))fail('Referência de ambiente OpenWeather inválida.');params=[...params,['appid',ENV_APPID]];}
+   return add(src,part,'httpRequest',4.2,{method:'GET',url,sendQuery:true,queryParameters:{parameters:params.map(([name,value])=>({name,value}))},...(auth==='environment'?{authentication:'none'}:auth?{authentication:'genericCredentialType',genericAuthType:'httpQueryAuth'}:{}),options:{timeout:10000,redirect:{redirect:{followRedirects:false}},response:{response:{fullResponse:true,neverError:true,responseFormat:'json'}}}},x,y,{onError:'continueRegularOutput'});
  }
  const start=v.entry.id;
  const trigger=cfg.channel==='telegram'?add(start,'Receber Telegram','telegramTrigger',1.2,{updates:['message'],additionalFields:{}},0,0):add(start,'Webhook','webhook',2,{httpMethod:'POST',path:'ccs-project-'+chat.id,authentication:'headerAuth',responseMode:'responseNode',options:{}},0,0,{webhookId:'ccs-project-'+chat.id});
@@ -107,16 +112,17 @@ function compile(chat,config){
    }else{
       const norm=code(s,'Normalizar cidade',A.norm.toString()+'\n'+A.normalizeCity.toString()+'\nconst r=$input.first().json;const c=normalizeCity(r.message,r.chatId);if(!c.valid)c.message='+JSON.stringify(a.invalid)+';return [{json:c}];',baseX,y);
       const valid=branch(s,'Cidade válida?','={{ $json.valid }}',baseX+240,y);
-      const geo=http(s,'Geocodificação',a.geoUrl,[['q','={{ $json.geoQuery }}'],['limit',String(a.params.geoLimit)]],baseX+480,y-120,true);
-      const locate=code(s,'Confirmar município e UF',A.norm.toString()+'\n'+A.locate.toString()+'\nconst c=locate('+nodeRef(norm)+',$input.first().json);if(!c.located)c.message='+JSON.stringify(a.notFound)+';return [{json:c}];',baseX+720,y-120);
+      const auth=a.authMode==='environment'?'environment':true;
+      const geo=http(s,'Geocodificação',a.geoUrl,[['q','={{ $json.geoQuery }}'],['limit',String(a.params.geoLimit)]],baseX+480,y-120,auth);
+      const locate=code(s,'Confirmar município e UF',A.norm.toString()+'\n'+A.locate.toString()+'\nconst c=locate('+nodeRef(norm)+',$input.first().json);if(!c.located)c.message='+JSON.stringify(a.notFound)+(a.authMode==='environment'?';if(!c.located&&Number($input.first().json.statusCode)!==404&&(Number($input.first().json.statusCode)!==200||!Array.isArray($input.first().json.body)))c.message='+JSON.stringify(a.error):'')+';return [{json:c}];',baseX+720,y-120);
       const found=branch(s,'Município confirmado?','={{ $json.located }}',baseX+960,y-120);
       // Try city name first; if mismatch/nonfatal error, retry exact verified coordinates.
-      const named=http(s,'Clima por nome',a.weatherUrl,[['q','={{ $json.queue }}'],['units',a.params.units],['lang',a.params.lang]],baseX+1200,y-220,true);
+      const named=http(s,'Clima por nome',a.weatherUrl,[['q','={{ $json.queue }}'],['units',a.params.units],['lang',a.params.lang]],baseX+1200,y-220,auth);
       const js=substitute.toString()+'\n'+weatherResult.toString()+'\nreturn [{json:weatherResult('+nodeRef(locate)+',$input.first().json,'+JSON.stringify(a)+','+JSON.stringify(leaf.text)+')}];';
       const formatted=code(s,'Transformar resposta de clima',js,baseX+1440,y-220);
       const ok=branch(s,'Temperatura válida?','={{ $json.ok }}',baseX+1680,y-220);
       const retry=branch(s,'Permite nova tentativa?','={{ ![401,403,429].includes($json.status) }}',baseX+1920,y-40);
-      const coords=http(s,'Clima por coordenadas',a.weatherUrl,[['lat','={{ '+nodeRef(locate)+'.lat }}'],['lon','={{ '+nodeRef(locate)+'.lon }}'],['units',a.params.units],['lang',a.params.lang]],baseX+2160,y-40,true);
+      const coords=http(s,'Clima por coordenadas',a.weatherUrl,[['lat','={{ '+nodeRef(locate)+'.lat }}'],['lon','={{ '+nodeRef(locate)+'.lon }}'],['units',a.params.units],['lang',a.params.lang]],baseX+2160,y-40,auth);
       const format2=code(s,'Transformar coordenadas',js,baseX+2400,y-40);
       const out=output(s,'Enviar clima ou orientação',baseX+2700,y);
       wire(norm,valid);wire(valid,geo);wire(valid,out,1);wire(geo,locate);wire(locate,found);wire(found,named);wire(found,out,1);wire(named,formatted);wire(formatted,ok);wire(ok,out);wire(ok,retry,1);wire(retry,coords);wire(retry,out,1);wire(coords,format2);wire(format2,out);
@@ -141,7 +147,7 @@ function simulate(chat,config,input,fixture={}){
  if(a.kind==='get_json'){const r=A.lookupResult(fixture.http,a.field);return {target,message:r.ok?substitute(leaf.text,{value:r.message}):a.error,mode:'fixture'}}
  const c=A.normalizeCity(input,'fixture');
  if(!c.valid)return {target,message:a.invalid,mode:'fixture'};
- const city=A.locate(c,fixture.geo);if(!city.located)return {target,message:a.notFound,mode:'fixture'};
+ const city=A.locate(c,fixture.geo);if(!city.located)return {target,message:a.authMode==='environment'&&Number(fixture.geo?.statusCode)!==404&&(Number(fixture.geo?.statusCode)!==200||!Array.isArray(fixture.geo?.body))?a.error:a.notFound,mode:'fixture'};
  let r=weatherResult(city,fixture.weather,a,leaf.text);
  if(!r.ok&&![401,403,429].includes(r.status))r=weatherResult(city,fixture.coords,a,leaf.text);
  return {target,message:r.message,mode:'fixture'};

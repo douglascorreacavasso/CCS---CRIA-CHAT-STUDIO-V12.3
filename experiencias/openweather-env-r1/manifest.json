@@ -1,0 +1,26 @@
+{
+  "scope": "isolated R38 candidate; no install or stable modification",
+  "base_commit": "02042e2c49c3a1da75abf0f61cec542c2f79c599",
+  "files": {
+    "PROGRAMA_V1/studio/project_n8n_core.js": {
+      "base_sha256": "b3a623b36c135eb680126e2641fb19de675eab7327cbf6b26d1cfc85c75dcc93",
+      "candidate_sha256": "4a43678fcf0119923ade36d3403e5895d0e30e7ea0abd01ee64be1271990885c",
+      "base_blob": "cb01b125db62d0caa80a58132c6f9a8d1dd4a7eb"
+    },
+    "PROGRAMA_V1/studio/automation.js": {
+      "base_sha256": "6bb764e77219cc38898d36dc5bd366e7864c95a0e1610cb376cdc35d88db3c5d",
+      "candidate_sha256": "114f13f8ea73e9b34a8f053f32f2ee1b29090f82ea098a5685836bb57c43c379",
+      "base_blob": "19afe34f250d90179da6afe0056a664dc8dc26e0"
+    },
+    "PROGRAMA_V1/studio_n8n_connected.py": {
+      "base_sha256": "6e772febce60ecac265487f81099adf496e46609d452b89592c98a1f1939bc1d",
+      "candidate_sha256": "c238257ef3b65aec32f49b109d637455485d8a6b541174c47f21120830f71192",
+      "base_blob": "ef51f947ceb2a523d94b5f9fdfdb4df0e42bcebe"
+    },
+    "experiencias/projeto-n8n-20261224/test_project_n8n.py": {
+      "base_sha256": "f0ea7d195d38c447f2082100b6a4c5b86dc91176c6f06950317e027c331b4b25",
+      "candidate_sha256": "86ac5755907894a6e528c66aa2622d6c40f7b2d6d721b36498af70e413709771",
+      "base_blob": "b769a7dc0896f83d3459eaef86696fb8f288649e"
+    }
+  }
+}

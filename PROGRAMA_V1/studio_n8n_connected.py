@@ -21,6 +21,8 @@ ID_RE = re.compile(r"[A-Za-z0-9_-]{1,80}")
 KEY_RE = re.compile(r"[A-Za-z0-9_.=-]{8,4096}")
 NAME_RE = re.compile(r"[\w .-]{1,80}", re.UNICODE)
 BASE = "n8n-nodes-base."
+WEATHER_ENDPOINTS = {"https://api.openweathermap.org/geo/1.0/direct", "https://api.openweathermap.org/data/2.5/weather"}
+ENV_APPID = "={{ $env.OPENWEATHER_API_KEY }}"
 
 def fail(msg="Configuração de conectores inválida. Revise os campos."):
     raise ValueError(msg)
@@ -116,6 +118,17 @@ def requirements(workflow):
     for node in workflow["nodes"]:
         t = node["type"]; p = node.get("parameters", {})
         connector = None
+        if t == BASE+"httpRequest":
+            # Only the literal approved environment reference may be exported
+            # and exclusively as the appid query param on official HTTPS GETs.
+            rows = p.get("queryParameters", {}).get("parameters", [])
+            env_rows = [row for row in rows if isinstance(row, dict) and (str(row.get("name","")).lower()=="appid" or "$env" in str(row.get("name","")) or "$env" in str(row.get("value","")))]
+            if env_rows:
+                if (env_rows != [{"name":"appid","value":ENV_APPID}] or
+                    p.get("url") not in WEATHER_ENDPOINTS or p.get("method")!="GET" or
+                    p.get("sendQuery") is not True or p.get("authentication")!="none" or
+                    "genericAuthType" in p or p.get("options",{}).get("redirect",{}).get("redirect",{}).get("followRedirects") is not False):
+                    fail("Appid deve ser referência fixa OpenWeather em GET oficial sem redirecionamentos.")
         if t in (BASE+"telegram", BASE+"telegramTrigger"): connector = "telegramApi"
         elif t == BASE+"httpRequest" and p.get("authentication") == "genericCredentialType":
             if p.get("genericAuthType") != "httpQueryAuth" or p.get("url") not in (

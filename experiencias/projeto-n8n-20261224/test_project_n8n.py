@@ -140,6 +140,64 @@ try:
     app,app_thread=launch();base="http://127.0.0.1:"+str(app.server_port)
     persisted=call("abrir",{"id":"clima-br-telegram"})
     ck(persisted["rev"]==a["rev"] and persisted["chat"]["n8n_v32"]["actions"]["clima"]["decimals"]==1,"real data persisted after CCS HTTP server restart")
+    if "--environment-fixture" in sys.argv:
+        ENV="={{ $env.OPENWEATHER_API_KEY }}"
+        mismatch="❌ Cidade não encontrada. Use o formato Cidade,UF,BR (ex.: São Paulo,SP,BR)."
+        cfg_env=copy.deepcopy(weather_config); action=cfg_env["actions"]["clima"]
+        action.update(authMode="environment", invalid=mismatch,notFound=mismatch,decimals=0)
+        e=create("clima-env-fixture","Clima acadêmico - fixture",weather_flow,cfg_env)
+        pe=preview(e); ew=pe["workflow"]
+        ck(pe["new_api_status"]=="completed" and pe["new_api_operation"]=="ccs.project.compile","environment project compiled by pinned New API")
+        ck(e["chat"]["n8n_v32"]["actions"]["clima"]["authMode"]=="environment","environment mode persisted per project")
+        ck(set(pe["requirements"])=={"telegramApi"} and ew["nodes"][0]["type"]=="n8n-nodes-base.telegramTrigger","Telegram binding only; native trigger first")
+        env_http=[n for n in ew["nodes"] if n["type"]=="n8n-nodes-base.httpRequest"]
+        ck(len(env_http)==3 and all(n["parameters"]["authentication"]=="none" and n["parameters"]["method"]=="GET" and n["parameters"]["options"]["redirect"]["redirect"]["followRedirects"] is False and {"name":"appid","value":ENV} in n["parameters"]["queryParameters"]["parameters"] and "genericAuthType" not in n["parameters"] for n in env_http),"three official weather requests use fixed environment reference, no generic auth")
+        named=next(n for n in env_http if n["name"].endswith("Clima por nome"))
+        ck(dict((x["name"],x["value"]) for x in named["parameters"]["queryParameters"]["parameters"])=={"q":"={{ $json.queue }}","units":"metric","lang":"pt_br","appid":ENV},"exact academic weather query, Celsius and PT-BR")
+        ck(any(n["type"]=="n8n-nodes-base.if" for n in ew["nodes"]) and any(n["type"]=="n8n-nodes-base.code" and "normalizeCity" in n["parameters"]["jsCode"] for n in ew["nodes"]),"native normalization and IF nodes present")
+        for name,state,uf,lat,lon,temp,expected in [
+            ("Curitiba","Paraná","PR",-25.43,-49.27,24.6,"25°C"),("São Paulo","São Paulo","SP",-23.55,-46.63,20.2,"20°C"),("Belo Horizonte","Minas Gerais","MG",-19.92,-43.94,23.8,"24°C")]:
+            fixture={"geo":{"statusCode":200,"body":[{"name":name,"state":state,"country":"BR","lat":lat,"lon":lon}]},"weather":{"statusCode":200,"body":{"cod":200,"sys":{"country":"BR"},"coord":{"lat":lat,"lon":lon},"main":{"temp":temp}}}}
+            sim=call("v32_project_n8n_simulate",{"id":e["chat"]["id"],"rev":e["rev"],"message":" "+name+" , "+uf+" , BR ","fixture":fixture})
+            ck(sim["target"]=="clima" and expected in sim["message"] and sim["mode"]=="fixture","simulated city "+name+" expected rounded temperature")
+        ea={"id":e["chat"]["id"],"rev":e["rev"],"message":"Cidade Imaginária,SP,BR","fixture":{"geo":{"statusCode":200,"body":[]}}}
+        ck(call("v32_project_n8n_simulate",ea)["message"]==mismatch,"nonexistent city exact academic message")
+        ck(call("v32_project_n8n_simulate",{**ea,"message":"Curitiba,ZZ,BR"})["message"]==mismatch,"invalid UF exact academic message")
+        ck(call("v32_project_n8n_simulate",{**ea,"fixture":{"geo":{"statusCode":401,"body":{}}}})["message"]==action["error"],"environment provider denial not mistaken for city absent")
+        # Execute generated Code nodes in isolated Node with n8n-like inputs.
+        nrm=next(n for n in ew["nodes"] if n["name"].endswith("Normalizar cidade"))
+        loc=next(n for n in ew["nodes"] if n["name"].endswith("Confirmar município e UF"))
+        payload={"normalize":nrm["parameters"]["jsCode"],"locate":loc["parameters"]["jsCode"]}
+        code="""const p=JSON.parse(require('fs').readFileSync(0,'utf8')), run=(s,input,refs)=>new Function('$input','$',s)({first:()=>({json:input})},()=>({first:()=>({json:refs})}))[0].json;const n=run(p.normalize,{message:' São Paulo , SP , BR ',chatId:'1'});const l=run(p.locate,{statusCode:401,body:{}},n);console.log(JSON.stringify({queue:n.queue,located:l.located,message:l.message}));"""
+        generated=json.loads(subprocess.check_output(["node","-e",code],input=json.dumps(payload).encode()))
+        ck(generated["queue"]=="sao paulo,SP,BR" and generated["located"] is False and generated["message"]==action["error"],"actual exported Code nodes normalize accents and classify provider failure")
+        before=len(requests)
+        export(e,pe,{"telegramApi":new("telegramApi"),"httpQueryAuth":new("httpQueryAuth")},400)
+        ck(len(requests)==before,"environment mode rejects extraneous Query Auth credential before network")
+        er=export(e,pe,{"telegramApi":new("telegramApi")});verify(e,pe,er)
+        ew_bound=workflows[er["id"]]
+        ck(all("credentials" not in n for n in ew_bound["nodes"] if n["type"]=="n8n-nodes-base.httpRequest") and all(set(n["credentials"])=={"telegramApi"} for n in ew_bound["nodes"] if n["type"] in ("n8n-nodes-base.telegramTrigger","n8n-nodes-base.telegram")),"bound draft has Telegram references only")
+        ck(sum(req==("POST","/api/v1/credentials") for req in requests[before:])==1,"one synthetic Telegram credential created, no OpenWeather secret")
+        for badkey,val in [("authMode","arbitrary"),("envName","OTHER"),("appid","SYNTHETIC_LITERAL"),("weatherUrl","https://example.invalid/weather")]:
+            bad_env=copy.deepcopy(cfg_env);bad_env["actions"]["clima"][badkey]=val
+            call("v32_project_n8n_save",{"id":e["chat"]["id"],"rev":e["rev"],"config":bad_env},400)
+        ck(call("abrir",{"id":e["chat"]["id"]})["rev"]==e["rev"],"invalid modes/variable overrides/literal appid/destination rejected without mutation")
+        for transform in [
+            lambda p:p.update(url="https://example.invalid/weather"),
+            lambda p:p["queryParameters"]["parameters"][-1].update(value="={{ $env.OTHER }}"),
+            lambda p:p["queryParameters"]["parameters"][-1].update(value="SYNTHETIC_LITERAL"),
+            lambda p:p["queryParameters"]["parameters"].append({"name":"appid","value":ENV}),
+            lambda p:p.update(authentication="genericCredentialType",genericAuthType="httpQueryAuth"),
+            lambda p:p["options"]["redirect"]["redirect"].update(followRedirects=True)]:
+            bw=copy.deepcopy(ew);transform(next(n["parameters"] for n in bw["nodes"] if n["name"].endswith("Clima por nome")))
+            try:N.requirements(bw);assert False,"tampered environment request accepted"
+            except ValueError:pass
+        ck(True,"six manipulated environment HTTP request variants denied by server guard")
+        ck(call("abrir",{"id":"clima-br-telegram"})["chat"]["n8n_v32"]["actions"]["clima"].get("authMode") is None and "httpQueryAuth" in preview(a)["requirements"],"legacy vault project preserved")
+        app.shutdown();app.server_close();app_thread.join(timeout=5)
+        app,app_thread=launch();base="http://127.0.0.1:"+str(app.server_port)
+        e2=call("abrir",{"id":e["chat"]["id"]})
+        ck(e2["chat"]["n8n_v32"]==e["chat"]["n8n_v32"] and preview(e2)["digest"]==pe["digest"],"environment project reload/recompile deterministic")
     if "--multichat" in sys.argv:
         root=call("abrir",{"id":"clima-br-telegram"})
         d=copy.deepcopy(root["chat"]["dados"]);d["empresa"]["descricao"]="Descrição autorizada do cliente";d["contatos"]["email"]="nao-herdar@example.invalid"
