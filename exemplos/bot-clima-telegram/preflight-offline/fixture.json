@@ -1,0 +1,619 @@
+{
+  "name": "Synthetic metadata only",
+  "active": false,
+  "pinData": {},
+  "nodes": [
+    {
+      "name": "Telegram Trigger",
+      "type": "n8n-nodes-base.telegramTrigger",
+      "id": "fixture-node-01",
+      "webhookId": "fixture-webhook-id",
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      }
+    },
+    {
+      "name": "Capturar queue",
+      "type": "n8n-nodes-base.set",
+      "id": "fixture-node-02",
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a9ce2225-5da2-4e70-acc9-bc22ec016f20",
+              "name": "queue",
+              "value": "={{ typeof $json.message?.text === 'string' ? $json.message.text : '' }}",
+              "type": "string"
+            },
+            {
+              "id": "f252c56d-8ca4-4bf1-a335-dc09224cfbfe",
+              "name": "chat_id",
+              "value": "={{ String($json.message?.chat?.id ?? '') }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "name": "Normalizar e validar",
+      "type": "n8n-nodes-base.code",
+      "id": "fixture-node-03",
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// synthetic no execution"
+      }
+    },
+    {
+      "name": "Chat válido?",
+      "type": "n8n-nodes-base.if",
+      "id": "fixture-node-04",
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "0fdfa0d5-f680-410a-a3ae-f25bf8f258e0",
+              "leftValue": "={{ $json.chat_ok }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "name": "Entrada válida?",
+      "type": "n8n-nodes-base.if",
+      "id": "fixture-node-05",
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "33ae2759-217c-41c0-8fb0-d61fb77bc9ba",
+              "leftValue": "={{ $json.input_ok }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "name": "HTTP - Geocodificar",
+      "type": "n8n-nodes-base.httpRequest",
+      "id": "fixture-node-06",
+      "parameters": {
+        "method": "GET",
+        "url": "https://api.openweathermap.org/geo/1.0/direct",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "q",
+              "value": "={{ $json.queue }}"
+            },
+            {
+              "name": "limit",
+              "value": "5"
+            },
+            {
+              "name": "appid",
+              "value": "={{ $env.OPENWEATHER_API_KEY }}"
+            }
+          ]
+        },
+        "options": {
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "timeout": 10000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Confirmar cidade e UF",
+      "type": "n8n-nodes-base.code",
+      "id": "fixture-node-07",
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// synthetic no execution"
+      }
+    },
+    {
+      "name": "Localização confirmada?",
+      "type": "n8n-nodes-base.if",
+      "id": "fixture-node-08",
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "3ab0ae86-3a57-4533-a4c0-87626a039e11",
+              "leftValue": "={{ $json.geo_ok }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "name": "Nome único?",
+      "type": "n8n-nodes-base.if",
+      "id": "fixture-node-09",
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "eb1be822-b82b-437b-9774-46061ac32eb3",
+              "leftValue": "={{ $json.use_q }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "name": "HTTP - Clima por queue (compatível)",
+      "type": "n8n-nodes-base.httpRequest",
+      "id": "fixture-node-10",
+      "parameters": {
+        "method": "GET",
+        "url": "https://api.openweathermap.org/data/2.5/weather",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "q",
+              "value": "={{ $json.queue }}"
+            },
+            {
+              "name": "units",
+              "value": "metric"
+            },
+            {
+              "name": "lang",
+              "value": "pt_br"
+            },
+            {
+              "name": "appid",
+              "value": "={{ $env.OPENWEATHER_API_KEY }}"
+            }
+          ]
+        },
+        "options": {
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "timeout": 10000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Validar clima por nome",
+      "type": "n8n-nodes-base.code",
+      "id": "fixture-node-11",
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// synthetic no execution"
+      }
+    },
+    {
+      "name": "Precisa coordenadas?",
+      "type": "n8n-nodes-base.if",
+      "id": "fixture-node-12",
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "39240f53-d38d-4d1e-bd28-526b0167ede7",
+              "leftValue": "={{ $json.needs_coords }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "name": "HTTP - Clima por coordenadas",
+      "type": "n8n-nodes-base.httpRequest",
+      "id": "fixture-node-13",
+      "parameters": {
+        "method": "GET",
+        "url": "https://api.openweathermap.org/data/2.5/weather",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "lat",
+              "value": "={{ $('Confirmar cidade e UF').first().json.lat }}"
+            },
+            {
+              "name": "lon",
+              "value": "={{ $('Confirmar cidade e UF').first().json.lon }}"
+            },
+            {
+              "name": "units",
+              "value": "metric"
+            },
+            {
+              "name": "lang",
+              "value": "pt_br"
+            },
+            {
+              "name": "appid",
+              "value": "={{ $env.OPENWEATHER_API_KEY }}"
+            }
+          ]
+        },
+        "options": {
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "timeout": 10000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Extrair temperatura e validar HTTP",
+      "type": "n8n-nodes-base.code",
+      "id": "fixture-node-14",
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// synthetic no execution"
+      }
+    },
+    {
+      "name": "Resposta válida?",
+      "type": "n8n-nodes-base.if",
+      "id": "fixture-node-15",
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "a101536e-e9e5-4c70-a523-af955f1a4b45",
+              "leftValue": "={{ $json.ok }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "name": "Telegram - Temperatura",
+      "type": "n8n-nodes-base.telegram",
+      "id": "fixture-node-16",
+      "parameters": {
+        "resource": "message",
+        "operation": "sendMessage",
+        "chatId": "={{ $json.chat_id }}",
+        "text": "={{ $json.message }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      }
+    },
+    {
+      "name": "Telegram - Mensagem de erro",
+      "type": "n8n-nodes-base.telegram",
+      "id": "fixture-node-17",
+      "parameters": {
+        "resource": "message",
+        "operation": "sendMessage",
+        "chatId": "={{ $json.chat_id }}",
+        "text": "={{ $json.message }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Capturar queue",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Capturar queue": {
+      "main": [
+        [
+          {
+            "node": "Normalizar e validar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalizar e validar": {
+      "main": [
+        [
+          {
+            "node": "Chat válido?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chat válido?": {
+      "main": [
+        [
+          {
+            "node": "Entrada válida?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Entrada válida?": {
+      "main": [
+        [
+          {
+            "node": "HTTP - Geocodificar",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Telegram - Mensagem de erro",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP - Geocodificar": {
+      "main": [
+        [
+          {
+            "node": "Confirmar cidade e UF",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Confirmar cidade e UF": {
+      "main": [
+        [
+          {
+            "node": "Localização confirmada?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Localização confirmada?": {
+      "main": [
+        [
+          {
+            "node": "Nome único?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Telegram - Mensagem de erro",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Nome único?": {
+      "main": [
+        [
+          {
+            "node": "HTTP - Clima por queue (compatível)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "HTTP - Clima por coordenadas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP - Clima por queue (compatível)": {
+      "main": [
+        [
+          {
+            "node": "Validar clima por nome",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validar clima por nome": {
+      "main": [
+        [
+          {
+            "node": "Precisa coordenadas?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Precisa coordenadas?": {
+      "main": [
+        [
+          {
+            "node": "HTTP - Clima por coordenadas",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Resposta válida?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP - Clima por coordenadas": {
+      "main": [
+        [
+          {
+            "node": "Extrair temperatura e validar HTTP",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extrair temperatura e validar HTTP": {
+      "main": [
+        [
+          {
+            "node": "Resposta válida?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resposta válida?": {
+      "main": [
+        [
+          {
+            "node": "Telegram - Temperatura",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Telegram - Mensagem de erro",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}
+
