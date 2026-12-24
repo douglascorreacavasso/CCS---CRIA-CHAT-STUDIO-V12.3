@@ -1,0 +1,30 @@
+{
+  "program": "CCS",
+  "checks": {
+    "all_77_distinct_analyzed": true,
+    "synthetic_runner_separate_no_promotion": true,
+    "all_validation_test_failures_retained": true,
+    "native_dispatch_exploratory_page": true,
+    "graph_full_readonly": true,
+    "no_promotion_flag": true
+  },
+  "passed": 6,
+  "total": 6,
+  "source_pins": {
+    "studio_intelligence.py": {
+      "before": "3ae7abe64ba5115cf89d3f18562e629af33ee283b19c3cb7e500149bb08eb372",
+      "after": "596ee19b76e5256be0e96a362ecf1d3d9cf130ef8e174c6098c708ed81abcd1e"
+    },
+    "studio_evolution.py": {
+      "before": "0c3538c05ccaf8716f1a34d988d5a3ba70c5466f2228b3ca5eff349594e0a426",
+      "after": "8c7a35113fc59d325d5f119b721c9cd8165d0355890c2c5d364ddb13cbc64cbd"
+    },
+    "grafo.py": {
+      "before": "b9521ff0f47e477646c2ac276b648a117dc4f7ca8e9e8dafa01de536ee15a9ac",
+      "after": "60fac9905f0443f8114b3e56ece3fa0d63af7b7239f6305b1037f9b350c828e7"
+    }
+  },
+  "original_files_unchanged": true,
+  "candidate_only": true,
+  "no_promotion": true
+}
