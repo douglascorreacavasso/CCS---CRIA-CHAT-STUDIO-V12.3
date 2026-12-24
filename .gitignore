@@ -37,3 +37,8 @@ desktop.ini
 # --- fim do bloco ---
 instalador_gerado/
 _build_instalador/
+
+# Isolated Windows R37 candidate runtime artifacts
+/desktop-profile-r37/
+/desktop-smoke-r37/
+/Cria Chat Studio - R37.exe
