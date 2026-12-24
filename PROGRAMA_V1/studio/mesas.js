@@ -18,12 +18,12 @@ async function deskOpen(value){
 }
 function renderDeskNavigation(){
  if(document.getElementById('desknav33'))return;
- const root=document.createElement('section');root.id='desknav33';root.setAttribute('aria-label','Mesas de trabalho');
+ const root=document.createElement('aside');root.id='desknav33';root.setAttribute('aria-label','Mesas de trabalho');el('h2','Estações de trabalho',root);el('small','Selecione uma mesa e suas ferramentas.',root);
  const steps=el('div',undefined,root);steps.className='desksteps33';
  CCS_DESKS.forEach((d,i)=>{let b=btn((i+1)+' · '+d.name,()=>{ccsDeskIndex=i;deskOpen(d.items[0][0])},steps);b.dataset.desk=String(i)});
  const subs=el('div',undefined,root);subs.id='desksub33';subs.className='desksub33';
  $('nav').before(root);
- const legacy=el('button','Todas as ferramentas originais',root);legacy.setAttribute('aria-expanded','true');legacy.onclick=()=>{const n=$('nav');n.hidden=!n.hidden;legacy.setAttribute('aria-expanded',String(!n.hidden))};
+ const legacy=el('button','Todas as ferramentas originais',root);$('nav').hidden=true;legacy.setAttribute('aria-expanded','false');legacy.onclick=()=>{const n=$('nav');n.hidden=!n.hidden;legacy.setAttribute('aria-expanded',String(!n.hidden))};
  syncDeskNavigation(page);
 }
 function syncDeskNavigation(n){
@@ -38,16 +38,29 @@ function syncDeskNavigation(n){
 async function renderDataLibrary33(){
  const id=p.chat.id,revision=p.rev;panel.replaceChildren();el('h1','Biblioteca de dados · '+p.chat.nome);
  el('p','Seleção explícita dos dados para a bancada restrita deste chat. Por padrão nenhum registro é autorizado. O cadastro/mineração original permanece disponível para revisar fontes.');
- const meta=await api('v33_library_meta',{id,rev:revision});
+ const libraryMeta=await api('v33_library_meta',{id,rev:revision});
  if(p?.chat.id!==id||p.rev!==revision)return;
- el('small','Revisão '+meta.revision+' · '+meta.entries.length+' campos/fontes · '+meta.stale_count+' permissões antigas inválidas.');
+ el('small','Revisão '+libraryMeta.revision+' · '+libraryMeta.entries.length+' campos/fontes · '+libraryMeta.stale_count+' permissões antigas inválidas.');
  const scope=el('article');el('h2','Permitir somente itens selecionados',scope);
  const boxes=[];const groups=new Map();
- for(const item of meta.entries){const group=item.label.split(' / ')[0];if(!groups.has(group)){const d=el('details',undefined,scope);el('summary',group,d);d.open=true;groups.set(group,d)}const row=el('label',undefined,groups.get(group));const c=el('input',undefined,row);c.type='checkbox';c.checked=meta.selected.includes(item.id);el('span',' '+item.label+(item.preview?' — '+item.preview:''),row);boxes.push([item.id,c])}
+ for(const item of libraryMeta.entries){const group=item.label.split(' / ')[0];if(!groups.has(group)){const d=el('details',undefined,scope);el('summary',group,d);d.open=true;groups.set(group,d)}const row=el('label',undefined,groups.get(group));const c=el('input',undefined,row);c.type='checkbox';c.checked=libraryMeta.selected.includes(item.id);el('span',' '+item.label+(item.preview?' — '+item.preview:''),row);boxes.push([item.id,c])}
  if(!boxes.length)el('p','Nenhuma fonte ou campo extraído. Use Cadastro e mineração para adicionar materiais.',scope);
  btn('Salvar permissões deste chat',async()=>{p=await api('v33_library_save',{id,rev:p.rev,selected:boxes.filter(([,c])=>c.checked).map(([id])=>id)});status('Seleção guardada nesta revisão; nenhuma credencial armazenada.');await renderDataLibrary33()},scope);
  btn('Limpar seleção',()=>{for(const [,c] of boxes)c.checked=false},scope);
  btn('Abrir bancada com dados selecionados',()=>deskOpen(3),scope);
  btn('Voltar à mineração original',()=>show(1),scope);
- el('p','Esta etapa isola a bancada restrita e o contexto retornado por API. Os demais fluxos legados continuam disponíveis. Chats independentes adicionais dentro de um cliente e aplicação do escopo a todos os destinos ainda exigem migração/homologação.');
+ const family=el('article');await renderFamily34(family,id,p.rev);
+ if(!p.chat_family_v34){
+ const title=field('Nome do novo chat','','input',family),slug=field('Identificador curto do novo chat','','input',family);
+ const label=el('label',undefined,family),agree=el('input',undefined,label);agree.type='checkbox';el('span',' Criar chat independente somente com os campos/fontes acima selecionados.',label);
+ btn('Criar novo chat neste cliente',async()=>{if(!agree.checked)throw Error('Confirme a criação do chat.');p=await api('v34_family_create',{id,rev:p.rev,title:title.value,chat_slug:slug.value,selected:boxes.filter(([,c])=>c.checked).map(([id])=>id),confirmed:true});meta=await api('meta');draft16=null;state=null;window.ccsDataContext33=null;await renderDataLibrary33();status('Chat novo criado; cadastro raiz preservado.')},family);
+ }
+ el('p','Esta etapa isola a bancada restrita e permite criar chats filhos com dados mínimos explicitamente selecionados. Cada filho mantém o próprio p.chat; não copie a base inteira. A revisão do cadastro raiz não altera automaticamente seus filhos; a atualização da projeção exige revisão explícita futura. Os fluxos legados do cliente raiz continuam disponíveis.');
+}
+
+async function renderFamily34(box,id,rev){
+ const fam=await api('v34_family_list',{id,rev});
+ if(p?.chat.id!==id||p.rev!==rev)return;
+ el('h2','Chats do mesmo cliente',box);el('p','Cada chat tem ID, fluxo, histórico, conectores e dados aprovados independentes. O cadastro raiz fica intacto.',box);
+ for(const item of fam.chats){const row=el('div',undefined,box);row.className='actions16';el('strong',item.name+(item.root?' · cliente raiz':' · chat vinculado'),row);const open=btn('Abrir chat '+item.name,async()=>{p=await api('abrir',{id:item.id});meta=await api('meta');draft16=null;state=null;window.ccsDataContext33=null;show(1)},row);open.disabled=item.id===id}
 }

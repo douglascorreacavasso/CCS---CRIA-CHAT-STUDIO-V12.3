@@ -135,7 +135,7 @@ function renderProjectN8n(){
  if(!flow){el('p','Salve o fluxograma do cliente na mesa Fluxo antes de configurar conectores.');return}
  const root=flow.nodes.find(n=>n.id===flow.start),leaves=flow.nodes.filter(n=>n.id!==flow.start);
  if(root?.type!=='menu'||!root.options.length||leaves.some(n=>n.type!=='end'||n.options.length)){
-   el('p','Corte atual: conversa de turno único, menu/roteador direto para blocos finais. Este projeto contém fluxo de vários turnos; não será convertido incorretamente. Edite na mesa Fluxograma.');return
+   el('p','Corte atual: conversa de turno único, menu/roteador direto para blocos finais. Este projeto contém fluxo de vários turnos; não será convertido incorretamente. Edite na mesa Fluxograma.');renderStateMachine35();return
  }
  const stored=p.chat.n8n_v32||{channel:'telegram',fallback:leaves[0]?.id,actions:{}};
  const cfgBox=el('article');el('h2','4 · Conectores deste cliente',cfgBox);
@@ -204,4 +204,16 @@ function renderProjectN8n(){
    btn('Baixar JSON portátil deste projeto',()=>{const a=document.createElement('a');const u=URL.createObjectURL(new Blob([JSON.stringify(preview.workflow,null,2)],{type:'application/json'}));a.href=u;a.download='ccs-'+projectId+'-n8n.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),2000)},output);
    renderConnectedN8n(output,()=>{guard();if(p.rev!==preview.revision)throw Error('Revisão mudou, compile novamente.');return {workflow:preview.workflow,digest:preview.digest}},(draft,b)=>api('v32_project_n8n_export',{...b,id:projectId,rev:p.rev,digest:draft.digest}),'Exportar este chat para n8n');
  },publish);
+}
+
+function renderStateMachine35(){
+ const area=el('article');el('h2','Pré-validação multi-turn · máquina de estados',area);
+ el('p','Sessão local temporária isolada por projeto/revisão. Testa opções, condições, variáveis e encerramento; publicação n8n bloqueada até homologação de uma base de sessões persistente e autenticada.',area);
+ const log=el('pre','Aguardando sessão de teste.',area);let session=null;
+ const options=el('div',undefined,area);options.className='actions16';const input=field('Escolha ou texto do teste','','input',area);
+ async function draw(r){session=r.session_id;log.textContent=JSON.stringify({bloco:r.node,texto:r.text,opções:r.options,encerrado:r.ended,turno:r.turn,erro:r.error},null,2);options.replaceChildren();for(const o of r.options)btn(o.number+'. '+o.label,()=>send(String(o.number)),options)}
+ async function send(v){if(!session)throw Error('Inicie primeiro a sessão.');await draw(await api('v35_state_step',{id:p.chat.id,rev:p.rev,session_id:session,message:v}))}
+ btn('Iniciar sessão multi-turn',async()=>draw(await api('v35_state_begin',{id:p.chat.id,rev:p.rev})),area);
+ btn('Testar escolha',()=>send(input.value),area);
+ btn('Ver manifesto de estados',async()=>{const m=await api('v35_state_manifest',{id:p.chat.id,rev:p.rev});log.textContent=JSON.stringify(m,null,2)},area);
 }

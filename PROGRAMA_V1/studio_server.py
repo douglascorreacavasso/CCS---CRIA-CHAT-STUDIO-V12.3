@@ -115,7 +115,11 @@ def dispatch(a,b):
   f.parent.mkdir(parents=True,exist_ok=True);tmp=f.with_suffix('.tmp');tmp.write_text(json.dumps(data),encoding='utf-8');tmp.replace(f);return data
  if a in ('growth_meta','growth_quote','growth_interview'): return growth.handle(sys.modules[__name__],a,b)
  if a=='v32_project_n8n_capability': return {'version':1,'scope':'saved-ccs-client-single-turn','secrets_in_project':False,'supported_channels':['telegram','webhook']}
- if a=='meta': return {'tipos':TIPOS,'destinos':DESTINOS,'clientes':[{'id':p.stem,'nome':load(p.stem)['chat']['nome']} for p in sorted(ROOT.glob('*.json'))]}
+ if a=='meta':
+  clients=[]
+  for client_file in sorted(ROOT.glob('*.json')):
+   item=load(client_file.stem);clients.append({'id':client_file.stem,'nome':item['chat']['nome'],'parent_client_id':item.get('chat_family_v34',{}).get('parent_client_id')})
+  return {'tipos':TIPOS,'destinos':DESTINOS,'clientes':clients}
  if a=='analisar': return analisar(b['texto'])
  if a=='criar':
   i=ident(b['id']); t=b['tipo']; d=b['dados']; c=dict(id=i,nome=d['empresa']['nome'],tipo=t,dados=d,falas=padrao(t),apresentacoes=apresentacoes_padrao(d),versao_atual=1);validate(c)
@@ -124,6 +128,12 @@ def dispatch(a,b):
  p=load(b['id']); c=p['chat']
  if a=='abrir': return p
  if b.get('rev')!=p['rev']: raise ValueError('Revisão desatualizada; reabra o cliente')
+ if a.startswith("v35_state_"):
+  import studio_state_machine
+  return studio_state_machine.handle(a,b,p)
+ if a.startswith("v34_family_"):
+  import studio_chat_family
+  return studio_chat_family.handle(sys.modules[__name__],a,b,p)
  if a.startswith("v33_library_"):
   import studio_data_library
   return studio_data_library.handle(sys.modules[__name__],a,b,p)

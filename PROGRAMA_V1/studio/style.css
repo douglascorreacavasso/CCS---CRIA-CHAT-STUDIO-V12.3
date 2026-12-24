@@ -35,3 +35,44 @@ body:has(.intake16),body:has(.summary16),body:has(.flowworkspace16){background:#
 .workspaceShell18.split33[data-expanded=visual][data-preview="texto"] .phoneview20{display:none}
 .workspaceShell18.split33 .phone20{max-width:330px}
 @media(max-width:960px){.workspaceShell18.split33[data-expanded=visual]{grid-template-columns:1fr!important}.workspaceShell18.split33[data-expanded=visual]>.sim20{position:static!important;max-height:none}}
+
+/* V34 cohesive modular shell. Existing green palette, original logo, legacy action DOM retained. */
+body:has(#desknav33){display:grid;grid-template-columns:248px minmax(0,1fr);grid-template-rows:auto auto minmax(calc(100vh - 100px),1fr);align-items:start}
+body:has(#desknav33)>header{grid-column:1/-1;grid-row:1;position:sticky;top:0;z-index:5;background:#0b2217;padding:14px 24px;align-items:center;justify-content:flex-start}
+body:has(#desknav33)>header strong{margin-right:auto;color:#ecfdf3;letter-spacing:1.3px}
+body:has(#desknav33)>header img{flex:none}
+body:has(#desknav33)>header #active{max-width:25vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:#102a1e;padding:7px 12px;border:1px solid var(--border);border-radius:20px;color:var(--green)}
+body:has(#desknav33)>#desknav33{grid-column:1;grid-row:2/4;align-self:start;position:sticky;top:78px;margin:16px 10px 16px 18px;padding:15px;background:#0a2119;max-height:calc(100vh - 100px);overflow:auto;box-shadow:0 10px 32px #03110a55}
+#desknav33 .desksteps33,#desknav33 .desksub33{display:flex;flex-direction:column;align-items:stretch;gap:7px}
+#desknav33 .desksteps33 button{min-width:0;text-align:left;flex:none;min-height:43px}
+#desknav33 .desksub33 button{text-align:left;font-size:13px;padding:8px 10px}
+#desknav33>button{width:100%;text-align:left;font-size:13px;margin-top:9px;color:#b5d8c2}
+#desknav33 .desksub33{margin:13px 0;padding:12px 0;border-top:1px solid var(--border)}
+body:has(#desknav33)>nav{grid-column:2;grid-row:2;margin:16px 22px 0 8px;border:1px solid var(--border);border-radius:12px;padding:10px;background:#0b2217}
+body:has(#desknav33)>nav[hidden]{display:none!important}
+body:has(#desknav33)>main{grid-column:2;grid-row:3;max-width:none!important;width:100%;padding:14px 22px 30px 8px;margin:0;min-width:0}
+body:has(#desknav33) #panel{padding:22px;background:#0a2119;border:1px solid var(--border);border-radius:16px;min-height:65vh}
+body:has(#desknav33) #panel>h1{font-size:26px;letter-spacing:.01em;line-height:1.2;margin:0 0 20px;color:#ecfdf3}
+body:has(#desknav33) #panel>h2{padding:10px 0 5px;border-bottom:1px solid var(--border);color:#b5d8c2}
+body:has(#desknav33) #panel>article{background:#102a1e;border:1px solid var(--border);border-radius:12px;padding:14px;margin:12px 0}
+body:has(#desknav33) #panel button{margin:3px 4px 3px 0;min-height:36px}
+body:has(#desknav33) #panel button:focus-visible,body:has(#desknav33) #panel input:focus-visible,body:has(#desknav33) #panel select:focus-visible,body:has(#desknav33) #panel textarea:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+body:has(#desknav33) #status{position:sticky;top:76px;z-index:4;min-height:0;margin:0 0 8px}
+body:has(#desknav33) #status:not(:empty){padding:10px 14px;background:#102a1e;border:1px solid var(--border);border-radius:8px}
+body:has(#desknav33) #status.error{color:#fca5a5;border-color:#fca5a5}
+body:has(#desknav33) #panel>p{max-width:90ch;color:#b5d8c2}
+body:has(#desknav33) .workspaceShell18.split33[data-expanded=visual]{grid-template-columns:minmax(0,1.5fr) minmax(285px,1fr)!important}
+body:has(#desknav33) .workspaceShell18.split33[data-expanded=visual]>.sim20{top:85px}
+@media(max-width:1000px){
+ body:has(#desknav33){display:block}
+ body:has(#desknav33)>header{position:static;flex-wrap:wrap;padding:12px}
+ body:has(#desknav33)>header #active{max-width:100%}
+ body:has(#desknav33)>#desknav33{position:static;max-height:none;margin:12px}
+ #desknav33 .desksteps33,#desknav33 .desksub33{flex-direction:row;flex-wrap:wrap}
+ #desknav33 .desksteps33 button{flex:1}
+ body:has(#desknav33)>main{padding:10px}
+ body:has(#desknav33) #panel{padding:14px}
+ body:has(#desknav33) #status{position:static}
+ body:has(#desknav33) .workspaceShell18.split33[data-expanded=visual]{grid-template-columns:1fr!important}
+ body:has(#desknav33) .workspaceShell18.split33[data-expanded=visual]>.sim20{position:static!important}
+}
