@@ -15,7 +15,9 @@ jobs:
     timeout-minutes: 12
     steps:
       - name: Preserve Git blob byte endings
-        run: git config --global core.autocrlf false
+        run: |
+          git config --global core.autocrlf false
+          git config --global core.longpaths true
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
@@ -24,6 +26,7 @@ jobs:
           repository: douglascorreacavasso/New-API
           ref: 6264b582cda628c8186aa68cd6fb7d0147171d4f
           path: new-api-r4-pinned
+          sparse-checkout: programa/candidato
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
@@ -60,6 +63,6 @@ jobs:
         if: always()
         with:
           name: ccs-r5-synthetic-browser-proof
-          path: ${{ env.CCS_PROOF_DIR }}
+          path: ${{ runner.temp }}/ccs-r5-proof
           retention-days: 7
           if-no-files-found: warn
