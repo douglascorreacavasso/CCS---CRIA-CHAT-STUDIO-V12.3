@@ -147,6 +147,9 @@ def dispatch(a,b):
  if a.startswith("v33_library_"):
   import studio_data_library
   return studio_data_library.handle(sys.modules[__name__],a,b,p)
+ if a.startswith("v32_project_nodered_get_"):
+  import studio_nodered_get_target
+  return studio_nodered_get_target.handle(a,b,p)
  if a.startswith("v32_project_nodered_"):
   import studio_nodered_target
   return studio_nodered_target.handle(a,b,p)
