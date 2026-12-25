@@ -1,0 +1,65 @@
+name: CCS Node-RED R5 Windows isolated browser
+on:
+  push:
+    branches: [candidate/ccs-nodered-r5-browser-20261225]
+    paths:
+      - 'experimentos/ccs-nodered-r5/**'
+      - '.github/workflows/ccs-nodered-r5-windows.yml'
+      - 'PROGRAMA_V1/studio/automation.js'
+      - 'PROGRAMA_V1/studio_nodered_get_target.py'
+permissions:
+  contents: read
+jobs:
+  browser-e2e:
+    runs-on: windows-2022
+    timeout-minutes: 12
+    steps:
+      - name: Preserve Git blob byte endings
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: douglascorreacavasso/New-API
+          ref: 6264b582cda628c8186aa68cd6fb7d0147171d4f
+          path: new-api-r4-pinned
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify exact New API source and install local test dependencies
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $base = (Resolve-Path new-api-r4-pinned/programa/candidato).Path
+          if ((git hash-object "$base/server.py").Trim() -ne '4177b2dec6f8b81cebee858126e3810c359b3be5') { throw 'server pin mismatch' }
+          if ((Get-FileHash "$base/ccs_nodered_target.py" -Algorithm SHA256).Hash.ToLower() -ne 'a653cbe28d903e5a9d82fa772fd925651c3656e5db2ae7af143fa7c0922ac7f9') { throw 'R2 adapter pin mismatch' }
+          if ((Get-FileHash "$base/ccs_nodered_get_target.py" -Algorithm SHA256).Hash.ToLower() -ne '22dcbe875aed022ba726e13bd550a32d78daf7945ef1067afdca0977cdf76adc') { throw 'R4 adapter pin mismatch' }
+          "CCS_NEW_API_SOURCE=$base/server.py" >> $env:GITHUB_ENV
+          "CCS_NEW_API_NODERED_SOURCE=$base/ccs_nodered_target.py" >> $env:GITHUB_ENV
+          "CCS_NEW_API_NODERED_GET_SOURCE=$base/ccs_nodered_get_target.py" >> $env:GITHUB_ENV
+          "PYTHONUTF8=1" >> $env:GITHUB_ENV
+          "CCS_PROOF_DIR=$env:RUNNER_TEMP/ccs-r5-proof" >> $env:GITHUB_ENV
+          "CCS_NODE_RED_MODULE=$env:RUNNER_TEMP/ccs-r5-node/node_modules/node-red" >> $env:GITHUB_ENV
+          python -m pip install --disable-pip-version-check playwright==1.51.0
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          npm install --prefix "$env:RUNNER_TEMP/ccs-r5-node" --ignore-scripts --no-audit --no-fund --save-exact node-red@5.0.12
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Edge real user-facing export (no external requests)
+        run: python experimentos/ccs-nodered-r5/test_browser.py
+      - name: Node-RED real execution from actual browser download
+        shell: pwsh
+        run: |
+          node experimentos/ccs-nodered-r4/test_runtime.js . "$env:CCS_PROOF_DIR/download-browser.json" | Tee-Object "$env:CCS_PROOF_DIR/runtime-report.txt"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ccs-r5-synthetic-browser-proof
+          path: ${{ env.CCS_PROOF_DIR }}
+          retention-days: 7
+          if-no-files-found: warn
