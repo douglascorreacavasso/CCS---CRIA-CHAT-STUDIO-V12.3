@@ -40,8 +40,10 @@ jobs:
           $ErrorActionPreference = "Stop"
           $base = (Resolve-Path new-api-r4-pinned/programa/candidato).Path
           if ((git hash-object "$base/server.py").Trim() -ne '4177b2dec6f8b81cebee858126e3810c359b3be5') { throw 'server pin mismatch' }
-          if ((Get-FileHash "$base/ccs_nodered_target.py" -Algorithm SHA256).Hash.ToLower() -ne 'a653cbe28d903e5a9d82fa772fd925651c3656e5db2ae7af143fa7c0922ac7f9') { throw 'R2 adapter pin mismatch' }
-          if ((Get-FileHash "$base/ccs_nodered_get_target.py" -Algorithm SHA256).Hash.ToLower() -ne '22dcbe875aed022ba726e13bd550a32d78daf7945ef1067afdca0977cdf76adc') { throw 'R4 adapter pin mismatch' }
+          if ((git hash-object --no-filters "$base/ccs_nodered_target.py").Trim() -ne 'a0cc1c5c5b80ea6fc9bd64dda8586d3eb82329f9') { throw 'R2 adapter Git blob mismatch' }
+          if ((git hash-object --no-filters "$base/ccs_nodered_get_target.py").Trim() -ne 'cfa49152bbb7b9563aa74c091911b60e8357c801') { throw 'R4 adapter Git blob mismatch' }
+          python -c "from pathlib import Path; import hashlib,sys; expected=['a653cbe28d903e5a9d82fa772fd925651c3656e5db2ae7af143fa7c0922ac7f9','22dcbe875aed022ba726e13bd550a32d78daf7945ef1067afdca0977cdf76adc']; assert all(hashlib.sha256(Path(p).read_bytes().replace(b'\r\n',b'\n')).hexdigest()==e for p,e in zip(sys.argv[1:],expected)); print('Three raw Git blob pins and two LF adapter SHA256 pins verified')" "$base/ccs_nodered_target.py" "$base/ccs_nodered_get_target.py"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           "CCS_NEW_API_SOURCE=$base/server.py" >> $env:GITHUB_ENV
           "CCS_NEW_API_NODERED_SOURCE=$base/ccs_nodered_target.py" >> $env:GITHUB_ENV
           "CCS_NEW_API_NODERED_GET_SOURCE=$base/ccs_nodered_get_target.py" >> $env:GITHUB_ENV
