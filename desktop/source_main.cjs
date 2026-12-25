@@ -23,8 +23,18 @@ function fail(message){if(closing)return;clearTimeout(timeout);closing=true;if(c
 app.on('before-quit',()=>{closing=true;clearTimeout(timeout);if(child&&!child.killed)child.kill()});
 app.on('window-all-closed',()=>app.quit());
 app.whenReady().then(()=>{
- win=new BrowserWindow({width:1280,height:850,show:!smoke,minWidth:620,minHeight:450,icon:path.join(root,'assets','icon.png'),title:'Cria Chat Studio R41',titleBarStyle:'hidden',titleBarOverlay:{color:'#163b2c',symbolColor:'#e1f8ea',height:48},backgroundColor:'#102219',webPreferences:{contextIsolation:true,nodeIntegration:false,sandbox:true}});
+ win=new BrowserWindow({width:1280,height:850,show:!smoke,minWidth:620,minHeight:450,icon:path.join(root,'assets','icon.png'),title:'Cria Chat Studio',frame:false,titleBarStyle:'hidden',titleBarOverlay:{color:'#163b2c',symbolColor:'#e1f8ea',height:48},backgroundColor:'#102219',webPreferences:{contextIsolation:true,nodeIntegration:false,sandbox:true}});
  win.setMenuBarVisibility(false);
+ // Windows 10: explicitly shape the native window. Maximize restores a rectangle.
+ let shape42={mode:'unsupported',radius:0,rectangles:0};
+ function round42(){
+  if(process.platform!=='win32'||typeof win.setShape!=='function')return;
+  const [w,h]=win.getSize(); const r=18;
+  if(win.isMaximized()||win.isFullScreen()||w<2*r||h<2*r){win.setShape([]);shape42={mode:'rectangular-maximized',radius:0,rectangles:0};return;}
+  const rects=[];for(let y=0;y<r;y++){const inset=Math.ceil(r-Math.sqrt(r*r-(r-y-.5)**2));rects.push({x:inset,y,width:w-2*inset,height:1});}rects.push({x:0,y:r,width:w,height:h-r});win.setShape(rects);shape42={mode:'native-window-shape',radius:r,bottom:'straight',frame:false,rectangles:rects.length,width:w,height:h};
+ }
+ for(const event of ['resize','maximize','unmaximize','enter-full-screen','leave-full-screen','show'])win.on(event,round42);
+ round42();
  let ready=false;
  const loading='<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>Cria Chat Studio</title><body style="background:#102219;color:#e3fae9;font:20px Segoe UI;padding:45px"><h1>Cria Chat Studio</h1><p>Iniciando o motor local...</p></body></html>';
  win.loadURL('data:text/html;charset=utf-8,'+encodeURIComponent(loading)).catch(e=>log(e.message));
@@ -44,6 +54,9 @@ app.whenReady().then(()=>{
  fs.writeFileSync(path.join(logs,'r37-split.json'),JSON.stringify(split,null,2));
  // R41 captures the tested split view below.
  await require('./r41_qa.cjs').validateR41(win,logs);
+ if(shape42.mode!=='native-window-shape'||shape42.radius!==18||shape42.bottom!=='straight')throw Error('R42 native corners not applied');
+ fs.writeFileSync(path.join(logs,'r42-native-shape.json'),JSON.stringify(shape42,null,2));
+ const identity=await win.webContents.executeJavaScript(`({title:document.title,brand:document.querySelector("header strong").textContent,overlay:!!navigator.windowControlsOverlay?.visible,geometry:navigator.windowControlsOverlay?.getTitlebarAreaRect()?.toJSON()})`);if(identity.title!=='Cria Chat Studio'||identity.brand!=='CRIA CHAT STUDIO'||!identity.overlay)throw Error('Visible revision label persisted');fs.writeFileSync(path.join(logs,'r42-brand-proof.json'),JSON.stringify(identity,null,2));
  }
  app.quit();
  }catch(e){fail(e.message)}}).catch(e=>fail(e.message));});

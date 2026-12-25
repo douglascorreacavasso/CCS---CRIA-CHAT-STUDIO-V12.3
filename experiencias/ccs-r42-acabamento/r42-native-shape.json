@@ -1,0 +1,9 @@
+{
+  "mode": "native-window-shape",
+  "radius": 18,
+  "bottom": "straight",
+  "frame": false,
+  "rectangles": 19,
+  "width": 1024,
+  "height": 768
+}

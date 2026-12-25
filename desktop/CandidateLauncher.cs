@@ -13,7 +13,7 @@ class CandidateLauncher {
       string main = Path.Combine(root,"desktop","source_main.cjs");
       if (!File.Exists(electron)||!File.Exists(main)||!File.Exists(Path.Combine(rt,"python","python.exe"))) throw new IOException("Runtime local do CCS ou fonte candidata ausente.");
       bool smoke = Array.IndexOf(args,"--smoke")>=0;
-      string profile = Path.Combine(root,smoke?"desktop-smoke-r41":"desktop-profile-r41");
+      string profile = Path.Combine(root,smoke?"desktop-smoke-edge-final":"desktop-profile-edge-final");
       string logs = Path.Combine(profile,"logs");
       Directory.CreateDirectory(logs);
       var p = new ProcessStartInfo(electron,"\"" + main + "\"");

@@ -1,0 +1,15 @@
+{
+  "title": "Cria Chat Studio",
+  "brand": "CRIA CHAT STUDIO",
+  "overlay": true,
+  "geometry": {
+    "x": 0,
+    "y": 0,
+    "width": 887,
+    "height": 48,
+    "top": 0,
+    "right": 887,
+    "bottom": 48,
+    "left": 0
+  }
+}
