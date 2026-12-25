@@ -1,0 +1,85 @@
+{
+  "browser": {
+    "result": "PASS",
+    "browser": "Microsoft Edge Chromium",
+    "version": "159.0.4402.55",
+    "checks": [
+      "initial controls disabled",
+      "project/source exact filtering",
+      "preview metadata, no flow",
+      "explicit confirmation enables prepare",
+      "alias change clears preview and confirmation",
+      "new alias distinct digest",
+      "server rejects altered digest through real browser",
+      "registry removal after preview rejects export",
+      "duplicate alias registry rejects list",
+      "server revision change after preview rejects export",
+      "correct receipt confirms local inactive package",
+      "actual downloaded JSON matches receipt and frozen candidate",
+      "download revoked on alias change",
+      "reply-only project rejects GET selector",
+      "separate R2 and native n8n controls preserved",
+      "no external browser requests, no connector action, no page errors",
+      "synthetic projects, registry byte-identical"
+    ],
+    "count": 17,
+    "browser_api_calls": [
+      "meta",
+      "ui_language_get",
+      "abrir",
+      "v32_project_nodered_get_list",
+      "v32_project_nodered_get_preview",
+      "v32_project_nodered_get_preview",
+      "v32_project_nodered_get_export",
+      "v32_project_nodered_get_preview",
+      "v32_project_nodered_get_export",
+      "v32_project_nodered_get_list",
+      "v32_project_nodered_get_list",
+      "v32_project_nodered_get_preview",
+      "v32_project_nodered_get_export",
+      "v32_project_nodered_get_preview",
+      "v32_project_nodered_get_export",
+      "meta",
+      "ui_language_get",
+      "abrir",
+      "v32_project_nodered_get_list"
+    ],
+    "outside": [],
+    "page_errors": [],
+    "node_count": 11,
+    "download_sha256": "611dec72e7137050fa99a51e62dd6b4d8e585c5d66f1196a741e68f310326ac2",
+    "flow_digest": "a7a05763debc039df7ec64637db703405448876d0489e50e30e3b34cd29bef55"
+  },
+  "runtime": {
+    "converter_checks": 1,
+    "runtime_checks": 22,
+    "mock_requests": 13,
+    "version": "5.0.12",
+    "sourceSha256": "3dca3552cb3ca7567dcc53f2334750e5769c4902095b4b0883e6532f8e5aa26c",
+    "outputSha256": "f8a1205b9460fa2411b774261f87234027761002f7ae61294e1db67e70267db5",
+    "result": "PASS"
+  },
+  "ci": {
+    "repository": "douglascorreacavasso/CCS---CRIA-CHAT-STUDIO-V12.3",
+    "run_id": 51766853331,
+    "job_id": 160034763426,
+    "head_sha": "ed4dbd28b6bac511d33ea588f6ff30cfb7215a72",
+    "artifact_id": 17841910034,
+    "artifact_sha256": "82bd2b40ad01c51790c6abd78836db0a902be84b3af98576a677b034d6456a7a",
+    "runner": "Windows Server 2022"
+  },
+  "initial_infrastructure_failures": [
+    {
+      "run_id": 51766622631,
+      "reason": "MAX_PATH no checkout de New API completo, antes dos testes"
+    },
+    {
+      "run_id": 51766692618,
+      "reason": "SHA256 dos adaptadores calculado sobre working tree, antes dos testes"
+    },
+    {
+      "run_id": 51766772293,
+      "reason": "Git hash de working tree com EOL convertido divergiu, antes dos testes"
+    }
+  ]
+}
