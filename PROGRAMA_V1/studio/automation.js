@@ -165,6 +165,24 @@ function renderN8nTargetPicker(parent,projectId,revision,guard){
  dropdown.addEventListener('change',reset);refresh();
 }
 
+// Offline destination: separate from the existing n8n connectors.
+function renderNodeRedTargetPicker(parent,projectId,revision,guard){
+ const box=el('article',undefined,parent);box.id='nodeRedTargetR2';
+ el('h3','Exportação multidestinos · Node-RED',box);
+ el('p','Somente webhook e respostas terminais. Não conecta nem instala Node-RED; não aceita Telegram, clima, GET externo ou estados. A aba é exportada desativada. Credenciais não são solicitadas.',box);
+ const destination=select('Destino offline',[['','Escolher'],['node-red','Node-RED']],box);
+ const confirmLabel=el('label',undefined,box),confirmation=el('input',undefined,confirmLabel);confirmation.type='checkbox';el('span','Confirmo a revisão e a exportação desativada.',confirmLabel);
+ const output=el('pre','Selecione o destino.',box);
+ let generation=0,preview=null,result=null,busy=false;
+ function base(){guard();if(!p||p.chat.id!==projectId||p.rev!==revision||!box.isConnected)throw Error('Projeto ou revisão mudou. Reabra a mesa.');if(destination.value!=='node-red')throw Error('Selecione Node-RED.');return {id:projectId,rev:revision,target:'node-red'}}
+ function refresh(){review.disabled=busy||destination.value!=='node-red';prepare.disabled=busy||!preview||!confirmation.checked;download.disabled=busy||!result;destination.disabled=busy;confirmation.disabled=busy||!preview}
+ function reset(){generation++;preview=null;result=null;confirmation.checked=false;refresh()}
+ function downloadFile(){base();if(!result||result.disabled!==true||result.deployment!=='not_sent')throw Error('Prepare o pacote desativado.');const a=document.createElement('a');const u=URL.createObjectURL(new Blob([JSON.stringify(result.flow,null,2)],{type:'application/json'}));a.href=u;a.download='ccs-'+projectId+'-nodered-inativo.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),2000)}
+ const review=btn('Validar subset Node-RED',async()=>{const body=base();reset();const g=generation;busy=true;refresh();try{const r=await api('v32_project_nodered_preview',body);if(g!==generation)return;base();preview=r;output.textContent=JSON.stringify(r,null,2)}catch(e){output.textContent=e.message;throw e}finally{busy=false;refresh()}},box);
+ const prepare=btn('Preparar pacote Node-RED desativado',async()=>{const body=base();if(!preview||!confirmation.checked)throw Error('Valide e confirme a revisão.');const digest=preview.selection_digest;reset();const g=generation;busy=true;refresh();try{const r=await api('v32_project_nodered_export',{...body,confirmed:true,selection_digest:digest});if(g!==generation)return;base();result=r;output.textContent='Pacote local desativado, não enviado.\n'+JSON.stringify({revision:r.revision,flow_digest:r.flow_digest,deployment:r.deployment},null,2)}catch(e){output.textContent=e.message;throw e}finally{busy=false;refresh()}},box);
+ const download=btn('Baixar fluxo importável Node-RED',downloadFile,box);
+ destination.addEventListener('change',()=>{reset();output.textContent='Valide o subset selecionado.'});confirmation.addEventListener('change',refresh);refresh();
+}
 function renderProjectN8n(){
  if(flowStop16){flowStop16();flowStop16=null}
  if(!p)throw Error('Abra um cliente / projeto cadastrado.');
@@ -262,6 +280,7 @@ function renderProjectN8n(){
    },life);
  }
  renderN8nTargetPicker(publish,projectId,rev,guard);
+ renderNodeRedTargetPicker(publish,projectId,rev,guard);
  const output=el('div',undefined,publish);
  btn('Compilar fluxograma deste chat',async()=>{
    guard();const preview=await api('v32_project_n8n_preview',{id:projectId,rev:p.rev});output.replaceChildren();
