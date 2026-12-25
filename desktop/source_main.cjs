@@ -8,6 +8,7 @@ const data=process.env.CRIA_CHAT_DATA;
 const runtime=process.env.CRIA_CHAT_RUNTIME;
 const logs=process.env.CRIA_CHAT_LOGS;
 const smoke=process.env.CCS_R37_SMOKE==='1';
+if(smoke)app.disableHardwareAcceleration();
 if(!data||!runtime||!logs){dialog.showErrorBox('Cria Chat Studio','Abra o aplicativo pelo executável Cria Chat Studio.');app.exit(1);}
 else {
 app.setName('Cria Chat Studio');
@@ -22,7 +23,7 @@ function fail(message){if(closing)return;clearTimeout(timeout);closing=true;if(c
 app.on('before-quit',()=>{closing=true;clearTimeout(timeout);if(child&&!child.killed)child.kill()});
 app.on('window-all-closed',()=>app.quit());
 app.whenReady().then(()=>{
- win=new BrowserWindow({width:1280,height:850,show:!smoke,minWidth:620,minHeight:450,icon:path.join(root,'assets','icon.png'),title:'Cria Chat Studio',backgroundColor:'#102219',webPreferences:{contextIsolation:true,nodeIntegration:false,sandbox:true}});
+ win=new BrowserWindow({width:1280,height:850,show:!smoke,minWidth:620,minHeight:450,icon:path.join(root,'assets','icon.png'),title:'Cria Chat Studio R41',titleBarStyle:'hidden',titleBarOverlay:{color:'#163b2c',symbolColor:'#e1f8ea',height:48},backgroundColor:'#102219',webPreferences:{contextIsolation:true,nodeIntegration:false,sandbox:true}});
  win.setMenuBarVisibility(false);
  let ready=false;
  const loading='<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>Cria Chat Studio</title><body style="background:#102219;color:#e3fae9;font:20px Segoe UI;padding:45px"><h1>Cria Chat Studio</h1><p>Iniciando o motor local...</p></body></html>';
@@ -32,16 +33,17 @@ app.whenReady().then(()=>{
  child=spawn(python,['-u',path.join(root,'desktop','source_backend.py')],{cwd:root,windowsHide:true,env:{...process.env,CRIA_CHAT_DATA:data,CRIA_CHAT_NODE:path.join(runtime,'node.exe'),PYTHONUTF8:'1'},stdio:['ignore','pipe','pipe']});
  timeout=setTimeout(()=>fail('O motor local não respondeu no prazo.'),60000);
  child.on('error',e=>fail(e.message));child.on('exit',code=>{if(!closing)fail('O motor local encerrou: '+code)});child.stderr.on('data',d=>log(d));
- let buffer='';child.stdout.on('data',d=>{if(ready)return;buffer+=String(d);if(buffer.length>4096)return fail('Resposta inicial inválida.');const m=buffer.match(/^READY (\d+)\r?\n/m);if(!m)return;const port=Number(m[1]);if(port<1||port>65535)return fail('Porta local inválida.');ready=true;clearTimeout(timeout);const url='http://127.0.0.1:'+port;win.webContents.on('will-navigate',(e,u)=>{try{if(new URL(u).origin!==url)e.preventDefault()}catch{e.preventDefault()}});win.loadURL(url).then(async()=>{if(!smoke)return;try{
+ let buffer='';child.stdout.on('data',d=>{if(ready)return;buffer+=String(d);if(buffer.length>4096)return fail('Resposta inicial inválida.');const m=buffer.match(/^READY (\d+)\r?\n/m);if(!m)return;const port=Number(m[1]);if(port<1||port>65535)return fail('Porta local inválida.');ready=true;clearTimeout(timeout);const url='http://127.0.0.1:'+port;win.webContents.on('will-navigate',(e,u)=>{try{if(new URL(u).origin!==url)e.preventDefault()}catch{e.preventDefault()}});win.loadURL(url).then(async()=>{if(!smoke){if(process.env.CCS_R41_OPEN_PROJECT==='clima-br-telegram'){try{await win.webContents.executeJavaScript(`(async()=>{for(let i=0;i<100&&(!window.document.querySelector('#desknav33')||busy);i++)await new Promise(r=>setTimeout(r,80));p=await api('abrir',{id:'clima-br-telegram'});await deskOpen(3)})()`)}catch(err){log('R41 open project: '+err.message)}}return;}try{
  const result=await win.webContents.executeJavaScript(`new Promise((resolve,reject)=>{let n=0;const t=setInterval(()=>{const desks=document.querySelectorAll('#desknav33 [data-desk]').length;const menu=document.querySelectorAll('#nav button').length;const logo=document.querySelector('header img');const css=getComputedStyle(document.querySelector('#panel'));if(desks===6&&menu>=22&&logo?.naturalWidth){clearInterval(t);resolve({desks,menu,logo:logo.naturalWidth,glass:css.backgroundImage.includes('gradient'),shadow:css.boxShadow!=='none',scrollbar:getComputedStyle(document.querySelector('#desknav33')).scrollbarColor,scrollbarWidth:getComputedStyle(document.querySelector('#desknav33')).scrollbarWidth,rootScrollbar:getComputedStyle(document.documentElement).scrollbarColor,icons:document.querySelectorAll('.deskicon38[aria-hidden=true]').length,loopback:location.hostname==='127.0.0.1'})}else if(++n>160){clearInterval(t);reject(new Error('UI not ready'))}},100)})`);
  if(!result.glass||!result.shadow||!result.loopback||!result.scrollbar.includes('rgb(99, 157, 122)')||result.scrollbarWidth==='none'||result.rootScrollbar!==result.scrollbar||result.icons!==6)throw Error('R37 glass/loopback not verified');
  fs.writeFileSync(path.join(logs,'r37-smoke.json'),JSON.stringify(result,null,2));
- const shot=await win.webContents.capturePage();fs.writeFileSync(path.join(logs,'r37-smoke.png'),shot.toPNG());
+ // R41 records screenshots after the interactive workbench test.
  if(process.env.CCS_R37_SMOKE_PROJECT==='clima-br-telegram'){
  const split=await win.webContents.executeJavaScript(`(async()=>{p=await api('abrir',{id:'clima-br-telegram'});await deskOpen(3);await new Promise(r=>setTimeout(r,350));const shell=document.querySelector('.workspaceShell18.split33');const sim=document.querySelector('.sim20');return {workspace:!!shell,simulator:!!sim,grid:shell?getComputedStyle(shell).gridTemplateColumns:null,graph:!!document.querySelector('svg'),preview:!!document.querySelector('.phone20')}})()`);
  if(!split.workspace||!split.simulator||!split.graph||!split.preview||!split.grid?.includes(' '))throw Error('split workspace not verified: '+JSON.stringify(split));
  fs.writeFileSync(path.join(logs,'r37-split.json'),JSON.stringify(split,null,2));
- fs.writeFileSync(path.join(logs,'r37-split.png'),(await win.webContents.capturePage()).toPNG());
+ // R41 captures the tested split view below.
+ await require('./r41_qa.cjs').validateR41(win,logs);
  }
  app.quit();
  }catch(e){fail(e.message)}}).catch(e=>fail(e.message));});

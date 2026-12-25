@@ -1,0 +1,50 @@
+{
+  "passed": 32,
+  "checks": [
+    "two clients persisted and independently listed in Início",
+    "Clima client reopens with actual chat flow",
+    "per-client saved channel independent",
+    "two different compilations from persisted clients",
+    "Telegram and three OpenWeather nodes inferred",
+    "Webhook connector inferred, no Telegram or Weather",
+    "weather route and transformation simulated from real project",
+    "start command uses editable block text",
+    "second project GET transformation fixture",
+    "explicit confirmation required before any n8n credential/workflow request",
+    "n8n fixture readback inactive and exact",
+    "receipt identifies saved client revision",
+    "mapping covers all actual CCS blocks",
+    "project/portable graph/receipt/workflow contain no real secret",
+    "n8n fixture readback inactive and exact",
+    "receipt identifies saved client revision",
+    "mapping covers all actual CCS blocks",
+    "project/portable graph/receipt/workflow contain no real secret",
+    "editing saved CCS graph changes native n8n node count and digest",
+    "editing saved graph changes native n8n edges",
+    "edited transformation changes response",
+    "new route actually used by simulation",
+    "stale preview digest denied before network",
+    "n8n fixture readback inactive and exact",
+    "receipt identifies saved client revision",
+    "mapping covers all actual CCS blocks",
+    "project/portable graph/receipt/workflow contain no real secret",
+    "edited project reused two credentials without duplication; created fresh inactive draft",
+    "unauthorized URL rejected without save/network",
+    "real data persisted after CCS HTTP server restart",
+    "all persisted CCS JSON checked free of synthetic credentials/API key",
+    "no activation endpoint invoked"
+  ],
+  "scope": "Actual local CCS HTTP API and persisted client revisions, independent n8n REST fixture (no live provider); UI code syntax verified separately, not rendered.",
+  "initial": {
+    "nodes": 21,
+    "edges": 25
+  },
+  "edited": {
+    "nodes": 24,
+    "edges": 28
+  },
+  "second": {
+    "nodes": 9,
+    "edges": 9
+  }
+}

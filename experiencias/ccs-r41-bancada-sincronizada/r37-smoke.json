@@ -1,0 +1,12 @@
+{
+  "desks": 6,
+  "menu": 22,
+  "logo": 256,
+  "glass": true,
+  "shadow": true,
+  "scrollbar": "rgb(99, 157, 122) rgb(16, 44, 32)",
+  "scrollbarWidth": "auto",
+  "rootScrollbar": "rgb(99, 157, 122) rgb(16, 44, 32)",
+  "icons": 6,
+  "loopback": true
+}

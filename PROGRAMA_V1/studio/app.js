@@ -1,3 +1,4 @@
+if(navigator.userAgent.includes('Electron/'))document.documentElement.classList.add('ccs-desktop41');
 'use strict';const $=x=>document.getElementById(x),panel=$('panel'),token=document.querySelector('meta[name=studio-token]').content;let p=null,meta=null,page=0,motor=null,state=null,turns=[],opts=[],busy=false;
 let uiLanguage='pt-BR';const tr=key=>CCSLanguage.translate(uiLanguage,key);
 function syncLanguage(){document.documentElement.lang=uiLanguage;$('aula').textContent=tr('Modo aula');$('guia').textContent=tr('Tutorial guiado');for(const [i,b] of Array.from($('nav').children).entries()){b.textContent=tr(titles[i]);b.title=tr(titles[i]);}}

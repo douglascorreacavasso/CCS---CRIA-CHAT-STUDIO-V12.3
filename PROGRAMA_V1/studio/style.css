@@ -141,3 +141,124 @@ body:has(#desknav33) #panel button:not(:disabled):hover:not(.phonechoice20):not(
 body:has(#desknav33) #panel button:disabled{opacity:.6}
 @media(max-width:1000px){#desknav33 .desksteps33 button{flex:1 1 190px}body:has(#desknav33)>header{padding:12px}body:has(#desknav33) #panel{padding:14px}}
 @media(prefers-reduced-motion:reduce){body:has(#desknav33) *{transition-duration:.01ms!important}}
+
+/* R41 — mesa de conversa lado a lado, área de trabalho sem scroll global (desktop).
+   O motor, a estrutura de fluxo, o rascunho e os conectores existentes permanecem. */
+html.ccs-desktop41>body>header{ -webkit-app-region:drag; padding:8px 156px 8px 16px!important; min-height:54px; box-sizing:border-box; background:linear-gradient(105deg,#163b2c,#10291f)!important; }
+html.ccs-desktop41>body>header :is(button,a,input,select){-webkit-app-region:no-drag}
+html.ccs-desktop41>body>header>img{width:34px!important;height:34px!important}
+html.ccs-desktop41>body>header>strong{font-size:13px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.ccs-desktop41>body>header>button{padding:6px 10px!important;white-space:nowrap}
+html.ccs-desktop41>body>header>#active{max-width:20vw}
+#panel:has(.split33){position:relative;min-width:0}
+.workhead41{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;flex:none}
+.workhead41>h1{margin:0!important;font-size:20px!important;white-space:nowrap}
+.workcontrols41{display:flex;align-items:center;gap:6px;flex-wrap:wrap;flex:1;min-width:0}
+.workcontrols41>.drafttools41{margin:0!important;gap:6px;flex:1 1 auto;min-width:180px}
+#panel .workhead41 :is(button,.primary16),#panel .split33 .cardtop16 button,#panel .split33 .actions16 button{min-height:30px!important;margin:0!important;padding:5px 9px!important;font-size:12px!important;line-height:1.25}
+#panel .workhead41 .draft16{font-size:11px;max-width:210px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sizecontrol41{display:flex;align-items:center;gap:4px;font-size:11px;white-space:nowrap;margin:0!important}
+.sizecontrol41 input{width:76px;min-width:0;accent-color:#79d9a1;padding:0!important}
+.split33 .nodepick41{display:flex;align-items:center;gap:4px;min-width:110px;flex:1}
+.split33 .nodepick41 input{width:100%;min-width:0;padding:5px 7px;font-size:12px}
+.split33 .follow41{display:flex;align-items:center;font-size:11px;gap:4px;margin:0!important;white-space:nowrap}
+.split33 .follow41 input{margin:0;accent-color:#78e2a4}
+.split33 .zoom41{color:#bde2ca;white-space:nowrap}
+.workdrawer41{flex:none;margin:7px 0 0!important;position:relative}
+.workdrawer41>summary{font-size:12px;color:#b9e6c9;padding:6px 9px;cursor:pointer;border:1px solid #456b57;border-radius:8px;background:#142e23}
+.workdrawer41[open]>.drawerbody41{position:absolute;bottom:34px;left:0;right:0;max-height:52vh;overflow:auto;z-index:8;border:1px solid #507b64;background:#122e22;box-shadow:0 12px 34px #020e0adb;padding:14px;border-radius:12px}
+.workspaceShell18.split33 .cardtop16{gap:6px}
+.workspaceShell18.split33 .cardtop16 h2{font-size:15px!important}
+.workspaceShell18.split33 .simviews20 h3{font-size:12px;margin:0 0 5px}
+.workspaceShell18.split33 .sim20 .simstate41{display:block;color:#9ae8b3;font-size:11px;font-weight:700;margin:5px 0 0}
+.workspaceShell18.split33 .sim20 .simhint41{font-size:10px;margin:4px 0 0;color:#acc8b7}
+.workspaceShell18.split33 .canvas16 [data-active41=true] rect{stroke:#78ffc0;stroke-width:3;filter:drop-shadow(0 0 5px #71e9a588)}
+@media (min-width:920px) and (min-height:620px){
+ body:has(#desknav33):has(.split33){display:grid;grid-template-columns:206px minmax(0,1fr);grid-template-rows:56px minmax(0,1fr);height:100dvh;min-height:0;overflow:hidden;align-items:stretch}
+ body:has(#desknav33):has(.split33)>header{grid-row:1;grid-column:1/-1;position:relative;top:auto;padding:8px 156px 8px 14px!important;white-space:nowrap;min-height:0;flex-wrap:nowrap}
+ body:has(#desknav33):has(.split33)>#desknav33{grid-row:2;grid-column:1;position:static;margin:8px 4px 8px 10px;padding:10px;min-height:0;max-height:none;align-self:stretch;overflow:auto}
+ body:has(#desknav33):has(.split33)>#desknav33 .desksteps33, body:has(#desknav33):has(.split33)>#desknav33 .desksub33{flex-direction:column;flex-wrap:nowrap}
+ body:has(#desknav33):has(.split33)>#desknav33 .desksteps33 button{flex:none}
+ body:has(#desknav33):has(.split33)>#desknav33 h2{font-size:15px;margin:4px 5px}
+ body:has(#desknav33):has(.split33)>#desknav33>small{display:none}
+ body:has(#desknav33):has(.split33)>nav:not([hidden]){position:fixed;top:56px;left:208px;right:12px;z-index:20;max-height:54vh;overflow:auto;margin:0}
+ body:has(#desknav33):has(.split33)>main{grid-column:2;grid-row:2;padding:8px 10px 8px 6px!important;margin:0;min-height:0;max-height:100%;overflow:hidden;display:flex;flex-direction:column}
+ body:has(#desknav33):has(.split33) #status{position:static;flex:none;font-size:11px;margin:0 0 4px}
+ body:has(#desknav33):has(.split33) #status:not(:empty){padding:4px 9px}
+ body:has(#desknav33):has(.split33) #panel{padding:10px!important;min-height:0!important;flex:1;display:flex;flex-direction:column;overflow:hidden}
+ body:has(#desknav33):has(.split33).ccs-focus41{grid-template-columns:0 minmax(0,1fr)}
+ body:has(#desknav33):has(.split33).ccs-focus41>#desknav33{display:none}
+ body:has(#desknav33):has(.split33).ccs-focus41>main{padding-left:10px!important}
+ body:has(#desknav33):has(.split33) .workspaceShell18.split33{min-height:0;flex:1;display:grid;grid-template-areas:"chat flow";grid-template-columns:minmax(270px,var(--chat-r41,34%)) minmax(0,1fr)!important;gap:9px!important;align-items:stretch;overflow:hidden}
+ body:has(#desknav33):has(.split33) .workspaceShell18.split33[data-order="flow-first"]{grid-template-areas:"flow chat";grid-template-columns:minmax(0,1fr) minmax(270px,var(--chat-r41,34%))!important}
+ body:has(#desknav33) .workspaceShell18.split33>.flowworkspace16{grid-area:flow;min-width:0;min-height:0;display:grid;grid-template-columns:1fr!important;grid-template-rows:minmax(0,1fr);align-items:stretch;overflow:hidden}
+ body:has(#desknav33) .workspaceShell18.split33 .workspacecard16{margin:0;min-width:0;min-height:0;padding:9px!important}
+ body:has(#desknav33) .workspaceShell18.split33 .flowworkspace16[data-expanded=visual]>.workspacecard16:nth-child(2){display:grid;grid-template-rows:auto auto minmax(145px,1fr) auto minmax(100px,.55fr);gap:3px;overflow:hidden}
+ body:has(#desknav33) .workspaceShell18.split33 .flowworkspace16[data-expanded=text]>.workspacecard16:first-child{overflow:auto}
+ body:has(#desknav33) .workspaceShell18.split33 .flowworkspace16 .canvas16{height:auto;min-height:0!important;max-height:none!important;overflow:auto;overscroll-behavior:contain}
+ body:has(#desknav33) .workspaceShell18.split33 .overview18{margin:0;gap:7px;min-height:0}
+ body:has(#desknav33) .workspaceShell18.split33 .overview18 svg{width:88px;height:43px}
+ body:has(#desknav33) .workspaceShell18.split33 .overview18 small{font-size:11px}
+ body:has(#desknav33) .workspaceShell18.split33 .inspector16{min-height:0;overflow:auto;overscroll-behavior:contain;margin:0;padding:4px 8px 8px 0;border-top:1px solid #3e6350}
+ body:has(#desknav33) .workspaceShell18.split33 .inspector16 h3{margin:0 0 4px;font-size:13px}
+ body:has(#desknav33) .workspaceShell18.split33 .inspector16 label{font-size:11px;margin:3px 0}
+ body:has(#desknav33) .workspaceShell18.split33 .inspector16 :is(input,textarea){font-size:12px;padding:5px 7px;min-height:27px}
+ body:has(#desknav33) .workspaceShell18.split33 .inspector16 textarea{min-height:55px;max-height:120px}
+ body:has(#desknav33) .workspaceShell18.split33 .sim20{grid-area:chat;position:static!important;display:flex;flex-direction:column;min-height:0;min-width:0;max-height:none!important;overflow:hidden;padding:9px!important;margin:0}
+ body:has(#desknav33) .workspaceShell18.split33 .sim20>.cardtop16{display:flex;flex:0 0 auto;align-items:center;gap:4px;flex-wrap:wrap}
+ body:has(#desknav33) .workspaceShell18.split33 .sim20>.cardtop16>.actions16{flex-basis:100%;margin:0;gap:4px}
+ body:has(#desknav33) .workspaceShell18.split33 .sim20>.cardtop16>label{font-size:10px;margin:0}
+ body:has(#desknav33) .workspaceShell18.split33 .sim20>.cardtop16>select{font-size:11px;min-width:0;max-width:100%;padding:4px 7px}
+ body:has(#desknav33) .workspaceShell18.split33 .sim20 .recordstatus20{font-size:10px}
+ body:has(#desknav33) .workspaceShell18.split33 .simviews20{min-height:0;flex:1;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr);gap:6px!important;align-items:stretch;margin:5px 0}
+ body:has(#desknav33) .workspaceShell18.split33[data-preview=both] .simviews20{grid-template-rows:repeat(2,minmax(0,1fr))}
+ body:has(#desknav33) .workspaceShell18.split33 :is(.textview20,.phoneview20){min-height:0;display:flex;flex-direction:column;overflow:hidden}
+ body:has(#desknav33) .workspaceShell18.split33[data-preview=phone] .textview20,body:has(#desknav33) .workspaceShell18.split33[data-preview=texto] .phoneview20{display:none!important}
+ body:has(#desknav33) .workspaceShell18.split33 .phone20{width:100%;max-width:none;flex:1;min-height:0;margin:0;border-width:4px;border-radius:19px;box-shadow:none}
+ body:has(#desknav33) .workspaceShell18.split33 .phoneheader20{padding:7px 9px;flex:none}
+ body:has(#desknav33) .workspaceShell18.split33 .phoneheader20 .avatar20{width:28px;height:28px;font-size:17px}
+ body:has(#desknav33) .workspaceShell18.split33 .phonelog20{flex:1;min-height:0!important;height:auto!important;max-height:none!important;overflow:auto;padding:9px}
+ body:has(#desknav33) .workspaceShell18.split33 .phoneopts20{flex:none;max-height:92px;overflow:auto}
+ body:has(#desknav33) .workspaceShell18.split33 .phonecompose20{flex:none;padding:6px;gap:4px}
+ body:has(#desknav33) .workspaceShell18.split33 .phonecompose20 input{padding:8px!important;height:34px;font-size:13px}
+ body:has(#desknav33) .workspaceShell18.split33 .phonecompose20 button{height:34px;width:34px;min-height:34px!important;margin:0!important}
+ body:has(#desknav33) .workspaceShell18.split33 .phonecaption20{font-size:10px;margin:4px 0}
+ body:has(#desknav33) .workspaceShell18.split33 .textview20 .log16{flex:1;min-height:0!important;height:auto!important;max-height:none!important}
+ body:has(#desknav33) .workspaceShell18.split33 .textview20 .choices20{max-height:80px;flex:none}
+ body:has(#desknav33) .workspaceShell18.split33 .sim20>small{margin-top:4px;font-size:10px}
+}
+@media(max-width:919px),(max-height:619px){
+ html.ccs-desktop41>body>header{padding-right:148px!important}
+ .workspaceShell18.split33{grid-template-columns:1fr!important}
+ .workspaceShell18.split33>.sim20{order:-1;position:static!important;max-height:none!important}
+ .workspaceShell18.split33 .flowworkspace16 .canvas16{height:360px;max-height:60vh}
+ .workdrawer41[open]>.drawerbody41{position:static;max-height:none;overflow:visible}
+}
+
+/* R41 visual channel distinction, without changing the exporter. */
+.split33 .phone20[data-channel=telegram] .phoneheader20{background:#265b73}.split33 .phone20[data-channel=telegram] .avatar20{background:#d8eef7;color:#265b73}.split33 .phone20[data-channel=telegram] .sent20{background:#245d75}.split33 .phone20[data-channel=telegram] .phonecompose20 button{background:#307d9f}
+
+.split33 .simsettings41{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%;flex:1 1 100%;min-width:0}.split33 .simsettings41>div{display:flex;flex-direction:column;min-width:0;gap:2px}.split33 .simsettings41 label{font-size:10px;margin:0}.split33 .simsettings41 select{width:100%;min-width:0;font-size:11px;padding:4px 6px}
+@media (min-width:920px) and (min-height:620px){
+body:has(#desknav33):has(.split33) #panel .workhead41>h1{font-size:16px!important}
+body:has(#desknav33) .workspaceShell18.split33 .sim20>.cardtop16>.actions16{gap:3px;justify-content:flex-start}
+body:has(#desknav33) .workspaceShell18.split33 .phoneview20{padding:0!important;border:0!important;background:none!important}
+body:has(#desknav33) .workspaceShell18.split33 .sim20 .phoneheader20{padding:7px}
+body:has(#desknav33) .workspaceShell18.split33 .phoneheader20 small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:10px}
+body:has(#desknav33) .workspaceShell18.split33 .phone20{flex:1 1 0;min-height:140px;overflow:hidden}
+body:has(#desknav33) .workspaceShell18.split33 .phone20 .phonelog20{flex:1 1 0;min-height:0!important}
+body:has(#desknav33) .workspaceShell18.split33 .phone20 .phonecompose20{flex:0 0 46px;z-index:2}
+body:has(#desknav33) .workspaceShell18.split33 .sim20 .phonecaption20{margin:3px 0 0}
+body:has(#desknav33) .workspaceShell18.split33 .sim20 .simstate41{margin-top:3px}}
+@media (min-width:920px) and (max-width:1120px) and (min-height:620px){
+body:has(#desknav33):has(.split33){grid-template-columns:164px minmax(0,1fr)}
+body:has(#desknav33):has(.split33).ccs-focus41{grid-template-columns:0 minmax(0,1fr)}
+body:has(#desknav33):has(.split33)>#desknav33{padding:8px 6px}
+body:has(#desknav33):has(.split33)>#desknav33 button{font-size:12px}
+body:has(#desknav33) .workspaceShell18.split33>.sim20{padding:6px!important}
+body:has(#desknav33) .workspaceShell18.split33 .sim20>.cardtop16>.actions16 button{font-size:11px!important;padding:4px 5px!important;min-height:26px!important}
+body:has(#desknav33) .workspaceShell18.split33 .sim20 .cardtop16 h2{font-size:13px!important}
+body:has(#desknav33) .workspaceShell18.split33 .simsettings41 label{font-size:9px}
+body:has(#desknav33) .workspaceShell18.split33 .simsettings41 select{padding:2px 5px}
+body:has(#desknav33) .workspaceShell18.split33 .cardtop16 button{font-size:11px!important;padding:4px 6px!important;min-height:26px!important}
+body:has(#desknav33) .workspaceShell18.split33 .overview18 svg{height:34px}}

@@ -208,6 +208,15 @@ function renderProjectN8n(){
    const native=el('details',undefined,output);el('summary','Fluxo nativo JSON sem credenciais',native);el('pre',JSON.stringify(preview.workflow,null,2),native);
    btn('Baixar JSON portátil deste projeto',()=>{const a=document.createElement('a');const u=URL.createObjectURL(new Blob([JSON.stringify(preview.workflow,null,2)],{type:'application/json'}));a.href=u;a.download='ccs-'+projectId+'-n8n.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),2000)},output);
    renderConnectedN8n(output,()=>{guard();if(p.rev!==preview.revision)throw Error('Revisão mudou, compile novamente.');return {workflow:preview.workflow,digest:preview.digest}},(draft,b)=>api('v32_project_n8n_export',{...b,id:projectId,rev:p.rev,digest:draft.digest}),'Exportar este chat para n8n');
+   const revise=el('article',undefined,output);el('h3','Atualizar workflow existente (sem duplicar)',revise);
+   el('p','Use o ID do workflow já publicado. Exige workflow:read, workflow:update e credentials:list; não cria credencial.',revise);
+   const wid=field('ID do workflow existente','','input',revise), key=field('Chave API n8n (somente nesta operação)','','input',revise);key.type='password';key.autocomplete='off';
+   const report=el('pre','Verifique o destino antes de enviar a revisão.',revise);
+   let existing=null;
+   const request=()=>({id:projectId,rev:p.rev,digest:preview.digest,port:5679,key:key.value,workflow_id:wid.value.trim()});
+   wid.addEventListener('input',()=>{existing=null});key.addEventListener('input',()=>{existing=null});
+   btn('Conferir workflow existente',async()=>{guard();existing=null;existing=await api('v32_project_n8n_existing_inspect',request());report.textContent=JSON.stringify({name:existing.name,node_count:existing.node_count,active:existing.active},null,2)},revise);
+   btn('Enviar revisão ao workflow existente',async()=>{guard();if(!existing)throw Error('Confira o workflow existente primeiro.');if(!confirm('Atualizar somente '+existing.name+' com esta revisão? Não será criado outro workflow.'))return;const digest=existing.graph_digest;existing=null;const r=await api('v32_project_n8n_existing_update',{...request(),confirmed:true,remote_digest:digest});report.textContent=JSON.stringify(r,null,2);key.value=''},revise);
  },publish);
 }
 

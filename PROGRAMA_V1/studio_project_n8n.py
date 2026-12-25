@@ -43,6 +43,14 @@ def handle(s,action,b,p):
         current=engine(p,config);current['new_api_status']='not_configured'
     if action=="v32_project_n8n_preview":
         current["source_provenance"]=studio_provenance.review(p);return current
+    if action in ("v32_project_n8n_existing_inspect","v32_project_n8n_existing_update"):
+        import studio_project_update as update
+        if b.get("digest")!=current["digest"] or current.get("new_api_status")!="completed":raise ValueError("Recompile pela New API e confira a revisão.")
+        port,key,wid=b.get("port"),b.get("key"),b.get("workflow_id")
+        remote=update.inspect_bound(current,port,key,wid)
+        if action.endswith("_inspect"):return remote
+        if b.get("confirmed") is not True or b.get("remote_digest")!=remote["graph_digest"]:raise ValueError("Confirme o estado do workflow existente antes de atualizar.")
+        return {**update.update_bound(current,port,key,wid,remote["credential_id"],remote["node_count"],remote["trigger_id"],remote["graph_digest"]),"project_revision":current["revision"],"project_digest":current["digest"]}
     if action=="v32_project_n8n_export":
         if b.get("digest")!=current["digest"]:raise ValueError("A revisão do projeto mudou. Recompile e revise antes de exportar.")
         provenance=studio_provenance.review(p)

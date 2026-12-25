@@ -1,0 +1,247 @@
+{
+  "initial": {
+    "viewport": [
+      1280,
+      850
+    ],
+    "chat": {
+      "x": 223,
+      "y": 117,
+      "w": 352,
+      "h": 653,
+      "bottom": 770,
+      "right": 575
+    },
+    "flow": {
+      "x": 584,
+      "y": 117,
+      "w": 675,
+      "h": 653,
+      "bottom": 770,
+      "right": 1259
+    },
+    "composer": {
+      "x": 237,
+      "y": 669,
+      "w": 324,
+      "h": 46,
+      "bottom": 715,
+      "right": 561
+    },
+    "phone": {
+      "x": 233,
+      "y": 293,
+      "w": 332,
+      "h": 427,
+      "bottom": 719,
+      "right": 565
+    },
+    "composerUsable": true,
+    "canvas": {
+      "x": 594,
+      "y": 264,
+      "w": 655,
+      "h": 289,
+      "bottom": 552,
+      "right": 1249
+    },
+    "inspector": {
+      "x": 594,
+      "y": 601,
+      "w": 655,
+      "h": 159,
+      "bottom": 760,
+      "right": 1249
+    },
+    "order": "chat-first",
+    "bodyScroll": 850,
+    "desktop": true
+  },
+  "first": {
+    "user": true,
+    "reply": true,
+    "active": "saudacao"
+  },
+  "editedDraft": true,
+  "undo": true,
+  "redo": true,
+  "historyPreserved": true,
+  "savedRevisionDelta": 1,
+  "swapped": {
+    "viewport": [
+      1280,
+      850
+    ],
+    "chat": {
+      "x": 907,
+      "y": 144,
+      "w": 352,
+      "h": 627,
+      "bottom": 770,
+      "right": 1259
+    },
+    "flow": {
+      "x": 223,
+      "y": 144,
+      "w": 675,
+      "h": 627,
+      "bottom": 770,
+      "right": 898
+    },
+    "composer": {
+      "x": 921,
+      "y": 669,
+      "w": 324,
+      "h": 46,
+      "bottom": 715,
+      "right": 1245
+    },
+    "phone": {
+      "x": 917,
+      "y": 319,
+      "w": 332,
+      "h": 400,
+      "bottom": 719,
+      "right": 1249
+    },
+    "composerUsable": true,
+    "canvas": {
+      "x": 233,
+      "y": 290,
+      "w": 655,
+      "h": 271,
+      "bottom": 562,
+      "right": 888
+    },
+    "inspector": {
+      "x": 233,
+      "y": 611,
+      "w": 655,
+      "h": 149,
+      "bottom": 760,
+      "right": 888
+    },
+    "order": "flow-first",
+    "bodyScroll": 850,
+    "desktop": true
+  },
+  "focus": {
+    "viewport": [
+      1280,
+      850
+    ],
+    "chat": {
+      "x": 21,
+      "y": 144,
+      "w": 421,
+      "h": 627,
+      "bottom": 770,
+      "right": 442
+    },
+    "flow": {
+      "x": 451,
+      "y": 144,
+      "w": 808,
+      "h": 627,
+      "bottom": 770,
+      "right": 1259
+    },
+    "composer": {
+      "x": 35,
+      "y": 669,
+      "w": 393,
+      "h": 46,
+      "bottom": 715,
+      "right": 428
+    },
+    "phone": {
+      "x": 31,
+      "y": 286,
+      "w": 401,
+      "h": 433,
+      "bottom": 719,
+      "right": 432
+    },
+    "composerUsable": true,
+    "canvas": {
+      "x": 461,
+      "y": 290,
+      "w": 788,
+      "h": 271,
+      "bottom": 562,
+      "right": 1249
+    },
+    "inspector": {
+      "x": 461,
+      "y": 611,
+      "w": 788,
+      "h": 149,
+      "bottom": 760,
+      "right": 1249
+    },
+    "order": "chat-first",
+    "bodyScroll": 850,
+    "desktop": true
+  },
+  "search": true,
+  "activeNavigation": true,
+  "fit": true,
+  "final": {
+    "viewport": [
+      1280,
+      850
+    ],
+    "chat": {
+      "x": 223,
+      "y": 144,
+      "w": 352,
+      "h": 627,
+      "bottom": 770,
+      "right": 575
+    },
+    "flow": {
+      "x": 584,
+      "y": 144,
+      "w": 675,
+      "h": 627,
+      "bottom": 770,
+      "right": 1259
+    },
+    "composer": {
+      "x": 237,
+      "y": 669,
+      "w": 324,
+      "h": 46,
+      "bottom": 715,
+      "right": 561
+    },
+    "phone": {
+      "x": 233,
+      "y": 319,
+      "w": 332,
+      "h": 400,
+      "bottom": 719,
+      "right": 565
+    },
+    "composerUsable": true,
+    "canvas": {
+      "x": 594,
+      "y": 290,
+      "w": 655,
+      "h": 271,
+      "bottom": 562,
+      "right": 1249
+    },
+    "inspector": {
+      "x": 594,
+      "y": 611,
+      "w": 655,
+      "h": 149,
+      "bottom": 760,
+      "right": 1249
+    },
+    "order": "chat-first",
+    "bodyScroll": 850,
+    "desktop": true
+  }
+}

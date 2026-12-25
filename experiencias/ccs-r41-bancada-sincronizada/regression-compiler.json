@@ -1,0 +1,13 @@
+{
+  "geo_regression": {
+    "passed": 28,
+    "strict_env_byte_identical": true,
+    "strict_vault_byte_identical": true
+  },
+  "climex_natural": {
+    "sameCompilation": true,
+    "nodes": 36,
+    "sha256": "0fd4a39d1bef34acdc990dd21ad47dcc3e3963bd9f0a4fe50a0365a52141049f",
+    "sameFourSimulations": true
+  }
+}

@@ -28,3 +28,6 @@
 *.docx binary
 *.xlsx binary
 # --- fim do bloco ---
+
+# Compiler embeds Function.toString() in generated workflows; retain its verified source bytes.
+PROGRAMA_V1/studio/project_n8n_core.js -text !eol
