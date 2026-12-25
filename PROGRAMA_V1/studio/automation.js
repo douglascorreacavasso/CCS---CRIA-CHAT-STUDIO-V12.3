@@ -183,6 +183,24 @@ function renderNodeRedTargetPicker(parent,projectId,revision,guard){
  const download=btn('Baixar fluxo importável Node-RED',downloadFile,box);
  destination.addEventListener('change',()=>{reset();output.textContent='Valide o subset selecionado.'});confirmation.addEventListener('change',refresh);refresh();
 }
+// Separate GET export; R2 terminal webhook remains untouched.
+function renderNodeRedGetPicker(parent,projectId,revision,guard){
+ const box=el('article',undefined,parent);box.id='nodeRedGetR4';
+ el('h3','Node-RED · GET controlado (ponte local)',box);
+ el('p','Selecione apenas o alias cadastrado para este projeto. Uma consulta GET JSON sem credenciais. Nenhuma conexão externa ou deploy; download desativado. Telegram, clima e múltiplas consultas não suportados.',box);
+ const alias=select('Alias da API GET',[['','Carregar aliases']],box),info=el('pre','Aguardando cadastro local.',box);
+ const label=el('label',undefined,box),consent=el('input',undefined,label);consent.type='checkbox';el('span','Confirmo o alias e a revisão para exportação desativada.',label);
+ let rows=[],proof=null,bundle=null,busy=false,generation=0;
+ function base(){guard();if(!p||p.chat.id!==projectId||p.rev!==revision||!box.isConnected)throw Error('Projeto ou revisão mudou. Reabra a mesa.');return{id:projectId,rev:revision,target:'node-red-get'}}
+ function selected(){return rows.find(r=>r.alias===alias.value)}
+ function refresh(){load.disabled=busy;review.disabled=busy||!selected();prepare.disabled=busy||!proof||!consent.checked;download.disabled=busy||!bundle;alias.disabled=busy;consent.disabled=busy||!proof}
+ function reset(){generation++;proof=null;bundle=null;consent.checked=false;refresh()}
+ const load=btn('Carregar aliases GET autorizados',async()=>{const body=base();rows=[];reset();busy=true;refresh();try{const r=await api('v32_project_nodered_get_list',body);base();rows=r.profiles;alias.replaceChildren();const empty=el('option','Selecione um alias',alias);empty.value='';for(const row of rows){const o=el('option',row.alias+' · '+row.source,alias);o.value=row.alias}alias.value='';info.textContent=rows.length?'Escolha um alias autorizado.':'Nenhum alias compatível cadastrado.'}catch(e){info.textContent=e.message;throw e}finally{busy=false;refresh()}},box);
+ const review=btn('Validar prévia GET',async()=>{const body=base(),s=selected();if(!s)throw Error('Selecione um alias.');reset();const g=generation;busy=true;refresh();try{const r=await api('v32_project_nodered_get_preview',{...body,alias:s.alias});if(g!==generation)return;base();proof=r;info.textContent=JSON.stringify(r,null,2)}catch(e){info.textContent=e.message;throw e}finally{busy=false;refresh()}},box);
+ const prepare=btn('Preparar GET Node-RED desativado',async()=>{const body=base(),s=selected();if(!s||!proof||!consent.checked)throw Error('Valide e confirme o alias.');const d=proof.selection_digest;reset();const g=generation;busy=true;refresh();try{const r=await api('v32_project_nodered_get_export',{...body,alias:s.alias,confirmed:true,selection_digest:d});if(g!==generation)return;base();bundle=r;info.textContent='Pacote GET local, desativado. '+JSON.stringify({alias:r.api_alias,revision:r.revision,digest:r.flow_digest,deployment:r.deployment})}catch(e){info.textContent=e.message;throw e}finally{busy=false;refresh()}},box);
+ const download=btn('Baixar fluxo GET importável',()=>{base();if(!bundle||bundle.disabled!==true||bundle.deployment!=='not_sent')throw Error('Prepare o fluxo desativado.');const a=document.createElement('a');const u=URL.createObjectURL(new Blob([JSON.stringify(bundle.flow,null,2)],{type:'application/json'}));a.href=u;a.download='ccs-'+projectId+'-get-nodered-inativo.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),2000)},box);
+ alias.addEventListener('change',()=>{reset();info.textContent='Valide o alias selecionado.'});consent.addEventListener('change',refresh);refresh();
+}
 function renderProjectN8n(){
  if(flowStop16){flowStop16();flowStop16=null}
  if(!p)throw Error('Abra um cliente / projeto cadastrado.');
@@ -281,6 +299,7 @@ function renderProjectN8n(){
  }
  renderN8nTargetPicker(publish,projectId,rev,guard);
  renderNodeRedTargetPicker(publish,projectId,rev,guard);
+ renderNodeRedGetPicker(publish,projectId,rev,guard);
  const output=el('div',undefined,publish);
  btn('Compilar fluxograma deste chat',async()=>{
    guard();const preview=await api('v32_project_n8n_preview',{id:projectId,rev:p.rev});output.replaceChildren();
