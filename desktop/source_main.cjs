@@ -21,7 +21,7 @@ function fail(message){if(closing)return;clearTimeout(timeout);log(message);dial
 app.on('before-quit',()=>{closing=true;clearTimeout(timeout);if(child&&!child.killed)child.kill()});
 app.on('window-all-closed',()=>app.quit());
 app.whenReady().then(()=>{
- win=new BrowserWindow({width:1280,height:850,minWidth:620,minHeight:450,icon:path.join(root,'assets','icon.png'),title:'Cria Chat Studio',backgroundColor:'#102219',webPreferences:{contextIsolation:true,nodeIntegration:false,sandbox:true}});
+ win=comTopoDesktop({width:1280,height:850,minWidth:620,minHeight:450,icon:path.join(root,'assets','icon.png'),title:'Cria Chat Studio',backgroundColor:'#102219',webPreferences:{contextIsolation:true,nodeIntegration:false,sandbox:true}});
  win.setMenuBarVisibility(false);
  let ready=false;
  const loading='<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>Cria Chat Studio</title><body style="background:#102219;color:#e3fae9;font:20px Segoe UI;padding:45px"><h1>Cria Chat Studio</h1><p>Iniciando o motor local...</p></body></html>';
@@ -34,3 +34,38 @@ app.whenReady().then(()=>{
  let buffer='';child.stdout.on('data',d=>{if(ready)return;buffer+=String(d);if(buffer.length>4096)return fail('Resposta inicial inválida.');const m=buffer.match(/^READY (\d+)\r?\n/m);if(!m)return;const port=Number(m[1]);if(port<1||port>65535)return fail('Porta local inválida.');ready=true;clearTimeout(timeout);const url='http://127.0.0.1:'+port;win.webContents.on('will-navigate',(e,u)=>{try{if(new URL(u).origin!==url)e.preventDefault()}catch{e.preventDefault()}});win.loadURL(url).catch(e=>fail(e.message));});
 }).catch(e=>fail(e.message));
 }}
+
+// Controles nativos do Electron no Windows. O restante do cliente é do projeto.
+function comTopoDesktop(options) {
+  if (process.platform !== 'win32') return new BrowserWindow(options);
+  const color = options.backgroundColor || '#101a26';
+  const w = new BrowserWindow({...options, titleBarStyle:'hidden',
+    titleBarOverlay:{color, symbolColor:'#f1f5fb', height:30}});
+  const shape = () => {
+    if (w.isDestroyed() || typeof w.setShape !== 'function' || w.isMinimized()) return;
+    if (w.isMaximized() || w.isFullScreen()) { w.setShape([]); return; }
+    const [width,height] = w.getSize();
+    const radius = Math.min(14,Math.floor(width/2),Math.floor(height/2));
+    const rows = [];
+    for (let y=0; y<radius; ++y) {
+      const x = Math.round(radius-Math.sqrt(radius*radius-(radius-y-.5)**2));
+      rows.push({x,y,width:width-2*x,height:1});
+    }
+    rows.push({x:0,y:radius,width,height:height-radius});
+    w.setShape(rows);
+  };
+  for (const event of ['resize','maximize','unmaximize','restore','enter-full-screen','leave-full-screen','ready-to-show']) w.on(event,shape);
+  shape();
+  w.webContents.on('dom-ready', () => {
+    if (w.isDestroyed()) return;
+    w.webContents.insertCSS(`
+      @media screen {
+        html { box-sizing:border-box!important; padding-top:30px!important }
+        body::before { content:""; position:fixed; inset:0 0 auto 0; height:30px; background:${color};
+          -webkit-app-region:drag; app-region:drag; z-index:2147483646 }
+        html:fullscreen {padding-top:0!important}
+        html:fullscreen body::before {display:none!important}
+      }`).catch(e=>console.warn('Topo da janela',e.message));
+  });
+  return w;
+}
