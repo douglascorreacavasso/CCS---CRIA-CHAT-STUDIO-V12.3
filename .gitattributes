@@ -31,3 +31,6 @@
 
 # Compiler embeds Function.toString() in generated workflows; retain its verified source bytes.
 PROGRAMA_V1/studio/project_n8n_core.js -text !eol
+
+# CAIN upstream hashes require original bytes
+PROGRAMA_V1/cain24/** -text whitespace=cr-at-eol
