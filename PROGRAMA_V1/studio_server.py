@@ -150,6 +150,9 @@ def dispatch(a,b):
  if a.startswith("v32_project_n8n_"):
   import studio_project_n8n
   return studio_project_n8n.handle(sys.modules[__name__],a,b,p)
+ if a.startswith("cain24_"):
+  import studio_cain24
+  return studio_cain24.handle(sys.modules[__name__],a,b,p)
  if a=="v16_flow":return workspace.save_flow(sys.modules[__name__],p,b)
  if a=="v15_qualify":return release.qualify(sys.modules[__name__],p,b)
  if a=="v15_revision":return release.revise(sys.modules[__name__],p,b)

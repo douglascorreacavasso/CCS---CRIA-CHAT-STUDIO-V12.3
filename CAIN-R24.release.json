@@ -1,0 +1,8 @@
+{
+  "version": "0.12.21+CAIN.R24.1",
+  "launcher_base": "0.12.21",
+  "candidate_base": "fe3a343",
+  "scope": "incremental backend and draft editor; separate CAIN graph",
+  "engine": "R24 typed planner and R17 transition learning",
+  "full_neural_training": false
+}

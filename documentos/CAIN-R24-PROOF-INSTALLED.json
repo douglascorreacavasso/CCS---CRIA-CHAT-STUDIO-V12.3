@@ -1,0 +1,100 @@
+{
+  "pass": 20,
+  "checks": [
+    {
+      "name": "real R24 returned two safe variants",
+      "ok": true
+    },
+    {
+      "name": "draft preserves original",
+      "ok": true
+    },
+    {
+      "name": "no implicit change",
+      "ok": true
+    },
+    {
+      "name": "opt-in required",
+      "ok": true
+    },
+    {
+      "name": "cycle refused",
+      "ok": true
+    },
+    {
+      "name": "guarded intermediate abstains",
+      "ok": true
+    },
+    {
+      "name": "cross-project denied",
+      "ok": true
+    },
+    {
+      "name": "negative graph real",
+      "ok": true
+    },
+    {
+      "name": "positive graph real",
+      "ok": true
+    },
+    {
+      "name": "duplicate denied",
+      "ok": true
+    },
+    {
+      "name": "learned rank changes",
+      "ok": true
+    },
+    {
+      "name": "independent project baseline ranking",
+      "ok": true
+    },
+    {
+      "name": "real CAIN graph weights",
+      "ok": true
+    },
+    {
+      "name": "db integrity",
+      "ok": true
+    },
+    {
+      "name": "host JSON unchanged before explicit save",
+      "ok": true
+    },
+    {
+      "name": "real browser draft apply",
+      "ok": true
+    },
+    {
+      "name": "no page errors",
+      "ok": true
+    },
+    {
+      "name": "host unchanged after draft application",
+      "ok": true
+    },
+    {
+      "name": "graph reloaded after process restart",
+      "ok": true
+    },
+    {
+      "name": "client untouched through restart",
+      "ok": true
+    }
+  ],
+  "baseline": {
+    "total": 8,
+    "passed": 8
+  },
+  "candidate_proofs": [
+    {
+      "total": 8,
+      "passed": 8
+    },
+    {
+      "total": 8,
+      "passed": 8
+    }
+  ],
+  "version": "CAIN R24"
+}
