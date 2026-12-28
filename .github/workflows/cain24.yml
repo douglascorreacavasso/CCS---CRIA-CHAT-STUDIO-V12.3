@@ -1,0 +1,33 @@
+name: CAIN R24 candidate validation
+on:
+  push:
+    branches: ['candidate/ccs-cain-r24-*']
+  pull_request:
+    branches: ['candidate/ccs-r41-bancada-sincronizada-20261224']
+    paths: ['PROGRAMA_V1/cain24/**', 'PROGRAMA_V1/studio_cain24.py', 'PROGRAMA_V1/testes/test_cain24.py', '.github/workflows/cain24.yml']
+permissions:
+  contents: read
+jobs:
+  regression:
+    strategy:
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify upstream CAIN bytes
+        run: python -c "import json,hashlib,pathlib; p=pathlib.Path('PROGRAMA_V1/cain24'); m=json.loads((p/'MANIFEST.json').read_text(encoding='utf-8')); assert all(hashlib.sha256((p/n).read_bytes()).hexdigest()==h for n,h in m.items()); print(len(m))"
+      - name: Native flow and receiver regressions
+        run: |
+          python PROGRAMA_V1/testes/test_cain24.py
+          python PROGRAMA_V1/testes/studio_v10.py
+          python PROGRAMA_V1/testes/studio_v16.py
+          node --check PROGRAMA_V1/studio/feedback.js
+
