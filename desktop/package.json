@@ -1,6 +1,6 @@
 {
   "name": "cria-chat-studio",
-  "version": "0.12.21",
+  "version": "0.12.21+CAIN.R24.1",
   "main": "source_main.cjs",
   "private": true
 }
